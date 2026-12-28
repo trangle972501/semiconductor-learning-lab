@@ -1,0 +1,117 @@
+{
+  "_readme": "Nội dung SEMI E37.2 (HSMS-GS - General Session), chuẩn con của E37. TRẠNG THÁI: ĐÃ RÚT (Withdrawn, 2009). Giữ lại để học và để hiểu các hệ thống cũ còn dùng nó. Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng. 'parent' trong content/standards/index.json trỏ về e37.",
+  "id": "e37-2",
+  "code": "SEMI E37.2",
+  "name": {
+    "en": "HSMS-GS · General session (withdrawn)",
+    "vi": "HSMS-GS · Chế độ nhiều phiên (đã rút)"
+  },
+  "revision": "E37.2-95 (Withdrawn 1109) · parent: SEMI E37 (HSMS)",
+  "verifyNote": {
+    "en": "WITHDRAWN: SEMI balloted and withdrew this standard in 2009. It is kept here for learning and for legacy systems. For new work, check the current SEMI E37 and its active subordinate standards.",
+    "vi": "ĐÃ RÚT: SEMI đã bỏ phiếu và rút chuẩn này năm 2009. Giữ lại ở đây để học và cho các hệ thống cũ. Với công việc mới, hãy kiểm tra SEMI E37 hiện hành và các chuẩn con còn hiệu lực."
+  },
+  "tabs": ["overview", "connection", "procedures", "quiz"],
+  "overview": {
+    "en": "HSMS-GS was written for complex systems with several independently accessible sub-units, such as cluster tools or track systems. It lets a host pick one sub-unit, or a set of them, over one TCP connection. It adds a list of session entities and a selected list, on top of the HSMS generic model. The standard was withdrawn in 2009, so treat it as historical reference.",
+    "vi": "HSMS-GS được viết cho hệ thống phức tạp có nhiều thành phần có thể truy cập riêng, như cluster tool hay track system. Nó cho phép host chọn một thành phần, hoặc một nhóm thành phần, qua một kết nối TCP. Nó thêm danh sách thực thể phiên và danh sách đã chọn, nằm trên mô hình chung HSMS. Chuẩn đã bị rút năm 2009, nên hãy xem nó như tài liệu lịch sử."
+  },
+  "analogy": {
+    "en": "Think of one phone line into a building with many offices. HSMS-GS lets you ask for a specific office (session entity), and keeps a list of which offices you are currently connected to on that line.",
+    "vi": "Hãy hình dung một đường dây điện thoại vào một tòa nhà nhiều văn phòng. HSMS-GS cho phép bạn gọi đúng một văn phòng (thực thể phiên), và giữ danh sách các văn phòng bạn đang kết nối trên đường dây đó."
+  },
+  "lessons": [
+    {
+      "id": "e37-2-why",
+      "title": { "en": "1. Why it existed", "vi": "1. Vì sao từng có chuẩn này" },
+      "body": {
+        "en": "<p>A cluster tool contains several chambers or modules, each with its own control. A single host connection should reach any of them without opening a new TCP line for each. HSMS-GS defined the rules for that, so one TCP connection can serve many sub-units.</p>",
+        "vi": "<p>Một cluster tool có nhiều buồng hoặc module, mỗi cái có bộ điều khiển riêng. Một kết nối host duy nhất nên tới được bất kỳ cái nào mà không phải mở đường TCP mới cho từng cái. HSMS-GS định nghĩa quy tắc cho việc này, để một kết nối TCP có thể phục vụ nhiều thành phần.</p>"
+      }
+    },
+    {
+      "id": "e37-2-entities",
+      "title": { "en": "2. Session entities and the lists", "vi": "2. Thực thể phiên và các danh sách" },
+      "body": {
+        "en": "<p>A <b>Session Entity</b> is any sub-unit that can be addressed on its own. The entity keeps:</p><ul><li><b>Session Entity List:</b> all sub-units reachable through this entity.</li><li><b>Selected Entity List:</b> the sub-units currently selected on one TCP connection. It starts empty for each new connection.</li><li><b>Selection Count:</b> how many sessions are open.</li></ul><p>A data message is accepted only if its Session ID matches an entry in the selected list.</p>",
+        "vi": "<p><b>Thực thể phiên (Session Entity)</b> là bất kỳ thành phần nào có thể được địa chỉ hóa riêng. Thực thể giữ:</p><ul><li><b>Danh sách thực thể phiên:</b> mọi thành phần truy cập được qua thực thể này.</li><li><b>Danh sách thực thể đã chọn:</b> các thành phần đang được chọn trên một kết nối TCP. Danh sách bắt đầu rỗng với mỗi kết nối mới.</li><li><b>Số lượng chọn (Selection Count):</b> có bao nhiêu phiên đang mở.</li></ul><p>Một message dữ liệu chỉ được nhận khi Session ID của nó khớp một mục trong danh sách đã chọn.</p>"
+      }
+    },
+    {
+      "id": "e37-2-select",
+      "title": { "en": "3. More than one Select", "vi": "3. Nhiều lần Select" },
+      "body": {
+        "en": "<p>Unlike HSMS-SS, Select is allowed in both NOT SELECTED and SELECTED. Each successful Select adds one session entity to the selected list. Deselect and Separate remove entries again, and Deselect may only proceed under certain conditions.</p>",
+        "vi": "<p>Khác với HSMS-SS, Select được phép ở cả NOT SELECTED và SELECTED. Mỗi lần Select thành công thêm một thực thể phiên vào danh sách đã chọn. Deselect và Separate xóa lại các mục, và Deselect chỉ được tiến hành khi thỏa điều kiện nhất định.</p>"
+      }
+    },
+    {
+      "id": "e37-2-status",
+      "title": { "en": "4. Status: withdrawn", "vi": "4. Trạng thái: đã rút" },
+      "body": {
+        "en": "<p>SEMI balloted and withdrew HSMS-GS in 2009. Do not design a new system around it. If you meet it in an older tool, use this page to understand the concept, then check which current SEMI standard covers the same need.</p>",
+        "vi": "<p>SEMI đã bỏ phiếu và rút HSMS-GS năm 2009. Đừng thiết kế hệ thống mới dựa trên nó. Nếu gặp trong thiết bị cũ, hãy dùng trang này để hiểu khái niệm, sau đó kiểm tra chuẩn SEMI hiện hành nào bao phủ nhu cầu đó.</p>"
+      }
+    }
+  ],
+  "stateModels": [
+    {
+      "id": "connection",
+      "name": { "en": "HSMS-GS state model (summary)", "vi": "Mô hình trạng thái HSMS-GS (tóm tắt)" },
+      "desc": { "en": "Same states as HSMS, extended with the session entity lists. Select is permitted in NOT SELECTED and SELECTED.", "vi": "Các trạng thái giống HSMS, mở rộng với danh sách thực thể phiên. Select được phép ở NOT SELECTED và SELECTED." },
+      "flow": ["NOT CONNECTED", "NOT SELECTED", "SELECTED"],
+      "states": [
+        { "id": "NOT CONNECTED", "name": { "en": "Not connected", "vi": "Chưa kết nối" }, "desc": { "en": "No TCP connection. Both lists start empty when a new connection is made.", "vi": "Chưa có kết nối TCP. Cả hai danh sách bắt đầu rỗng khi có kết nối mới." } },
+        { "id": "NOT SELECTED", "name": { "en": "Connected, not selected", "vi": "Đã kết nối, chưa chọn" }, "desc": { "en": "TCP is open, the selected list is empty.", "vi": "TCP đã mở, danh sách đã chọn rỗng." } },
+        { "id": "SELECTED", "name": { "en": "Selected", "vi": "Đã chọn" }, "desc": { "en": "At least one session entity is selected. More can be selected.", "vi": "Ít nhất một thực thể phiên được chọn. Có thể chọn thêm." } }
+      ],
+      "transitions": []
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "e37-2-select-cap",
+      "name": { "en": "Select (multi-entity)", "vi": "Select (nhiều thực thể)" },
+      "purpose": { "en": "Adds one session entity to the selected list. Allowed in NOT SELECTED and SELECTED.", "vi": "Thêm một thực thể phiên vào danh sách đã chọn. Được phép ở NOT SELECTED và SELECTED." },
+      "messages": ["Select.req", "Select.rsp", "Selection Count"]
+    },
+    {
+      "id": "e37-2-deselect-cap",
+      "name": { "en": "Deselect (restricted)", "vi": "Deselect (bị hạn chế)" },
+      "purpose": { "en": "Removes one entity from the selected list, under the conditions the standard sets.", "vi": "Xóa một thực thể khỏi danh sách đã chọn, theo điều kiện chuẩn quy định." },
+      "messages": ["Deselect.req", "Deselect.rsp"]
+    }
+  ],
+  "quiz": [
+    {
+      "q": { "en": "What did HSMS-GS add for multi-part systems?", "vi": "HSMS-GS thêm gì cho hệ thống nhiều phần?" },
+      "options": {
+        "en": ["Session entity and selected entity lists", "A new SECS-II message set", "A serial cable standard", "A carrier ID model"],
+        "vi": ["Danh sách thực thể phiên và thực thể đã chọn", "Bộ message SECS-II mới", "Chuẩn cáp nối tiếp", "Mô hình Carrier ID"]
+      },
+      "answer": 0,
+      "exp": { "en": "HSMS-GS keeps a session entity list and a selected entity list on top of the HSMS generic model.", "vi": "HSMS-GS giữ danh sách thực thể phiên và danh sách thực thể đã chọn trên mô hình chung HSMS." }
+    },
+    {
+      "q": { "en": "What is the status of SEMI E37.2 (HSMS-GS)?", "vi": "Trạng thái của SEMI E37.2 (HSMS-GS) là gì?" },
+      "options": {
+        "en": ["Active and recommended", "Withdrawn in 2009", "Under ballot for new edition", "Merged into SECS-I"],
+        "vi": ["Còn hiệu lực và được khuyến nghị", "Đã rút năm 2009", "Đang bỏ phiếu bản mới", "Đã gộp vào SECS-I"]
+      },
+      "answer": 1,
+      "exp": { "en": "SEMI balloted and withdrew E37.2 in 2009. It is kept for historical and legacy reference.", "vi": "SEMI đã bỏ phiếu và rút E37.2 năm 2009. Giữ lại để tham khảo lịch sử và hệ thống cũ." }
+    }
+  ],
+  "flashcards": [
+    { "term": { "en": "HSMS-GS", "vi": "HSMS-GS" }, "def": { "en": "General session mode for multi-entity systems. Withdrawn by SEMI in 2009 (E37.2).", "vi": "Chế độ nhiều phiên cho hệ thống nhiều thực thể. SEMI đã rút năm 2009 (E37.2)." } },
+    { "term": { "en": "Session Entity", "vi": "Thực thể phiên" }, "def": { "en": "Any sub-unit that can be addressed separately through HSMS-GS.", "vi": "Bất kỳ thành phần con nào có thể được địa chỉ hóa riêng qua HSMS-GS." } },
+    { "term": { "en": "Selected Entity List", "vi": "Danh sách thực thể đã chọn" }, "def": { "en": "The session entities selected on one TCP connection.", "vi": "Các thực thể phiên được chọn trên một kết nối TCP." } }
+  ],
+  "related": [
+    {
+      "id": "related-e37-2-e37",
+      "name": { "en": "SEMI E37 (HSMS)", "vi": "SEMI E37 (HSMS)" },
+      "desc": { "en": "The parent. HSMS-GS only adds session-entity rules to it.", "vi": "Chuẩn gốc. HSMS-GS chỉ thêm quy tắc thực thể phiên vào nó." }
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "_readme": "Nội dung SEMI E37.1 (HSMS-SS - Single Selected-Session Mode), chuẩn con của E37. Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng, không thay thế tài liệu SEMI gốc. 'parent' trong content/standards/index.json trỏ về e37.",
+  "id": "e37-1",
+  "code": "SEMI E37.1",
+  "name": {
+    "en": "HSMS-SS · Single selected-session mode",
+    "vi": "HSMS-SS · Chế độ một phiên được chọn"
+  },
+  "revision": "E37.1-0819 · parent: SEMI E37 (HSMS)",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. The exact state table and byte rules are in the SEMI E37.1 document. Check it before relying on any detail in a real project.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Bảng trạng thái và quy tắc byte chính xác nằm trong tài liệu SEMI E37.1. Hãy kiểm tra tài liệu gốc trước khi dùng chi tiết nào trong dự án thật."
+  },
+  "tabs": ["overview", "connection", "procedures", "formats", "quiz"],
+  "overview": {
+    "en": "HSMS-SS is a subordinate standard of HSMS (E37). It keeps only the parts of HSMS needed to replace SECS-I with TCP/IP: one session per connection, a fixed way to start and end communication, and strict rules that any violation is a communication failure. It is the simplest way to move a SECS-I link to Ethernet.",
+    "vi": "HSMS-SS là chuẩn con của HSMS (E37). Nó chỉ giữ những phần HSMS cần thiết để thay SECS-I bằng TCP/IP: một phiên cho mỗi kết nối, cách bắt đầu và kết thúc liên lạc cố định, và quy tắc chặt chẽ mà mọi vi phạm đều được coi là lỗi truyền thông. Đây là cách đơn giản nhất để chuyển đường SECS-I sang Ethernet."
+  },
+  "analogy": {
+    "en": "HSMS-SS is like replacing a serial cable with a network cable, but keeping the same one-conversation rule. Only one session is open at a time, and the call ends with a Separate, not a polite Deselect.",
+    "vi": "HSMS-SS giống như thay cáp nối tiếp bằng cáp mạng nhưng vẫn giữ quy tắc một cuộc hội thoại. Chỉ một phiên mở tại một thời điểm, và cuộc gọi kết thúc bằng Separate, không phải Deselect nhẹ nhàng."
+  },
+  "lessons": [
+    {
+      "id": "e37-1-why",
+      "title": { "en": "1. What HSMS-SS is for", "vi": "1. HSMS-SS dùng để làm gì" },
+      "body": {
+        "en": "<p>Many factories have a simple point-to-point link that worked over SECS-I. HSMS-SS lets the same application move to TCP/IP with minimal change. The standard deliberately limits HSMS to the smallest set of features that does this job.</p>",
+        "vi": "<p>Nhiều nhà máy có đường nối điểm-nối-điểm đơn giản chạy qua SECS-I. HSMS-SS cho phép cùng ứng dụng chuyển sang TCP/IP với thay đổi tối thiểu. Chuẩn cố ý giới hạn HSMS ở tập tính năng nhỏ nhất đủ làm việc này.</p>"
+      }
+    },
+    {
+      "id": "e37-1-select",
+      "title": { "en": "2. Who selects, and when", "vi": "2. Ai được Select, và khi nào" },
+      "body": {
+        "en": "<p>Only the entity that <b>dials</b> (active mode) may start Select. The passive side never starts it. Select is allowed only in NOT SELECTED, and it uses a fixed Session ID of <b>0xFFFF</b>, which means all device IDs are available.</p><p>If the Select does not succeed (status is not 0), both sides close the TCP line at once and go to NOT CONNECTED.</p>",
+        "vi": "<p>Chỉ bên <b>gọi</b> (chế độ chủ động) mới được bắt đầu Select. Bên bị động không bao giờ bắt đầu. Select chỉ được dùng ở NOT SELECTED, và dùng Session ID cố định <b>0xFFFF</b>, nghĩa là mọi device ID đều sẵn sàng.</p><p>Nếu Select không thành công (trạng thái khác 0), cả hai bên đóng đường TCP ngay và về NOT CONNECTED.</p>"
+      }
+    },
+    {
+      "id": "e37-1-separate",
+      "title": { "en": "3. Separate instead of Deselect", "vi": "3. Dùng Separate thay vì Deselect" },
+      "body": {
+        "en": "<p>HSMS-SS does <b>not</b> use Deselect. Communication ends with <b>Separate</b>, which always uses Session ID 0xFFFF. After sending or receiving Separate, the entity closes the TCP connection immediately. This is the one clear way to end a session.</p>",
+        "vi": "<p>HSMS-SS <b>không</b> dùng Deselect. Liên lạc kết thúc bằng <b>Separate</b>, luôn dùng Session ID 0xFFFF. Sau khi gửi hoặc nhận Separate, thực thể đóng kết nối TCP ngay. Đây là cách duy nhất rõ ràng để kết thúc phiên.</p>"
+      }
+    },
+    {
+      "id": "e37-1-limits",
+      "title": { "en": "4. Restrictions are treated as failures", "vi": "4. Vi phạm giới hạn được coi là lỗi" },
+      "body": {
+        "en": "<ul><li><b>Reject</b> is optional. If a situation would need Reject, and the entity does not support it, the TCP line is closed.</li><li><b>Linktest</b> is used only in SELECTED.</li><li><b>Data</b> messages use a Session ID whose high bit is 0, and the low 15 bits are the device ID.</li><li><b>Only HSMS-defined STypes</b> are allowed. Custom types are not.</li></ul><p>Any violation of these rules counts as a communication failure, so the link is closed and rebuilt.</p>",
+        "vi": "<ul><li><b>Reject</b> là tùy chọn. Nếu một tình huống cần Reject mà thực thể không hỗ trợ, đường TCP sẽ bị đóng.</li><li><b>Linktest</b> chỉ dùng ở SELECTED.</li><li><b>Message dữ liệu</b> dùng Session ID có bit cao bằng 0, và 15 bit thấp là device ID.</li><li><b>Chỉ các STypes do HSMS định nghĩa</b> được phép. Loại tự định nghĩa thì không.</li></ul><p>Mọi vi phạm các quy tắc này đều được tính là lỗi truyền thông, nên đường truyền bị đóng và dựng lại.</p>"
+      }
+    },
+    {
+      "id": "e37-1-doc",
+      "title": { "en": "5. What a vendor must document", "vi": "5. Nhà cung cấp phải ghi những gì" },
+      "body": {
+        "en": "<p>An HSMS-SS implementation must document, in addition to HSMS requirements:</p><ol><li>How many device IDs it supports, and their values.</li><li>Whether it uses the normal or the restricted way to end communication.</li><li>The host or equipment setting, if the product uses that distinction.</li></ol>",
+        "vi": "<p>Một triển khai HSMS-SS phải ghi lại, ngoài các yêu cầu của HSMS:</p><ol><li>Số lượng device ID hỗ trợ và giá trị của chúng.</li><li>Dùng cách kết thúc liên lạc thông thường hay cách bị hạn chế.</li><li>Cài đặt host hay thiết bị, nếu sản phẩm có phân biệt này.</li></ol>"
+      }
+    }
+  ],
+  "stateModels": [
+    {
+      "id": "connection",
+      "name": { "en": "HSMS-SS connection state model (summary)", "vi": "Mô hình trạng thái kết nối HSMS-SS (tóm tắt)" },
+      "desc": { "en": "Same three states as HSMS. The difference is which side may Select, and that Separate (not Deselect) ends the session.", "vi": "Ba trạng thái giống HSMS. Khác biệt là bên nào được Select, và Separate (không phải Deselect) kết thúc phiên." },
+      "flow": ["NOT CONNECTED", "NOT SELECTED", "SELECTED"],
+      "states": [
+        { "id": "NOT CONNECTED", "name": { "en": "Not connected", "vi": "Chưa kết nối" }, "desc": { "en": "No TCP line. After a failed Select or a Separate, both sides return here.", "vi": "Chưa có đường TCP. Sau Select thất bại hoặc Separate, hai bên đều về đây." } },
+        { "id": "NOT SELECTED", "name": { "en": "Connected, not selected", "vi": "Đã kết nối, chưa chọn" }, "desc": { "en": "Only the active side may send Select here.", "vi": "Chỉ bên chủ động được gửi Select tại đây." } },
+        { "id": "SELECTED", "name": { "en": "Selected", "vi": "Đã chọn" }, "desc": { "en": "Session open. Data and Linktest are allowed.", "vi": "Phiên đã mở. Cho phép dữ liệu và Linktest." } }
+      ],
+      "transitions": [
+        { "n": 1, "from": "NOT CONNECTED", "trigger": { "en": "TCP connection made", "vi": "Thiết lập TCP" }, "to": "NOT SELECTED", "action": { "en": "Active side may send Select", "vi": "Bên chủ động được gửi Select" } },
+        { "n": 2, "from": "NOT SELECTED", "trigger": { "en": "Select status 0", "vi": "Select trạng thái 0" }, "to": "SELECTED", "action": { "en": "Session open", "vi": "Phiên mở" } },
+        { "n": 3, "from": "SELECTED", "trigger": { "en": "Separate sent or received", "vi": "Gửi hoặc nhận Separate" }, "to": "NOT CONNECTED", "action": { "en": "Close the TCP connection at once", "vi": "Đóng TCP ngay" } },
+        { "n": 4, "from": "NOT SELECTED", "trigger": { "en": "Select fails", "vi": "Select thất bại" }, "to": "NOT CONNECTED", "action": { "en": "Close the TCP connection at once", "vi": "Đóng TCP ngay" } }
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "e37-1-select",
+      "name": { "en": "Select (active side only)", "vi": "Select (chỉ bên chủ động)" },
+      "purpose": { "en": "Opens the one session. Uses Session ID 0xFFFF, allowed only in NOT SELECTED.", "vi": "Mở phiên duy nhất. Dùng Session ID 0xFFFF, chỉ được dùng ở NOT SELECTED." },
+      "messages": ["Select.req", "Select.rsp", "Session ID 0xFFFF"]
+    },
+    {
+      "id": "e37-1-data",
+      "name": { "en": "Data", "vi": "Dữ liệu" },
+      "purpose": { "en": "Same as HSMS. The Session ID must match a device ID the entity supports, while SELECTED.", "vi": "Giống HSMS. Session ID phải khớp một device ID mà thực thể hỗ trợ, khi ở SELECTED." },
+      "messages": ["Data message (SType 0)", "Device ID (15 bits)"]
+    },
+    {
+      "id": "e37-1-separate-cap",
+      "name": { "en": "Separate (ends communication)", "vi": "Separate (kết thúc liên lạc)" },
+      "purpose": { "en": "The only end-of-session method. Uses 0xFFFF, then the connection closes at once.", "vi": "Cách kết thúc phiên duy nhất. Dùng 0xFFFF, rồi kết nối đóng ngay." },
+      "messages": ["Separate.req (SType 9)", "Session ID 0xFFFF"]
+    },
+    {
+      "id": "e37-1-linktest",
+      "name": { "en": "Linktest (SELECTED only)", "vi": "Linktest (chỉ ở SELECTED)" },
+      "purpose": { "en": "Heartbeat, allowed only when SELECTED. Same as HSMS.", "vi": "Nhịp kiểm tra, chỉ được dùng khi ở SELECTED. Giống HSMS." },
+      "messages": ["Linktest.req (SType 5)", "Linktest.rsp (SType 6)"]
+    },
+    {
+      "id": "e37-1-deselect",
+      "name": { "en": "Deselect (not used)", "vi": "Deselect (không dùng)" },
+      "purpose": { "en": "Shall not be used in HSMS-SS. Use Separate instead.", "vi": "Không được dùng trong HSMS-SS. Hãy dùng Separate." },
+      "messages": ["Deselect.req (SType 3)"]
+    }
+  ],
+  "tables": [
+    {
+      "tab": "formats",
+      "title": { "en": "Session ID rules", "vi": "Quy tắc Session ID" },
+      "head": [{ "en": "Message", "vi": "Message" }, { "en": "Session ID", "vi": "Session ID" }, { "en": "Note", "vi": "Ghi chú" }],
+      "rows": [
+        [{ "en": "Data", "vi": "Dữ liệu" }, { "en": "Device ID (bit 15 = 0)", "vi": "Device ID (bit 15 = 0)" }, { "en": "15-bit device ID", "vi": "Device ID 15 bit" }],
+        [{ "en": "Select", "vi": "Select" }, "0xFFFF", { "en": "All device IDs available", "vi": "Mọi device ID sẵn sàng" }],
+        [{ "en": "Separate", "vi": "Separate" }, "0xFFFF", { "en": "Always", "vi": "Luôn luôn" }],
+        [{ "en": "Linktest", "vi": "Linktest" }, "—", { "en": "SELECTED only", "vi": "Chỉ ở SELECTED" }]
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": { "en": "What does HSMS-SS replace?", "vi": "HSMS-SS thay thế cái gì?" },
+      "options": {
+        "en": ["SECS-I serial link", "SECS-II message content", "GEM equipment states", "The HSMS-GS session entities"],
+        "vi": ["Đường nối tiếp SECS-I", "Nội dung SECS-II", "Trạng thái thiết bị GEM", "Các thực thể phiên HSMS-GS"]
+      },
+      "answer": 0,
+      "exp": { "en": "HSMS-SS is designed as a simple SECS-I replacement over TCP/IP.", "vi": "HSMS-SS được thiết kế như một phương án thay thế SECS-I đơn giản trên TCP/IP." }
+    },
+    {
+      "q": { "en": "Which command ends a session in HSMS-SS?", "vi": "Lệnh nào kết thúc phiên trong HSMS-SS?" },
+      "options": {
+        "en": ["Deselect", "Separate", "Linktest", "Reject"],
+        "vi": ["Deselect", "Separate", "Linktest", "Reject"]
+      },
+      "answer": 1,
+      "exp": { "en": "Deselect must not be used. Separate ends communication and the TCP connection closes at once.", "vi": "Không được dùng Deselect. Separate kết thúc liên lạc và kết nối TCP đóng ngay." }
+    },
+    {
+      "q": { "en": "Which side may start Select in HSMS-SS?", "vi": "Bên nào được bắt đầu Select trong HSMS-SS?" },
+      "options": {
+        "en": ["The passive side", "The active side that made the connection", "Either side at any time", "Only the host, never the equipment"],
+        "vi": ["Bên bị động", "Bên chủ động đã thiết lập kết nối", "Bên nào cũng được, lúc nào cũng được", "Chỉ host, không bao giờ thiết bị"]
+      },
+      "answer": 1,
+      "exp": { "en": "Select is only started by the active entity that establishes the TCP connection, and only in NOT SELECTED.", "vi": "Select chỉ được bắt đầu bởi thực thể chủ động đã thiết lập kết nối TCP, và chỉ ở NOT SELECTED." }
+    },
+    {
+      "q": { "en": "What happens if an HSMS-SS restriction is violated?", "vi": "Điều gì xảy ra nếu vi phạm một giới hạn của HSMS-SS?" },
+      "options": {
+        "en": ["It is ignored", "It counts as a communication failure", "It is spooled and retried", "It switches to HSMS-GS"],
+        "vi": ["Bị bỏ qua", "Được tính là lỗi truyền thông", "Được lưu đệm và thử lại", "Chuyển sang HSMS-GS"]
+      },
+      "answer": 1,
+      "exp": { "en": "Any violation of the subordinate restrictions is treated as a communication failure, so the link is closed.", "vi": "Mọi vi phạm giới hạn của chuẩn con đều được coi là lỗi truyền thông, nên đường truyền bị đóng." }
+    }
+  ],
+  "flashcards": [
+    { "term": { "en": "HSMS-SS", "vi": "HSMS-SS" }, "def": { "en": "Single selected-session mode of HSMS, a direct SECS-I replacement (SEMI E37.1).", "vi": "Chế độ một phiên được chọn của HSMS, thay thế trực tiếp SECS-I (SEMI E37.1)." } },
+    { "term": { "en": "Session ID 0xFFFF", "vi": "Session ID 0xFFFF" }, "def": { "en": "Special value used by Select and Separate in HSMS-SS. All device IDs are available.", "vi": "Giá trị đặc biệt dùng cho Select và Separate trong HSMS-SS. Mọi device ID đều sẵn sàng." } },
+    { "term": { "en": "Separate", "vi": "Separate" }, "def": { "en": "The only way to end an HSMS-SS session. Closes the TCP line immediately.", "vi": "Cách duy nhất kết thúc phiên HSMS-SS. Đóng đường TCP ngay." } },
+    { "term": { "en": "Device ID (15 bits)", "vi": "Device ID (15 bit)" }, "def": { "en": "The low 15 bits of the Session ID on data messages in HSMS-SS.", "vi": "15 bit thấp của Session ID trên message dữ liệu trong HSMS-SS." } }
+  ],
+  "related": [
+    {
+      "id": "related-e37-1-e37",
+      "name": { "en": "SEMI E37 (HSMS)", "vi": "SEMI E37 (HSMS)" },
+      "desc": { "en": "The parent. HSMS-SS limits the Generic Services it uses.", "vi": "Chuẩn gốc. HSMS-SS giới hạn các dịch vụ chung mà nó dùng." }
+    },
+    {
+      "id": "related-e37-1-e4",
+      "name": { "en": "SEMI E4 (SECS-I)", "vi": "SEMI E4 (SECS-I)" },
+      "desc": { "en": "The serial link that HSMS-SS replaces.", "vi": "Đường nối tiếp mà HSMS-SS thay thế." }
+    }
+  ]
+}

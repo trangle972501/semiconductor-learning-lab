@@ -105,8 +105,26 @@
 .sig-cell.on b { color: var(--cyan); }
 .sig-cell.changed { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(251, 191, 36, .35); }
 .semi-tabs button.active { color: var(--bg); background: var(--amber); border-color: var(--amber); font-weight: 700; }
-/* ---------- E30 family: sub-standard switch ---------- */
-.std-switch.sub { margin: -6px 0 14px 16px; }
+/* ---------- Standards side navigation (grouped by family) ---------- */
+.std-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; align-items: start; }
+.std-main { min-width: 0; }
+.std-nav {
+  position: sticky; top: 16px; display: flex; flex-direction: column; gap: 6px;
+  padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: rgba(15, 23, 42, .5);
+}
+.std-btn {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: 10px;
+  border: 1px solid transparent; background: none; color: var(--muted);
+  font: inherit; font-size: 14px; line-height: 1.35; cursor: pointer;
+}
+.std-btn:hover { color: var(--text); background: rgba(34, 211, 238, .06); }
+.std-btn.on { color: var(--bg); background: var(--cyan); font-weight: 700; }
+.std-btn.child { font-size: 13px; padding: 7px 12px; }
+.std-kids { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 6px 14px; padding-left: 10px; border-left: 1px dashed var(--line); }
+@media (max-width: 860px) {
+  .std-layout { grid-template-columns: 1fr; gap: 18px; }
+  .std-nav { position: static; max-height: 280px; overflow: auto; }
+}
 /* ---------- E30: state flow arrows ---------- */
 .pill-row.flow { align-items: center; }
 .pill-row.flow .arrow { color: var(--amber); font-weight: 700; }

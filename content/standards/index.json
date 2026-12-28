@@ -16,6 +16,58 @@
         "en": "SEMI E84 · Parallel I/O handoff",
         "vi": "SEMI E84 · Bàn giao I/O song song"
       }
+    },
+    {
+      "id": "e30",
+      "file": "e30.json",
+      "label": {
+        "en": "SEMI E30 · GEM equipment model",
+        "vi": "SEMI E30 · Mô hình thiết bị GEM"
+      }
+    },
+    {
+      "id": "e30-1",
+      "parent": "e30",
+      "file": "e30-1.json",
+      "label": {
+        "en": "E30.1 · ISEM (inspection/review)",
+        "vi": "E30.1 · ISEM (kiểm tra/xem lại)"
+      }
+    },
+    {
+      "id": "e30-5",
+      "parent": "e30",
+      "file": "e30-5.json",
+      "label": {
+        "en": "E30.5 · MSEM (metrology)",
+        "vi": "E30.5 · MSEM (đo lường)"
+      }
+    },
+    {
+      "id": "e37",
+      "file": "e37.json",
+      "label": {
+        "en": "SEMI E37 · HSMS (TCP/IP messages)",
+        "vi": "SEMI E37 · HSMS (message qua TCP/IP)"
+      }
+    },
+    {
+      "id": "e37-1",
+      "parent": "e37",
+      "file": "e37-1.json",
+      "label": {
+        "en": "E37.1 · HSMS-SS (single session)",
+        "vi": "E37.1 · HSMS-SS (một phiên)"
+      }
+    },
+    {
+      "id": "e37-2",
+      "parent": "e37",
+      "file": "e37-2.json",
+      "label": {
+        "en": "E37.2 · HSMS-GS (withdrawn)",
+        "vi": "E37.2 · HSMS-GS (đã rút)"
+      }
     }
   ]
 }

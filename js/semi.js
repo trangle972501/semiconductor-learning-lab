@@ -23,6 +23,8 @@
     step: 0, port: "RTL", access: "MANUAL", sim: null, slots: null, group: "all",
     // E84 state
     sig: "all", seq: 0,
+    // E30 message stream filter
+    stream: "all",
     // quiz state (shared)
     qi: 0, qs: 0, qa: null, qdone: false
   };
@@ -39,8 +41,30 @@
       sequence: { en: "Handoff sequence", vi: "Trình tự bàn giao" },
       timing: { en: "Timers", vi: "Thời gian" },
       pins: { en: "Connector pins", vi: "Chân đầu nối" },
+      connection: { en: "Connection states", vi: "Trạng thái kết nối" },
+      procedures: { en: "Procedures", vi: "Thủ tục" },
+      formats: { en: "Message format", vi: "Định dạng message" },
+      timers: { en: "Timers & settings", vi: "Bộ đếm & thông số" },
+      communications: { en: "Communications", vi: "Liên lạc" },
+      control: { en: "Control (ON/OFF-LINE)", vi: "Điều khiển (ON/OFF-LINE)" },
+      processing: { en: "Processing states", vi: "Trạng thái xử lý" },
+      capabilities: { en: "Capabilities", vi: "Khả năng GEM" },
+      messages: { en: "Message streams", vi: "Bảng message" },
       quiz: { en: "Quiz", vi: "Quiz" }
     },
+    states: { en: "States", vi: "Các trạng thái" },
+    transTable: { en: "Transition table", vi: "Bảng chuyển trạng thái" },
+    colFromState: { en: "From", vi: "Từ" },
+    colTrigger: { en: "Trigger", vi: "Kích hoạt" },
+    colToState: { en: "To", vi: "Đến" },
+    colAction: { en: "Action", vi: "Hành động" },
+    colCode: { en: "Code", vi: "Mã" },
+    colMsg: { en: "Name", vi: "Tên" },
+    colDir: { en: "Direction", vi: "Chiều" },
+    dirNote: { en: "H = host, E = equipment. → means sent to, ← means received from, ↔ both ways.", vi: "H = host, E = thiết bị. → là gửi đến, ← là nhận từ, ↔ là hai chiều." },
+    purposeLbl: { en: "Purpose", vi: "Mục đích" },
+    messagesLbl: { en: "Messages", vi: "Message" },
+    streamAll: { en: "All streams", vi: "Tất cả stream" },
     step: { en: "Step", vi: "Bước" },
     of: { en: "of", vi: "trên" },
     prev: { en: "← Previous", vi: "← Trước" },
@@ -164,15 +188,29 @@
     }
   };
 
+  // A child standard (parent set in index.json) belongs to its parent's family.
+  const rootOf = (id) => {
+    const e = index.standards.find((s) => s.id === id);
+    return e && e.parent ? e.parent : id;
+  };
+  const stdButton = (s, on) =>
+    `<button class="${on ? "on" : ""}" data-act="std" data-s="${s.id}">${L(s.label)}</button>`;
+
   function draw(root) {
-    const switcher = index.standards.map((s) =>
-      `<button class="${s.id === st.std ? "on" : ""}" data-act="std" data-s="${s.id}">${L(s.label)}</button>`).join("");
+    const top = rootOf(st.std);
+    const switcher = index.standards.filter((s) => !s.parent)
+      .map((s) => stdButton(s, s.id === top)).join("");
+    const children = index.standards.filter((s) => s.parent === top);
+    const family = children.length ? children : [];
+    const sub = family.length
+      ? `<div class="pill-row std-switch sub">${family.map((s) => stdButton(s, s.id === st.std)).join("")}</div>`
+      : "";
     const tabs = data.tabs.map((k) =>
       `<button class="${st.tab === k ? "active" : ""}" data-act="tab" data-tab="${k}">${L(T.tabs[k])}</button>`).join("");
     const body = RENDER[st.tab] ? RENDER[st.tab]() : "";
 
     root.innerHTML = `
-      <div class="pill-row std-switch">${switcher}</div>
+      <div class="pill-row std-switch">${switcher}</div>${sub}
       <section class="semi-head">
         <span class="eyebrow">${data.code} · ${data.revision}</span>
         <h1>${L(data.name)}</h1>
@@ -222,6 +260,7 @@
       case "slotReset": st.slots = defaultSlots(); break;
       case "group": st.group = el.dataset.g; break;
       case "sig": st.sig = el.dataset.f; break;
+      case "stream": st.stream = el.dataset.s; break;
       case "seqPrev": st.seq = Math.max(0, st.seq - 1); break;
       case "seqNext": st.seq = Math.min(data.sequence.steps.length - 1, st.seq + 1); break;
       case "seqGo": st.seq = +el.dataset.i; break;
@@ -287,7 +326,8 @@
 
   // ---------- Overview (both standards) ----------
   function overviewHTML() {
-    const diagram = data.id === "e84" ? pioSVG() : systemSVG();
+    const family = data.id.split("-")[0];
+    const diagram = data.id === "e84" ? pioSVG() : family === "e30" ? gemSVG() : family === "e37" ? hsmsSVG() : systemSVG();
     const analogy = `<div class="card callout"><span class="tag">${lang() === "vi" ? "Ví dụ dễ hiểu" : "Easy analogy"}</span><p>${L(data.analogy)}</p></div>`;
     const lessons = data.lessons.map((ls) => `
       <article class="card lesson"><h2>${L(ls.title)}</h2><div class="lesson-body">${L(ls.body)}</div></article>`).join("");
@@ -611,8 +651,119 @@
     </div>`;
   }
 
+  // ---------- E30: GEM overview diagram ----------
+  function gemSVG() {
+    const vi = lang() === "vi";
+    return `
+      <svg viewBox="0 0 800 170" role="img" aria-label="GEM overview">${ARROW}
+        <rect x="10" y="40" width="200" height="90" rx="12" fill="#16243d" stroke="#22d3ee" stroke-width="1.5"/>
+        <text x="110" y="72" text-anchor="middle" fill="#e6edf7" font-size="14" font-weight="700">Host (MES)</text>
+        <text x="110" y="92" text-anchor="middle" fill="#8aa0bf" font-size="11">${vi ? "Chương trình quản lý nhà máy" : "Factory control program"}</text>
+        <rect x="290" y="16" width="500" height="138" rx="14" fill="none" stroke="#fbbf24" stroke-dasharray="5 4"/>
+        <text x="540" y="36" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">${vi ? "Thiết bị · lớp GEM" : "Equipment · GEM layer"}</text>
+        <rect x="310" y="50" width="130" height="92" rx="10" fill="#0f1b30" stroke="#8aa0bf"/>
+        <text x="375" y="78" text-anchor="middle" fill="#e6edf7" font-size="11" font-weight="700">${vi ? "Trạng thái" : "States"}</text>
+        <text x="375" y="96" text-anchor="middle" fill="#8aa0bf" font-size="10">COMM · CONTROL</text>
+        <text x="375" y="110" text-anchor="middle" fill="#8aa0bf" font-size="10">PROCESSING</text>
+        <rect x="455" y="50" width="130" height="92" rx="10" fill="#0f1b30" stroke="#8aa0bf"/>
+        <text x="520" y="78" text-anchor="middle" fill="#e6edf7" font-size="11" font-weight="700">${vi ? "Sự kiện" : "Events"}</text>
+        <text x="520" y="96" text-anchor="middle" fill="#8aa0bf" font-size="10">${vi ? "CE · báo cáo" : "CE · reports"}</text>
+        <text x="520" y="110" text-anchor="middle" fill="#8aa0bf" font-size="10">${vi ? "Cảnh báo S5" : "Alarms S5"}</text>
+        <rect x="600" y="50" width="180" height="92" rx="10" fill="#0f1b30" stroke="#8aa0bf"/>
+        <text x="690" y="78" text-anchor="middle" fill="#e6edf7" font-size="11" font-weight="700">${vi ? "Lệnh & dữ liệu" : "Commands & data"}</text>
+        <text x="690" y="96" text-anchor="middle" fill="#8aa0bf" font-size="10">${vi ? "Lệnh từ xa · hằng số" : "Remote cmds · constants"}</text>
+        <text x="690" y="110" text-anchor="middle" fill="#8aa0bf" font-size="10">${vi ? "Chương trình xử lý" : "Process programs"}</text>
+        <line x1="212" y1="78" x2="288" y2="78" stroke="#fbbf24" stroke-width="2" marker-end="url(#semiArr)"/>
+        <line x1="288" y1="104" x2="212" y2="104" stroke="#22d3ee" stroke-width="2" marker-end="url(#semiArr)"/>
+        <text x="250" y="70" text-anchor="middle" fill="#8aa0bf" font-size="10">SECS-II</text>
+        <text x="250" y="124" text-anchor="middle" fill="#8aa0bf" font-size="10">${vi ? "sự kiện" : "events"}</text>
+        <text x="400" y="166" text-anchor="middle" fill="#8aa0bf" font-size="12">${vi ? "GEM định nghĩa hành vi trên đường truyền, không phụ thuộc phương thức truyền (E4 hoặc E37)" : "GEM defines behavior on the link, independent of transport (E4 or E37)"}</text>
+      </svg>`;
+  }
+
+  // ---------- E30: state models (communications, control, processing) ----------
+  function stateModelHTML(id) {
+    const m = (data.stateModels || []).find((x) => x.id === id);
+    if (!m) return "";
+    const flow = m.flow ? `<div class="pill-row flow">${m.flow.map((s, i) => `${i ? '<span class="arrow">→</span>' : ""}<span class="badge">${s}</span>`).join("")}</div>` : "";
+    const states = m.states.map((s) => `
+      <div class="card mini"><span class="badge">${s.id}</span><h3>${L(s.name)}</h3><p>${L(s.desc)}</p></div>`).join("");
+    const rows = m.transitions.map((t) => `
+      <tr><td>${t.n}</td><td>${L(t.from)}</td><td>${L(t.trigger)}</td><td>${L(t.to)}</td><td>${L(t.action)}</td></tr>`).join("");
+    return `
+      <div class="card lab-card"><span class="tag">${L(m.name)}</span><p class="lead">${L(m.desc)}</p>${flow}</div>
+      <h2 class="section-title">${L(T.states)}</h2>
+      <div class="grid">${states}</div>
+      <h2 class="section-title">${L(T.transTable)}</h2>
+      <div class="table-wrap"><table class="sem-table">
+        <thead><tr><th>#</th><th>${L(T.colFromState)}</th><th>${L(T.colTrigger)}</th><th>${L(T.colToState)}</th><th>${L(T.colAction)}</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>`;
+  }
+
+  // ---------- E30: GEM capabilities ----------
+  function capabilitiesHTML() {
+    const cards = data.capabilities.map((c) => `
+      <article class="card lesson">
+        <h2>${L(c.name)}</h2>
+        <p>${L(c.purpose)}</p>
+        <p class="mono">${c.messages.join(" · ")}</p>
+      </article>`).join("");
+    return `<div class="grid">${cards}</div>`;
+  }
+
+  // ---------- E30: SECS-II message streams ----------
+  function messagesHTML() {
+    const streams = data.streams || [];
+    const keys = ["all", ...streams.map((s) => String(s.stream))];
+    const pills = keys.map((k) => `<button class="${st.stream === k ? "on" : ""}" data-act="stream" data-s="${k}">${k === "all" ? L(T.streamAll) : "S" + k}</button>`).join("");
+    const list = streams.filter((s) => st.stream === "all" || String(s.stream) === st.stream).map((s) => `
+      <div class="card mini">
+        <h3>S${s.stream} · ${L(s.name)}</h3>
+        <div class="table-wrap"><table class="sem-table">
+          <thead><tr><th>${L(T.colCode)}</th><th>${L(T.colMsg)}</th><th>${L(T.colDir)}</th></tr></thead>
+          <tbody>${s.messages.map((m) => `<tr><td class="mono">${m.code}</td><td>${m.name}</td><td>${m.dir}</td></tr>`).join("")}</tbody>
+        </table></div>
+      </div>`).join("");
+    return `<div class="pill-row">${pills}</div><p class="lead">${L(T.dirNote)}</p><div class="grid">${list}</div>`;
+  }
+
+  // ---------- E37: HSMS overview diagram ----------
+  function hsmsSVG() {
+    const vi = lang() === "vi";
+    const box = (x, t, s) => `
+      <rect x="${x}" y="30" width="200" height="90" rx="12" fill="#16243d" stroke="#22d3ee" stroke-width="1.5"/>
+      <text x="${x + 100}" y="62" text-anchor="middle" fill="#e6edf7" font-size="14" font-weight="700">${t}</text>
+      <text x="${x + 100}" y="84" text-anchor="middle" fill="#8aa0bf" font-size="11">${s}</text>
+      <text x="${x + 100}" y="104" text-anchor="middle" fill="#8aa0bf" font-size="11">${vi ? "Cổng 5000 (mặc định)" : "Port 5000 (default)"}</text>`;
+    return `
+      <svg viewBox="0 0 800 150" role="img" aria-label="HSMS overview">${ARROW}
+        ${box(10, vi ? "Host (ACTIVE)" : "Host (ACTIVE)", vi ? "Gọi tới thiết bị" : "Dials the equipment")}
+        ${box(590, vi ? "Thiết bị (PASSIVE)" : "Equipment (PASSIVE)", vi ? "Lắng nghe trên cổng" : "Listens on a port")}
+        <line x1="212" y1="62" x2="588" y2="62" stroke="#fbbf24" stroke-width="2" marker-end="url(#semiArr)"/>
+        <line x1="588" y1="88" x2="212" y2="88" stroke="#22d3ee" stroke-width="2" marker-end="url(#semiArr)"/>
+        <text x="400" y="54" text-anchor="middle" fill="#e6edf7" font-size="12">Select · ${vi ? "dữ liệu" : "data"} · Linktest</text>
+        <text x="400" y="110" text-anchor="middle" fill="#8aa0bf" font-size="11">${vi ? "Header 10 byte bọc mỗi message SECS-II" : "A 10-byte header wraps each SECS-II message"}</text>
+        <text x="400" y="140" text-anchor="middle" fill="#8aa0bf" font-size="12">${vi ? "TCP/IP thay cho cáp nối tiếp SECS-I" : "TCP/IP replaces the serial SECS-I cable"}</text>
+      </svg>`;
+  }
+
+  // ---------- E37 (and any table-based standard): reference tables by tab ----------
+  function tablesHTML(tab) {
+    return (data.tables || []).filter((t) => t.tab === tab).map((t) => `
+      <h2 class="section-title">${L(t.title)}</h2>
+      <div class="table-wrap"><table class="sem-table">
+        <thead><tr>${t.head.map((h) => `<th>${L(h)}</th>`).join("")}</tr></thead>
+        <tbody>${t.rows.map((r) => `<tr>${r.map((c, i) => `<td class="${i === 0 ? "mono" : ""}">${L(c)}</td>`).join("")}</tr>`).join("")}</tbody>
+      </table></div>`).join("");
+  }
+
   const RENDER = {
     overview: overviewHTML,
+    connection: () => stateModelHTML("connection"),
+    procedures: capabilitiesHTML,
+    formats: () => tablesHTML("formats"),
+    timers: () => tablesHTML("timers"),
     lifecycle: lifecycleHTML,
     ports: portsHTML,
     access: accessHTML,
@@ -622,6 +773,11 @@
     sequence: sequenceHTML,
     timing: timingHTML,
     pins: pinsHTML,
+    communications: () => stateModelHTML("communications"),
+    control: () => stateModelHTML("control"),
+    processing: () => stateModelHTML("processing"),
+    capabilities: capabilitiesHTML,
+    messages: messagesHTML,
     quiz: quizHTML
   };
 })();

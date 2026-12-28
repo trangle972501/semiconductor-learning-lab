@@ -105,3 +105,8 @@
 .sig-cell.on b { color: var(--cyan); }
 .sig-cell.changed { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(251, 191, 36, .35); }
 .semi-tabs button.active { color: var(--bg); background: var(--amber); border-color: var(--amber); font-weight: 700; }
+/* ---------- E30 family: sub-standard switch ---------- */
+.std-switch.sub { margin: -6px 0 14px 16px; }
+/* ---------- E30: state flow arrows ---------- */
+.pill-row.flow { align-items: center; }
+.pill-row.flow .arrow { color: var(--amber); font-weight: 700; }

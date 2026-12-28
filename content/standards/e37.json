@@ -1,0 +1,285 @@
+{
+  "_readme": "Nội dung SEMI E37 (HSMS - High-Speed SECS Message Services, Generic Services). Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng, không thay thế tài liệu SEMI gốc. 'tabs' quyết định các tab hiển thị. 'stateModels' (trạng thái kết nối), 'capabilities' (thủ tục), 'tables' (bảng định dạng và thông số) là dữ liệu có cấu trúc. 'tables[].tab' chọn tab hiển thị bảng đó.",
+  "id": "e37",
+  "code": "SEMI E37",
+  "name": {
+    "en": "HSMS · High-Speed SECS Message Services",
+    "vi": "HSMS · Dịch vụ thông điệp SECS tốc độ cao"
+  },
+  "revision": "E37-0222 (2022) · subordinate: E37.1-0819 (HSMS-SS), E37.2-95 (HSMS-GS, withdrawn)",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. Byte-level details and full state tables are in the SEMI E37 document. Check it before relying on any detail in a real project.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Chi tiết từng byte và bảng trạng thái đầy đủ nằm trong tài liệu SEMI E37. Hãy kiểm tra tài liệu gốc trước khi dùng chi tiết nào trong dự án thật."
+  },
+  "tabs": ["overview", "connection", "procedures", "formats", "timers", "quiz"],
+  "overview": {
+    "en": "HSMS carries SECS-II messages over a TCP/IP network. It is the Ethernet-era replacement for the serial SECS-I (E4) link. It defines how two entities connect, select a session, exchange data, check that the link is alive, and close it cleanly. The SECS-II message content (E5) and the factory behavior (E30, GEM) stay the same, only the transport changes.",
+    "vi": "HSMS truyền các message SECS-II qua mạng TCP/IP. Đây là lựa chọn thay thế hiện đại cho đường truyền nối tiếp SECS-I (E4). Chuẩn quy định hai thực thể kết nối, chọn phiên (session), trao đổi dữ liệu, kiểm tra đường truyền còn sống, và đóng kết nối một cách sạch sẽ. Nội dung message SECS-II (E5) và hành vi nhà máy (E30, GEM) không đổi, chỉ phương thức truyền thay đổi."
+  },
+  "analogy": {
+    "en": "Think of HSMS as a phone call. First the phone line connects (TCP/IP). Then the two sides agree who they are talking to (Select, a session). They talk (data messages). Every so often they check the line is still alive (Linktest). When finished, one side says goodbye (Deselect or Separate) and hangs up the line.",
+    "vi": "Hãy hình dung HSMS như một cuộc gọi điện thoại. Trước hết đường dây được nối (TCP/IP). Sau đó hai bên thống nhất đang nói chuyện với ai (Select, tạo phiên). Họ trao đổi (message dữ liệu). Thỉnh thoảng họ kiểm tra đường dây còn thông không (Linktest). Khi xong, một bên chào tạm biệt (Deselect hoặc Separate) rồi cúp máy."
+  },
+  "lessons": [
+    {
+      "id": "e37-why",
+      "title": { "en": "1. Why HSMS exists", "vi": "1. Vì sao cần HSMS" },
+      "body": {
+        "en": "<p>SECS-I runs over a serial cable, one point to point, and it is slow. HSMS runs over TCP/IP, so it is <b>faster</b> and can reach a host across a network. It is also a natural fit when a simple point-to-point link is not enough.</p><ul><li><b>SECS-I (E4):</b> serial, slow, one link.</li><li><b>HSMS (E37):</b> TCP/IP, fast, works over a LAN.</li></ul><p>Either transport can be used. GEM and SECS-II do not depend on which one you pick.</p>",
+        "vi": "<p>SECS-I chạy qua cáp nối tiếp, từng điểm một, và chậm. HSMS chạy qua TCP/IP nên <b>nhanh hơn</b> và kết nối được với host qua mạng. Nó cũng phù hợp khi một kết nối điểm-nối-điểm đơn giản là không đủ.</p><ul><li><b>SECS-I (E4):</b> nối tiếp, chậm, một đường.</li><li><b>HSMS (E37):</b> TCP/IP, nhanh, chạy được trên LAN.</li></ul><p>Có thể dùng cả hai phương thức. GEM và SECS-II không phụ thuộc vào phương thức bạn chọn.</p>"
+      }
+    },
+    {
+      "id": "e37-layers",
+      "title": { "en": "2. Where HSMS sits", "vi": "2. HSMS nằm ở đâu" },
+      "body": {
+        "en": "<p>The stack from top to bottom:</p><ol><li><b>GEM</b> (E30): what the equipment does.</li><li><b>SECS-II</b> (E5): the content of each message, such as S1F13.</li><li><b>HSMS</b> (E37): how messages are framed, sent and controlled over TCP/IP.</li><li><b>TCP/IP</b>: the network itself.</li></ol><p>HSMS wraps each SECS-II message in a 10-byte header. The header tells the receiver what kind of message it is.</p>",
+        "vi": "<p>Từ trên xuống dưới:</p><ol><li><b>GEM</b> (E30): thiết bị làm gì.</li><li><b>SECS-II</b> (E5): nội dung từng message, ví dụ S1F13.</li><li><b>HSMS</b> (E37): cách đóng khung, gửi và điều khiển message qua TCP/IP.</li><li><b>TCP/IP</b>: chính mạng.</li></ol><p>HSMS bọc mỗi message SECS-II trong một header 10 byte. Header cho người nhận biết đó là loại message gì.</p>"
+      }
+    },
+    {
+      "id": "e37-states",
+      "title": { "en": "3. Connection states: NOT CONNECTED, CONNECTED, SELECTED", "vi": "3. Trạng thái kết nối: NOT CONNECTED, CONNECTED, SELECTED" },
+      "body": {
+        "en": "<ul><li><b>NOT CONNECTED:</b> no TCP connection yet.</li><li><b>CONNECTED / NOT SELECTED:</b> the TCP line is open, but no HSMS session is active. There is a time limit (T7) for staying here.</li><li><b>SELECTED:</b> the normal working state. Data messages can flow.</li></ul><p>Only in SELECTED can you send and receive data. Breaking the TCP line at any point returns you to NOT CONNECTED.</p>",
+        "vi": "<ul><li><b>NOT CONNECTED:</b> chưa có kết nối TCP.</li><li><b>CONNECTED / NOT SELECTED:</b> đường TCP đã mở, nhưng chưa có phiên HSMS nào hoạt động. Có giới hạn thời gian (T7) khi ở đây.</li><li><b>SELECTED:</b> trạng thái làm việc bình thường. Có thể gửi và nhận message dữ liệu.</li></ul><p>Chỉ ở SELECTED mới được gửi và nhận dữ liệu. Nếu đường TCP bị đứt ở bất kỳ lúc nào, trở về NOT CONNECTED.</p>"
+      }
+    },
+    {
+      "id": "e37-active-passive",
+      "title": { "en": "4. Active and passive: who dials", "vi": "4. Chủ động và bị động: ai gọi" },
+      "body": {
+        "en": "<p>One side must be <b>PASSIVE</b> (it listens on a port) and the other must be <b>ACTIVE</b> (it connects to that port). Two entities always use different modes.</p><ul><li><b>Passive:</b> listens on a local IP address and port, usually the equipment.</li><li><b>Active:</b> knows the remote IP address and port, usually the host.</li></ul><p>The active side should not retry too often. After a connect attempt it waits the <b>T5</b> separation time before trying again.</p>",
+        "vi": "<p>Một bên phải là <b>BỊ ĐỘNG (PASSIVE)</b> (lắng nghe trên một cổng) và bên kia là <b>CHỦ ĐỘNG (ACTIVE)</b> (kết nối tới cổng đó). Hai thực thể luôn dùng hai chế độ khác nhau.</p><ul><li><b>Bị động:</b> lắng nghe trên địa chỉ IP và cổng cục bộ, thường là thiết bị.</li><li><b>Chủ động:</b> biết địa chỉ IP và cổng của bên kia, thường là host.</li></ul><p>Bên chủ động không nên thử kết nối quá thường xuyên. Sau mỗi lần thử, phải chờ khoảng <b>T5</b> rồi mới thử lại.</p>"
+      }
+    },
+    {
+      "id": "e37-control",
+      "title": { "en": "5. Control messages: Select, Deselect, Linktest, Separate", "vi": "5. Message điều khiển: Select, Deselect, Linktest, Separate" },
+      "body": {
+        "en": "<ul><li><b>Select.req / Select.rsp:</b> open an HSMS session on the TCP line. A status of 0 means success.</li><li><b>Deselect.req / Deselect.rsp:</b> end a session gracefully.</li><li><b>Linktest.req / Linktest.rsp:</b> a heartbeat that checks the link is alive, sent while nothing else is happening.</li><li><b>Separate.req:</b> end communication immediately, without a reply. The sender closes the TCP line.</li></ul><p>Control messages carry no SECS-II text, they are only the 10-byte header.</p>",
+        "vi": "<ul><li><b>Select.req / Select.rsp:</b> mở một phiên HSMS trên đường TCP. Trạng thái 0 nghĩa là thành công.</li><li><b>Deselect.req / Deselect.rsp:</b> kết thúc phiên một cách nhẹ nhàng.</li><li><b>Linktest.req / Linktest.rsp:</b> nhịp kiểm tra (heartbeat) xem đường truyền còn sống, gửi khi không có việc gì khác.</li><li><b>Separate.req:</b> kết thúc liên lạc ngay, không có phản hồi. Bên gửi đóng đường TCP.</li></ul><p>Message điều khiển không mang nội dung SECS-II, chỉ có header 10 byte.</p>"
+      }
+    },
+    {
+      "id": "e37-header",
+      "title": { "en": "6. The 10-byte header", "vi": "6. Header 10 byte" },
+      "body": {
+        "en": "<p>Every HSMS message starts with a 4-byte length, then a 10-byte header:</p><ul><li><b>Bytes 0–1:</b> Session ID (Device ID).</li><li><b>Byte 2 and 3:</b> for data messages, the W-bit and Stream (byte 2) and the Function (byte 3). For control messages, a status code.</li><li><b>Byte 4:</b> PType. Always 0 means SECS-II encoding.</li><li><b>Byte 5:</b> SType. Tells you the message type (data, Select, Linktest, and so on).</li><li><b>Bytes 6–9:</b> System Bytes, a transaction ID that links a request to its reply.</li></ul>",
+        "vi": "<p>Mỗi message HSMS bắt đầu bằng độ dài 4 byte, rồi đến header 10 byte:</p><ul><li><b>Byte 0–1:</b> Session ID (Device ID).</li><li><b>Byte 2 và 3:</b> với message dữ liệu, byte 2 chứa W-bit và Stream, byte 3 chứa Function. Với message điều khiển, là mã trạng thái.</li><li><b>Byte 4:</b> PType. Giá trị 0 nghĩa là mã hóa SECS-II.</li><li><b>Byte 5:</b> SType. Cho biết loại message (dữ liệu, Select, Linktest, v.v.).</li><li><b>Byte 6–9:</b> System Bytes, mã giao dịch nối một yêu cầu với phản hồi của nó.</li></ul>"
+      }
+    },
+    {
+      "id": "e37-timers",
+      "title": { "en": "7. Timers: T3, T5, T6, T7, T8", "vi": "7. Bộ đếm thời gian: T3, T5, T6, T7, T8" },
+      "body": {
+        "en": "<p>Timers detect failures without waiting forever:</p><ul><li><b>T3 (reply):</b> how long to wait for a reply to a data message.</li><li><b>T5 (connect separation):</b> pause between connection attempts.</li><li><b>T6 (control transaction):</b> how long a Select, Linktest or similar control exchange may stay open.</li><li><b>T7 (not selected):</b> how long a connection may stay CONNECTED/NOT SELECTED with no HSMS activity.</li><li><b>T8 (intercharacter):</b> maximum gap between bytes of one message.</li></ul><p>A timer that expires is a communication failure, and the link must be closed and rebuilt.</p>",
+        "vi": "<p>Bộ đếm thời gian phát hiện lỗi mà không phải chờ mãi:</p><ul><li><b>T3 (phản hồi):</b> chờ phản hồi cho một message dữ liệu bao lâu.</li><li><b>T5 (khoảng cách kết nối):</b> khoảng nghỉ giữa các lần thử kết nối.</li><li><b>T6 (giao dịch điều khiển):</b> một trao đổi Select, Linktest hay tương tự được mở tối đa bao lâu.</li><li><b>T7 (chưa chọn):</b> một kết nối được ở trạng thái CONNECTED/NOT SELECTED tối đa bao lâu khi không có hoạt động HSMS.</li><li><b>T8 (ký tự liên tiếp):</b> khoảng trống tối đa giữa các byte của một message.</li></ul><p>Bộ đếm hết giờ được coi là lỗi truyền thông, phải đóng đường truyền và thiết lập lại.</p>"
+      }
+    },
+    {
+      "id": "e37-settings",
+      "title": { "en": "8. Recommended settings and Device ID", "vi": "8. Thông số khuyến nghị và Device ID" },
+      "body": {
+        "en": "<p>The standard gives recommended values for a small network (up to about 10 nodes): equipment as PASSIVE on port <b>5000</b>, T3 = 45 s, T5 = 10 s, T6 = 5 s, T7 = 10 s, T8 = 5 s, and Session ID 0. Extra connections use ports 5001, 5002, and so on. The host must use the same IP address, port and Session ID as the equipment, or the Select fails.</p>",
+        "vi": "<p>Chuẩn đưa ra giá trị khuyến nghị cho mạng nhỏ (khoảng 10 nút trở xuống): thiết bị ở chế độ BỊ ĐỘNG trên cổng <b>5000</b>, T3 = 45 s, T5 = 10 s, T6 = 5 s, T7 = 10 s, T8 = 5 s, và Session ID = 0. Các kết nối thêm dùng cổng 5001, 5002, v.v. Host phải dùng đúng địa chỉ IP, cổng và Session ID của thiết bị, nếu không Select sẽ thất bại.</p>"
+      }
+    },
+    {
+      "id": "e37-family",
+      "title": { "en": "9. Subordinate standards", "vi": "9. Chuẩn con" },
+      "body": {
+        "en": "<p>HSMS is the generic base. Subordinate standards narrow it for a use case: <b>E37.1 (HSMS-SS)</b> is a single-session version that replaces SECS-I. <b>E37.2 (HSMS-GS)</b> handles multi-entity systems, but it has been <b>withdrawn</b> since 2009. Each subordinate page in this site is marked with its status.</p>",
+        "vi": "<p>HSMS là nền chung. Các chuẩn con thu hẹp nó cho một trường hợp dùng: <b>E37.1 (HSMS-SS)</b> là phiên bản một phiên, thay thế SECS-I. <b>E37.2 (HSMS-GS)</b> xử lý hệ thống nhiều thực thể, nhưng đã <b>bị rút</b> từ năm 2009. Mỗi trang chuẩn con trong site này được ghi rõ trạng thái.</p>"
+      }
+    }
+  ],
+  "stateModels": [
+    {
+      "id": "connection",
+      "name": { "en": "HSMS connection state model", "vi": "Mô hình trạng thái kết nối HSMS" },
+      "desc": { "en": "The TCP line and the HSMS session on it. Data flows only in SELECTED.", "vi": "Đường TCP và phiên HSMS trên đó. Dữ liệu chỉ đi qua ở SELECTED." },
+      "flow": ["NOT CONNECTED", "CONNECTED · NOT SELECTED", "SELECTED"],
+      "states": [
+        { "id": "NOT CONNECTED", "name": { "en": "Not connected", "vi": "Chưa kết nối" }, "desc": { "en": "Ready to listen (passive) or to dial (active). No TCP connection yet.", "vi": "Sẵn sàng lắng nghe (bị động) hoặc gọi (chủ động). Chưa có kết nối TCP." } },
+        { "id": "NOT SELECTED", "name": { "en": "Connected, not selected", "vi": "Đã kết nối, chưa chọn" }, "desc": { "en": "The TCP line is open, but no HSMS session. A T7 timer limits how long this can last.", "vi": "Đường TCP đã mở, nhưng chưa có phiên HSMS. Bộ đếm T7 giới hạn thời gian ở đây." } },
+        { "id": "SELECTED", "name": { "en": "Selected (operating)", "vi": "Đã chọn (đang hoạt động)" }, "desc": { "en": "A session is open. Data messages can be exchanged, and Linktest runs as a heartbeat.", "vi": "Phiên đã mở. Có thể trao đổi message dữ liệu, và Linktest chạy như nhịp kiểm tra." } }
+      ],
+      "transitions": [
+        { "n": 1, "from": "Start", "trigger": { "en": "Local preparation (active or passive)", "vi": "Chuẩn bị cục bộ (chủ động hoặc bị động)" }, "to": "NOT CONNECTED", "action": { "en": "Depends on the connect mode", "vi": "Tùy chế độ kết nối" } },
+        { "n": 2, "from": "NOT CONNECTED", "trigger": { "en": "TCP connection established", "vi": "Thiết lập kết nối TCP" }, "to": "NOT SELECTED", "action": { "en": "None", "vi": "Không" } },
+        { "n": 3, "from": "NOT SELECTED or SELECTED", "trigger": { "en": "TCP connection breaks", "vi": "Đường TCP bị đứt" }, "to": "NOT CONNECTED", "action": { "en": "Clean up local state", "vi": "Dọn trạng thái cục bộ" } },
+        { "n": 4, "from": "NOT SELECTED", "trigger": { "en": "Select completes with status 0", "vi": "Select hoàn tất với trạng thái 0" }, "to": "SELECTED", "action": { "en": "Data exchange is allowed", "vi": "Được phép trao đổi dữ liệu" } },
+        { "n": 5, "from": "SELECTED", "trigger": { "en": "Deselect or Separate completes", "vi": "Deselect hoặc Separate hoàn tất" }, "to": "NOT SELECTED", "action": { "en": "Normally followed by closing TCP", "vi": "Thường tiếp theo là đóng TCP" } },
+        { "n": 6, "from": "NOT SELECTED", "trigger": { "en": "T7 timer expires", "vi": "Bộ đếm T7 hết giờ" }, "to": "NOT CONNECTED", "action": { "en": "Close the TCP connection", "vi": "Đóng kết nối TCP" } }
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "e37-select",
+      "name": { "en": "Select procedure", "vi": "Thủ tục Select" },
+      "purpose": { "en": "Opens an HSMS session. Only allowed in NOT SELECTED. The reply carries a Select status, and 0 means success.", "vi": "Mở một phiên HSMS. Chỉ được dùng ở NOT SELECTED. Phản hồi mang trạng thái Select, 0 là thành công." },
+      "messages": ["Select.req (SType 1)", "Select.rsp (SType 2)"]
+    },
+    {
+      "id": "e37-data",
+      "name": { "en": "Data procedure", "vi": "Thủ tục dữ liệu" },
+      "purpose": { "en": "Sends SECS-II messages. Either side may start it while SELECTED. A primary message with W-bit set expects a reply, and the reply copies the same System Bytes.", "vi": "Gửi message SECS-II. Một trong hai bên có thể bắt đầu khi ở SELECTED. Message primary có W-bit bật thì cần phản hồi, và phản hồi giữ nguyên System Bytes." },
+      "messages": ["Data message (SType 0)", "W-bit", "T3 reply timer"]
+    },
+    {
+      "id": "e37-deselect",
+      "name": { "en": "Deselect procedure", "vi": "Thủ tục Deselect" },
+      "purpose": { "en": "Ends a session gracefully, returning to NOT SELECTED. Its use is restricted in some subordinate standards.", "vi": "Kết thúc phiên một cách nhẹ nhàng, đưa về NOT SELECTED. Việc dùng nó bị hạn chế trong một số chuẩn con." },
+      "messages": ["Deselect.req (SType 3)", "Deselect.rsp (SType 4)"]
+    },
+    {
+      "id": "e37-linktest",
+      "name": { "en": "Linktest procedure", "vi": "Thủ tục Linktest" },
+      "purpose": { "en": "Heartbeat that checks the link is alive. Sent when there is no other traffic, and a missing reply within T6 is a communication failure.", "vi": "Nhịp kiểm tra xem đường truyền còn sống. Gửi khi không có lưu lượng khác, và không có phản hồi trong T6 là lỗi truyền thông." },
+      "messages": ["Linktest.req (SType 5)", "Linktest.rsp (SType 6)", "T6"]
+    },
+    {
+      "id": "e37-separate",
+      "name": { "en": "Separate procedure", "vi": "Thủ tục Separate" },
+      "purpose": { "en": "Ends communication immediately, with no reply. Both sides then close the TCP connection.", "vi": "Kết thúc liên lạc ngay, không có phản hồi. Cả hai bên sau đó đóng kết nối TCP." },
+      "messages": ["Separate.req (SType 9)"]
+    },
+    {
+      "id": "e37-reject",
+      "name": { "en": "Reject procedure", "vi": "Thủ tục Reject" },
+      "purpose": { "en": "Tells the sender that a valid HSMS message cannot be handled, with a non-zero reason code. Some situations, such as a data message in NOT SELECTED, require it.", "vi": "Báo cho bên gửi biết một message HSMS hợp lệ không xử lý được, với mã lý do khác 0. Một số tình huống, như message dữ liệu khi ở NOT SELECTED, bắt buộc dùng nó." },
+      "messages": ["Reject.req (SType 7)"]
+    }
+  ],
+  "tables": [
+    {
+      "tab": "formats",
+      "title": { "en": "Header layout (10 bytes)", "vi": "Bố cục header (10 byte)" },
+      "head": [{ "en": "Bytes", "vi": "Byte" }, { "en": "Field", "vi": "Trường" }, { "en": "Meaning", "vi": "Ý nghĩa" }],
+      "rows": [
+        ["0–1", { "en": "Session ID", "vi": "Session ID" }, { "en": "Identifies the session or device. Also called Device ID.", "vi": "Xác định phiên hoặc thiết bị. Còn gọi là Device ID." }],
+        ["2", { "en": "Header byte 2", "vi": "Header byte 2" }, { "en": "Data: W-bit and Stream. Control: zero or status.", "vi": "Dữ liệu: W-bit và Stream. Điều khiển: 0 hoặc mã trạng thái." }],
+        ["3", { "en": "Header byte 3", "vi": "Header byte 3" }, { "en": "Data: SECS Function. Control: status code.", "vi": "Dữ liệu: SECS Function. Điều khiển: mã trạng thái." }],
+        ["4", "PType", { "en": "0 = SECS-II encoded. Other values are for special cases.", "vi": "0 = mã hóa SECS-II. Giá trị khác dùng cho trường hợp đặc biệt." }],
+        ["5", "SType", { "en": "Message type (see the next table).", "vi": "Loại message (xem bảng kế tiếp)." }],
+        ["6–9", "System Bytes", { "en": "Transaction ID. A reply copies the request's value.", "vi": "Mã giao dịch. Phản hồi sao chép giá trị của yêu cầu." }]
+      ]
+    },
+    {
+      "tab": "formats",
+      "title": { "en": "SType values", "vi": "Giá trị SType" },
+      "head": [{ "en": "Value", "vi": "Giá trị" }, { "en": "Message", "vi": "Message" }, { "en": "Meaning", "vi": "Ý nghĩa" }],
+      "rows": [
+        ["0", "Data", { "en": "A SECS-II message", "vi": "Một message SECS-II" }],
+        ["1 / 2", "Select.req / Select.rsp", { "en": "Open a session", "vi": "Mở phiên" }],
+        ["3 / 4", "Deselect.req / Deselect.rsp", { "en": "End a session gracefully", "vi": "Kết thúc phiên nhẹ nhàng" }],
+        ["5 / 6", "Linktest.req / Linktest.rsp", { "en": "Heartbeat", "vi": "Nhịp kiểm tra" }],
+        ["7", "Reject.req", { "en": "Cannot handle a valid message", "vi": "Không xử lý được message hợp lệ" }],
+        ["9", "Separate.req", { "en": "End communication now", "vi": "Kết thúc liên lạc ngay" }],
+        ["8, 10", { "en": "(not used)", "vi": "(không dùng)" }, "—"],
+        ["11–127", { "en": "Reserved", "vi": "Dành riêng" }, { "en": "For subordinate standards", "vi": "Cho chuẩn con" }]
+      ]
+    },
+    {
+      "tab": "timers",
+      "title": { "en": "Timer ranges (installation-time settings)", "vi": "Phạm vi bộ đếm (đặt khi cài đặt)" },
+      "head": [{ "en": "Parameter", "vi": "Thông số" }, { "en": "Range (s)", "vi": "Phạm vi (s)" }, { "en": "What it controls", "vi": "Điều khiển gì" }],
+      "rows": [
+        ["T3", "1–120", { "en": "Reply timeout for data messages", "vi": "Thời gian chờ phản hồi cho message dữ liệu" }],
+        ["T5", "1–240", { "en": "Gap between connection attempts", "vi": "Khoảng cách giữa các lần thử kết nối" }],
+        ["T6", "1–240", { "en": "Control transaction timeout", "vi": "Thời gian giao dịch điều khiển" }],
+        ["T7", "1–240", { "en": "Time allowed in NOT SELECTED", "vi": "Thời gian cho phép ở NOT SELECTED" }],
+        ["T8", "1–120", { "en": "Max gap between bytes of one message", "vi": "Khoảng trống tối đa giữa các byte của một message" }]
+      ]
+    },
+    {
+      "tab": "timers",
+      "title": { "en": "Recommended equipment settings", "vi": "Thông số khuyến nghị cho thiết bị" },
+      "head": [{ "en": "Setting", "vi": "Thông số" }, { "en": "Recommended value", "vi": "Giá trị khuyến nghị" }],
+      "rows": [
+        [{ "en": "Connect mode", "vi": "Chế độ kết nối" }, { "en": "PASSIVE (the host is ACTIVE)", "vi": "PASSIVE (host là ACTIVE)" }],
+        [{ "en": "Port number", "vi": "Số cổng" }, "5000 (5001, 5002 … for extra connections)"],
+        [{ "en": "Session ID (Device ID)", "vi": "Session ID (Device ID)" }, "0"],
+        ["T3 / T5 / T6 / T7 / T8", "45 / 10 / 5 / 10 / 5 s"]
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": { "en": "What does HSMS replace or improve on?", "vi": "HSMS thay thế hoặc cải tiến cái gì?" },
+      "options": {
+        "en": ["SECS-I serial link, using TCP/IP", "SECS-II message content", "GEM equipment behavior", "The SEMI E87 carrier model"],
+        "vi": ["Đường nối tiếp SECS-I, bằng TCP/IP", "Nội dung message SECS-II", "Hành vi thiết bị GEM", "Mô hình hộp chứa SEMI E87"]
+      },
+      "answer": 0,
+      "exp": { "en": "HSMS is a TCP/IP alternative to the serial SECS-I link. It carries SECS-II messages, but does not define them.", "vi": "HSMS là phương án TCP/IP thay cho đường nối tiếp SECS-I. Nó mang message SECS-II, nhưng không định nghĩa chúng." }
+    },
+    {
+      "q": { "en": "In which state can data messages be exchanged?", "vi": "Ở trạng thái nào có thể trao đổi message dữ liệu?" },
+      "options": {
+        "en": ["NOT CONNECTED", "CONNECTED / NOT SELECTED", "SELECTED", "Any state"],
+        "vi": ["NOT CONNECTED", "CONNECTED / NOT SELECTED", "SELECTED", "Mọi trạng thái"]
+      },
+      "answer": 2,
+      "exp": { "en": "Data flows only in SELECTED, the normal operating state.", "vi": "Dữ liệu chỉ đi qua ở SELECTED, trạng thái làm việc bình thường." }
+    },
+    {
+      "q": { "en": "Which timer limits the wait for a reply to a data message?", "vi": "Bộ đếm nào giới hạn thời gian chờ phản hồi cho message dữ liệu?" },
+      "options": { "en": ["T3", "T5", "T7", "T8"], "vi": ["T3", "T5", "T7", "T8"] },
+      "answer": 0,
+      "exp": { "en": "T3 is the reply timeout. If no reply arrives in time, the transaction is closed as a T3 timeout error.", "vi": "T3 là thời gian chờ phản hồi. Nếu không có phản hồi kịp, giao dịch bị đóng với lỗi T3 hết giờ." }
+    },
+    {
+      "q": { "en": "Which side must be PASSIVE in the recommended settings?", "vi": "Theo khuyến nghị, bên nào ở chế độ BỊ ĐỘNG?" },
+      "options": {
+        "en": ["The host", "The equipment", "Both sides", "Neither side"],
+        "vi": ["Host", "Thiết bị", "Cả hai bên", "Không bên nào"]
+      },
+      "answer": 1,
+      "exp": { "en": "The equipment is PASSIVE and listens on port 5000. The host is ACTIVE and connects to it. The two entities always use different modes.", "vi": "Thiết bị ở chế độ BỊ ĐỘNG và lắng nghe trên cổng 5000. Host ở chế độ CHỦ ĐỘNG và kết nối tới đó. Hai thực thể luôn dùng hai chế độ khác nhau." }
+    },
+    {
+      "q": { "en": "What is the purpose of Linktest?", "vi": "Linktest dùng để làm gì?" },
+      "options": {
+        "en": ["Open a session", "Check the link is alive", "Send SECS-II data", "Close the TCP line at once"],
+        "vi": ["Mở phiên", "Kiểm tra đường truyền còn sống", "Gửi dữ liệu SECS-II", "Đóng đường TCP ngay"]
+      },
+      "answer": 1,
+      "exp": { "en": "Linktest is a heartbeat, sent when no other traffic is happening, to confirm the link still works.", "vi": "Linktest là nhịp kiểm tra, gửi khi không có lưu lượng khác, để xác nhận đường truyền còn hoạt động." }
+    }
+  ],
+  "flashcards": [
+    { "term": { "en": "HSMS", "vi": "HSMS" }, "def": { "en": "High-Speed SECS Message Services: SECS-II messages over TCP/IP (SEMI E37).", "vi": "High-Speed SECS Message Services: message SECS-II qua TCP/IP (SEMI E37)." } },
+    { "term": { "en": "SELECTED", "vi": "SELECTED" }, "def": { "en": "The connection state where a session is open and data can flow.", "vi": "Trạng thái kết nối khi phiên đã mở và dữ liệu có thể đi qua." } },
+    { "term": { "en": "Session ID / Device ID", "vi": "Session ID / Device ID" }, "def": { "en": "Header bytes 0–1 that identify the session or device a message belongs to.", "vi": "Byte 0–1 của header, xác định phiên hoặc thiết bị mà message thuộc về." } },
+    { "term": { "en": "SType", "vi": "SType" }, "def": { "en": "Header byte 5. It says whether the message is data or one of the control types.", "vi": "Byte 5 của header. Cho biết message là dữ liệu hay một loại điều khiển." } },
+    { "term": { "en": "System Bytes", "vi": "System Bytes" }, "def": { "en": "A 4-byte transaction ID. A reply carries the same value as its request.", "vi": "Mã giao dịch 4 byte. Phản hồi mang cùng giá trị với yêu cầu." } },
+    { "term": { "en": "T3 / T6 / T7", "vi": "T3 / T6 / T7" }, "def": { "en": "Reply timeout, control transaction timeout, and NOT SELECTED timeout.", "vi": "Thời gian chờ phản hồi, thời gian giao dịch điều khiển, và thời gian ở NOT SELECTED." } },
+    { "term": { "en": "Active / Passive", "vi": "Active / Passive" }, "def": { "en": "The two connect modes. Passive listens on a port; active dials it. The two sides always differ.", "vi": "Hai chế độ kết nối. Bị động lắng nghe trên cổng; chủ động gọi tới cổng đó. Hai bên luôn khác nhau." } },
+    { "term": { "en": "Separate", "vi": "Separate" }, "def": { "en": "Control message that ends communication at once, with no reply.", "vi": "Message điều khiển kết thúc liên lạc ngay, không có phản hồi." } }
+  ],
+  "related": [
+    {
+      "id": "related-e37-e4",
+      "name": { "en": "SEMI E4 (SECS-I)", "vi": "SEMI E4 (SECS-I)" },
+      "desc": { "en": "The serial transport that HSMS replaces. E4 remains valid where a simple point-to-point link is enough.", "vi": "Phương thức truyền nối tiếp mà HSMS thay thế. E4 vẫn hợp lệ khi một kết nối điểm-nối-điểm là đủ." }
+    },
+    {
+      "id": "related-e37-e5",
+      "name": { "en": "SEMI E5 (SECS-II)", "vi": "SEMI E5 (SECS-II)" },
+      "desc": { "en": "Defines the message content that HSMS carries.", "vi": "Định nghĩa nội dung message mà HSMS mang." }
+    },
+    {
+      "id": "related-e37-e30",
+      "name": { "en": "SEMI E30 (GEM)", "vi": "SEMI E30 (GEM)" },
+      "desc": { "en": "The equipment behavior that runs on top of HSMS.", "vi": "Hành vi thiết bị chạy trên HSMS." }
+    },
+    {
+      "id": "related-e37-e37-1",
+      "name": { "en": "SEMI E37.1 (HSMS-SS)", "vi": "SEMI E37.1 (HSMS-SS)" },
+      "desc": { "en": "The single-session subordinate, a direct SECS-I replacement.", "vi": "Chuẩn con một phiên, thay thế trực tiếp SECS-I." }
+    }
+  ]
+}

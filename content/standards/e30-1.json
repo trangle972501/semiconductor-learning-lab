@@ -1,0 +1,187 @@
+{
+  "_readme": "Nội dung SEMI E30.1 (ISEM - Inspection and Review Specific Equipment Model), chuẩn con của E30. Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng, không thay thế tài liệu SEMI gốc. 'parent' trong content/standards/index.json trỏ về e30. 'stateModels' có bảng chuyển trạng thái RÚT GỌN; bảng đầy đủ nằm trong tài liệu gốc.",
+  "id": "e30-1",
+  "code": "SEMI E30.1",
+  "name": {
+    "en": "ISEM · Inspection and Review equipment",
+    "vi": "ISEM · Thiết bị kiểm tra và xem lại"
+  },
+  "revision": "E30.1-0217 (Reapproved 0423) · parent: SEMI E30 (GEM)",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. The full transition table, variable dictionary and ISEM tables are in the SEMI E30.1 document. Check it before relying on any detail in a real project.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Bảng chuyển trạng thái đầy đủ, từ điển biến và các bảng ISEM nằm trong tài liệu SEMI E30.1. Hãy kiểm tra tài liệu gốc trước khi dùng chi tiết nào trong dự án thật."
+  },
+  "tabs": ["overview", "processing", "capabilities", "quiz"],
+  "overview": {
+    "en": "E30.1 is a Specific Equipment Model for inspection and review tools. These tools look for anomalies (defects) on wafers, then classify them. E30.1 builds on GEM (E30) and adds the processing states, ISEM jobs, anomaly data and alarm rules these tools need, so a factory host can track an inspection run from start to finish.",
+    "vi": "E30.1 là mô hình thiết bị cụ thể cho thiết bị kiểm tra và xem lại. Các thiết bị này tìm khuyết tật (anomaly) trên wafer rồi phân loại chúng. E30.1 xây trên nền GEM (E30) và bổ sung trạng thái xử lý, ISEM job, dữ liệu anomaly và quy tắc cảnh báo mà thiết bị này cần, để host nhà máy theo dõi được một lần kiểm tra từ đầu đến cuối."
+  },
+  "analogy": {
+    "en": "Think of a proofreader. Inspection is the first read-through that marks every suspicious spot on the page. Review is the second pass, where someone looks at each mark closely and decides what kind of error it is. E30.1 describes both passes in the same language, so the host knows where the tool is.",
+    "vi": "Hãy hình dung người soát lỗi bản in. Kiểm tra (inspection) là lượt đọc đầu tiên, đánh dấu mọi chỗ đáng ngờ. Xem lại (review) là lượt thứ hai, nhìn kỹ từng dấu và quyết định đó là loại lỗi gì. E30.1 mô tả cả hai lượt bằng cùng một ngôn ngữ, nên host biết thiết bị đang ở đâu."
+  },
+  "lessons": [
+    {
+      "id": "e30-1-why",
+      "title": { "en": "1. Inspection vs review", "vi": "1. Kiểm tra và xem lại khác nhau thế nào" },
+      "body": {
+        "en": "<p>ISEM covers three kinds of tool:</p><ul><li><b>Inspection:</b> finds anomalies on the wafer. Output: where the anomalies are.</li><li><b>Review:</b> takes anomalies already found and classifies them, often with an image of each one.</li><li><b>Inspection/Review:</b> does both in one tool.</li></ul><p>The processing model is the same for all three. Only the <b>WORKING</b> state changes: inspection uses INSPECT states, review uses REVIEW states.</p>",
+        "vi": "<p>ISEM gồm ba loại thiết bị:</p><ul><li><b>Kiểm tra (inspection):</b> tìm anomaly trên wafer. Đầu ra: anomaly nằm ở đâu.</li><li><b>Xem lại (review):</b> lấy các anomaly đã tìm được và phân loại, thường kèm ảnh của từng cái.</li><li><b>Kiểm tra/xem lại:</b> làm cả hai trong một thiết bị.</li></ul><p>Mô hình xử lý giống nhau cho cả ba. Chỉ trạng thái <b>WORKING</b> thay đổi: kiểm tra dùng các trạng thái INSPECT, xem lại dùng các trạng thái REVIEW.</p>"
+      }
+    },
+    {
+      "id": "e30-1-working",
+      "title": { "en": "2. Inside WORKING: alignment areas and regions", "vi": "2. Bên trong WORKING: vùng căn chỉnh và vùng quét" },
+      "body": {
+        "en": "<p>Wafers are split into <b>alignment areas</b>. For each area the tool first <b>ALIGN</b>s the wafer to its SEMI M20 coordinate system, then works through the area:</p><ol><li><b>INSPECT SETUP:</b> checks that everything is ready for the area.</li><li><b>INSPECT REGION:</b> scans one region for anomalies.</li><li><b>INSPECT COMPLETE:</b> decides whether to move to another area, finish the recipe, or send the area to review.</li></ol><p>Review follows the same pattern with <b>REVIEW SETUP</b>, <b>ACQUIRE ANOMALY DATA</b>, <b>ACQUIRE ANOMALY IMAGE</b>, <b>CLASSIFY</b> and <b>REVIEW COMPLETE</b>.</p>",
+        "vi": "<p>Wafer được chia thành <b>vùng căn chỉnh (alignment area)</b>. Với mỗi vùng, thiết bị trước hết <b>ALIGN</b> wafer vào hệ tọa độ SEMI M20, rồi làm việc trong vùng đó:</p><ol><li><b>INSPECT SETUP:</b> kiểm tra mọi điều kiện đã sẵn sàng cho vùng.</li><li><b>INSPECT REGION:</b> quét một vùng để tìm anomaly.</li><li><b>INSPECT COMPLETE:</b> quyết định chuyển sang vùng khác, kết thúc công thức, hay gửi vùng này đi xem lại.</li></ol><p>Xem lại theo cùng mẫu với <b>REVIEW SETUP</b>, <b>ACQUIRE ANOMALY DATA</b>, <b>ACQUIRE ANOMALY IMAGE</b>, <b>CLASSIFY</b> và <b>REVIEW COMPLETE</b>.</p>"
+      }
+    },
+    {
+      "id": "e30-1-jobs",
+      "title": { "en": "3. ISEM jobs and the carrier build (CARRIERBLD)", "vi": "3. ISEM job và gói hộp (CARRIERBLD)" },
+      "body": {
+        "en": "<p>Work is organized as an <b>ISEM job</b>, called <b>CARRIERBLD</b> in the commands. A job can hold several process programs for the material in a carrier. The host controls jobs with a few commands:</p><ul><li><b>PP-ASSIGN:</b> queues a new job.</li><li><b>PP-SELECT:</b> makes a queued job active.</li><li><b>MAP-CARRIER:</b> asks which carrier slots contain material and where.</li><li><b>NEXT-MATERIAL:</b> stops the current substrate at a safe point and unloads it.</li><li><b>PP-UNASSIGN / CLEANUP:</b> removes a job or cancels the selection.</li></ul>",
+        "vi": "<p>Công việc được tổ chức thành <b>ISEM job</b>, gọi là <b>CARRIERBLD</b> trong các lệnh. Một job có thể chứa nhiều chương trình xử lý cho vật liệu trong một hộp. Host điều khiển job bằng vài lệnh:</p><ul><li><b>PP-ASSIGN:</b> xếp một job mới vào hàng chờ.</li><li><b>PP-SELECT:</b> đưa một job đang chờ thành job hoạt động.</li><li><b>MAP-CARRIER:</b> hỏi các khe nào trong hộp có vật liệu và nằm ở đâu.</li><li><b>NEXT-MATERIAL:</b> dừng wafer hiện tại tại điểm an toàn rồi lấy ra.</li><li><b>PP-UNASSIGN / CLEANUP:</b> xóa job hoặc hủy lựa chọn.</li></ul>"
+      }
+    },
+    {
+      "id": "e30-1-states",
+      "title": { "en": "4. Key states: ABORTED, ALARM PAUSED, STOPPING", "vi": "4. Các trạng thái chính: ABORTED, ALARM PAUSED, STOPPING" },
+      "body": {
+        "en": "<ul><li><b>STOPPING:</b> the job is complete or STOP was received. The tool cleans up and keeps data.</li><li><b>ABORTING → ABORTED:</b> ABORT was received or conditions became unsafe. Data may be invalid. All alarms must be cleared before leaving ABORTED, and the <b>CLEANUP</b> command returns the tool to IDLE.</li><li><b>ALARM PAUSED:</b> an alarm happened during PROCESS. The tool waits until the alarm is cleared or a STOP or ABORT arrives.</li><li><b>IDLE with ALARMS:</b> an alarm happened while idle. The tool waits for all alarms to clear.</li></ul>",
+        "vi": "<ul><li><b>STOPPING:</b> job đã xong hoặc nhận lệnh STOP. Thiết bị dọn dẹp và giữ lại dữ liệu.</li><li><b>ABORTING → ABORTED:</b> nhận ABORT hoặc điều kiện trở nên không an toàn. Dữ liệu có thể không hợp lệ. Phải xóa mọi cảnh báo trước khi rời ABORTED, và lệnh <b>CLEANUP</b> đưa thiết bị về IDLE.</li><li><b>ALARM PAUSED:</b> có cảnh báo trong lúc PROCESS. Thiết bị chờ đến khi cảnh báo được xóa, hoặc nhận STOP hay ABORT.</li><li><b>IDLE with ALARMS:</b> có cảnh báo khi đang rảnh. Thiết bị chờ mọi cảnh báo được xóa.</li></ul>"
+      }
+    },
+    {
+      "id": "e30-1-events",
+      "title": { "en": "5. Data reporting levels", "vi": "5. Các cấp báo cáo dữ liệu" },
+      "body": {
+        "en": "<p>ISEM reports data at four levels, each closed by a collection event:</p><ul><li><b>Region</b> (RegionDataComplete): one scanned region.</li><li><b>Substrate</b> (SubstrateDataComplete): one wafer.</li><li><b>Group</b> (GroupDataComplete): one alignment group.</li><li><b>Run</b> (RunDataComplete): the whole run, when the job goes back to IDLE.</li></ul><p>Anomaly data (AnomalyDataComplete) is a review-only event. The data event must occur before or on the state transition it belongs to.</p>",
+        "vi": "<p>ISEM báo dữ liệu ở bốn cấp, mỗi cấp được đóng bằng một collection event:</p><ul><li><b>Vùng (Region)</b> (RegionDataComplete): một vùng đã quét.</li><li><b>Wafer (Substrate)</b> (SubstrateDataComplete): một wafer.</li><li><b>Nhóm (Group)</b> (GroupDataComplete): một nhóm căn chỉnh.</li><li><b>Lần chạy (Run)</b> (RunDataComplete): toàn bộ lần chạy, khi job trở về IDLE.</li></ul><p>Dữ liệu anomaly (AnomalyDataComplete) chỉ dành cho xem lại. Sự kiện dữ liệu phải xảy ra trước hoặc đúng lúc chuyển trạng thái mà nó thuộc về.</p>"
+      }
+    },
+    {
+      "id": "e30-1-data",
+      "title": { "en": "6. Variables and tables", "vi": "6. Biến và bảng dữ liệu" },
+      "body": {
+        "en": "<p>Each variable has a reporting level (when it is valid) and a class (SV = status, DVVAL = data). Anomaly positions use the M20 coordinate system. Results are packed into <b>TABLE</b> objects, such as TABLE-AREA-DEF (areas to inspect), TABLE-ALIGN-DEF (alignment sites) and TABLE-ANOMALY-DEF (anomaly coordinates and attributes). A table has a name, a type, a row count and a column count, so the host can read it without guessing.</p>",
+        "vi": "<p>Mỗi biến có một cấp báo cáo (khi nào giá trị hợp lệ) và một lớp (SV = trạng thái, DVVAL = dữ liệu). Vị trí anomaly dùng hệ tọa độ M20. Kết quả được gói vào các đối tượng <b>TABLE</b>, như TABLE-AREA-DEF (vùng cần kiểm tra), TABLE-ALIGN-DEF (điểm căn chỉnh) và TABLE-ANOMALY-DEF (tọa độ và thuộc tính anomaly). Mỗi bảng có tên, loại, số hàng và số cột, nên host đọc được mà không cần đoán.</p>"
+      }
+    }
+  ],
+  "stateModels": [
+    {
+      "id": "processing",
+      "name": { "en": "ISEM processing state model (summary)", "vi": "Mô hình trạng thái xử lý ISEM (tóm tắt)" },
+      "desc": { "en": "The GEM processing model extended for inspection and review. WORKING is the state that differs by tool type.", "vi": "Mô hình xử lý GEM mở rộng cho kiểm tra và xem lại. WORKING là trạng thái khác nhau theo loại thiết bị." },
+      "flow": ["INIT", "IDLE", "SETTING UP", "READY", "WORKING", "STOPPING", "IDLE"],
+      "states": [
+        { "id": "IDLE", "name": { "en": "Idle", "vi": "Chờ" }, "desc": { "en": "Waits for a job (PP-SELECT, PP-ASSIGN or MAP-CARRIER). A process program must not be selected when entering IDLE.", "vi": "Chờ job (PP-SELECT, PP-ASSIGN hoặc MAP-CARRIER). Khi vào IDLE không được còn chương trình xử lý nào đang chọn." } },
+        { "id": "SETTING UP", "name": { "en": "Setting up", "vi": "Đang chuẩn bị" }, "desc": { "en": "Gets the process program and material ready. The host may send more information here.", "vi": "Chuẩn bị chương trình xử lý và vật liệu. Host có thể gửi thêm thông tin trong lúc này." } },
+        { "id": "READY", "name": { "en": "Ready", "vi": "Sẵn sàng" }, "desc": { "en": "Waits for START from the operator, or START written inside the program.", "vi": "Chờ START từ vận hành viên, hoặc START được ghi sẵn trong chương trình." } },
+        { "id": "WORKING", "name": { "en": "Working (inspect or review)", "vi": "Đang làm việc (kiểm tra hoặc xem lại)" }, "desc": { "en": "Contains ALIGN, INSPECT (SETUP, REGION, COMPLETE) or REVIEW (SETUP, ACQUIRE, CLASSIFY, COMPLETE) substates.", "vi": "Chứa các trạng thái con ALIGN, INSPECT (SETUP, REGION, COMPLETE) hoặc REVIEW (SETUP, ACQUIRE, CLASSIFY, COMPLETE)." } },
+        { "id": "LOAD", "name": { "en": "Load", "vi": "Nạp" }, "desc": { "en": "Decides if the program is finished. If not, moves the next substrate to the processing location.", "vi": "Quyết định chương trình đã xong chưa. Nếu chưa, đưa wafer tiếp theo vào vị trí xử lý." } },
+        { "id": "PAUSE", "name": { "en": "Pause family", "vi": "Nhóm tạm dừng" }, "desc": { "en": "PAUSING, PAUSED and ALARM PAUSED. Valid commands are usually STOP, ABORT and RESUME (and PP-UPDATE while PAUSED).", "vi": "PAUSING, PAUSED và ALARM PAUSED. Lệnh hợp lệ thường là STOP, ABORT và RESUME (và PP-UPDATE khi PAUSED)." } },
+        { "id": "STOPPING", "name": { "en": "Stopping", "vi": "Đang dừng" }, "desc": { "en": "Job complete or STOP received. Cleans up and keeps data. Any alarm or error sends the tool to ABORTING.", "vi": "Job xong hoặc nhận STOP. Dọn dẹp và giữ dữ liệu. Bất kỳ cảnh báo hay lỗi nào đưa thiết bị sang ABORTING." } },
+        { "id": "ABORTING", "name": { "en": "Aborting", "vi": "Đang hủy" }, "desc": { "en": "ABORT received. Puts the tool in a safe state if possible. Data may be invalid.", "vi": "Nhận ABORT. Đưa thiết bị về trạng thái an toàn nếu có thể. Dữ liệu có thể không hợp lệ." } },
+        { "id": "ABORTED", "name": { "en": "Aborted", "vi": "Đã hủy" }, "desc": { "en": "All activity stopped. Clear all alarms, then CLEANUP returns the tool to IDLE.", "vi": "Mọi hoạt động đã dừng. Xóa hết cảnh báo, rồi lệnh CLEANUP đưa thiết bị về IDLE." } }
+      ],
+      "transitions": [
+        { "n": 1, "from": "INIT", "trigger": { "en": "Initialization complete, no alarms", "vi": "Khởi tạo xong, không có cảnh báo" }, "to": "IDLE", "action": { "en": "Awaits PP-SELECT, PP-ASSIGN or MAP-CARRIER", "vi": "Chờ PP-SELECT, PP-ASSIGN hoặc MAP-CARRIER" } },
+        { "n": 2, "from": "IDLE", "trigger": { "en": "A job is queued (PP-ASSIGN) or selected (PP-SELECT)", "vi": "Job được xếp hàng (PP-ASSIGN) hoặc chọn (PP-SELECT)" }, "to": "SETTING UP", "action": { "en": "Commit to setup", "vi": "Cam kết chuẩn bị" } },
+        { "n": 3, "from": "SETTING UP", "trigger": { "en": "Setup complete", "vi": "Chuẩn bị xong" }, "to": "READY", "action": { "en": "Program available", "vi": "Chương trình sẵn sàng" } },
+        { "n": 4, "from": "READY", "trigger": { "en": "START", "vi": "START" }, "to": "LOAD", "action": { "en": "Next substrate moves to the stage", "vi": "Wafer tiếp theo vào bàn đặt" } },
+        { "n": 5, "from": "LOAD", "trigger": { "en": "Job complete, nothing more to load or run", "vi": "Job xong, không còn wafer hay chương trình" }, "to": "STOPPING", "action": { "en": "Clean up the completed job", "vi": "Dọn job đã xong" } },
+        { "n": 6, "from": "PROCESS", "trigger": { "en": "STOP", "vi": "STOP" }, "to": "STOPPING", "action": { "en": "Unload material, reach a safe state", "vi": "Lấy vật liệu ra, về trạng thái an toàn" } },
+        { "n": 7, "from": "PROCESS", "trigger": { "en": "ABORT", "vi": "ABORT" }, "to": "ABORTING", "action": { "en": "Put tool in a safe state if needed", "vi": "Đưa thiết bị về trạng thái an toàn nếu cần" } },
+        { "n": 8, "from": "PROCESS", "trigger": { "en": "An alarm occurs", "vi": "Xảy ra cảnh báo" }, "to": "ALARM PAUSED", "action": { "en": "Suspend, wait for alarms to clear", "vi": "Tạm dừng, chờ xóa cảnh báo" } },
+        { "n": 9, "from": "PROCESS", "trigger": { "en": "PAUSE", "vi": "PAUSE" }, "to": "PAUSING", "action": { "en": "Suspend at next safe point", "vi": "Tạm dừng ở điểm an toàn kế tiếp" } }
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "e30-1-jobs-cmd",
+      "name": { "en": "Job commands", "vi": "Lệnh job" },
+      "purpose": { "en": "PP-ASSIGN, PP-SELECT, PP-UNASSIGN, MAP-CARRIER and CLEANUP manage the carrier build (CARRIERBLD) and which carrier slots hold material.", "vi": "PP-ASSIGN, PP-SELECT, PP-UNASSIGN, MAP-CARRIER và CLEANUP quản lý gói hộp (CARRIERBLD) và khe nào có vật liệu." },
+      "messages": ["PP-ASSIGN", "PP-SELECT", "PP-UNASSIGN", "MAP-CARRIER", "CLEANUP"]
+    },
+    {
+      "id": "e30-1-run-cmd",
+      "name": { "en": "Run-control commands", "vi": "Lệnh điều khiển lần chạy" },
+      "purpose": { "en": "START, STOP, PAUSE, RESUME and ABORT control the run. PP-UPDATE changes a program's parameters while PAUSED. NEXT-MATERIAL stops the current substrate at a safe point.", "vi": "START, STOP, PAUSE, RESUME và ABORT điều khiển lần chạy. PP-UPDATE đổi thông số chương trình khi PAUSED. NEXT-MATERIAL dừng wafer hiện tại tại điểm an toàn." },
+      "messages": ["START", "STOP", "PAUSE", "RESUME", "ABORT", "PP-UPDATE", "NEXT-MATERIAL"]
+    },
+    {
+      "id": "e30-1-anomaly",
+      "name": { "en": "Anomaly data", "vi": "Dữ liệu anomaly" },
+      "purpose": { "en": "Coordinates, attributes and images of each anomaly, in the M20 coordinate system, delivered through TABLE-ANOMALY-DEF.", "vi": "Tọa độ, thuộc tính và ảnh của từng anomaly, trong hệ tọa độ M20, gửi qua TABLE-ANOMALY-DEF." },
+      "messages": ["TABLE-ANOMALY-DEF", "AnomalyDataComplete", "M20"]
+    },
+    {
+      "id": "e30-1-tables",
+      "name": { "en": "Area, alignment and anomaly tables", "vi": "Bảng vùng, căn chỉnh và anomaly" },
+      "purpose": { "en": "Define which areas to inspect and where the alignment sites are, so the host can prepare the job before it runs.", "vi": "Định nghĩa vùng cần kiểm tra và vị trí điểm căn chỉnh, để host chuẩn bị job trước khi chạy." },
+      "messages": ["TABLE-AREA-DEF", "TABLE-ALIGN-DEF", "TABLE-ANOMALY-DEF"]
+    }
+  ],
+  "quiz": [
+    {
+      "q": { "en": "What does ISEM stand for?", "vi": "ISEM là viết tắt của gì?" },
+      "options": {
+        "en": ["Inspection and Review Specific Equipment Model", "Integrated Silicon Equipment Module", "Inline Sensor Equipment Measurement", "Internal Substrate Error Monitor"],
+        "vi": ["Inspection and Review Specific Equipment Model (mô hình thiết bị kiểm tra và xem lại)", "Integrated Silicon Equipment Module", "Inline Sensor Equipment Measurement", "Internal Substrate Error Monitor"]
+      },
+      "answer": 0,
+      "exp": { "en": "ISEM is the Specific Equipment Model for inspection and review tools. It extends GEM (E30).", "vi": "ISEM là mô hình thiết bị cụ thể cho thiết bị kiểm tra và xem lại. Nó mở rộng GEM (E30)." }
+    },
+    {
+      "q": { "en": "What is the difference between inspection and review?", "vi": "Kiểm tra và xem lại khác nhau thế nào?" },
+      "options": {
+        "en": ["Inspection finds anomalies; review classifies anomalies already found", "Review finds anomalies; inspection classifies them", "They are the same process", "Review is only for metrology"],
+        "vi": ["Kiểm tra tìm anomaly; xem lại phân loại anomaly đã tìm được", "Xem lại tìm anomaly; kiểm tra phân loại", "Hai quy trình giống nhau", "Xem lại chỉ dành cho đo lường"]
+      },
+      "answer": 0,
+      "exp": { "en": "Inspection scans the wafer for anomalies. Review takes those anomalies and classifies them, often with images.", "vi": "Kiểm tra quét wafer tìm anomaly. Xem lại lấy các anomaly đó và phân loại, thường kèm ảnh." }
+    },
+    {
+      "q": { "en": "What must happen before leaving the ABORTED state?", "vi": "Trước khi rời trạng thái ABORTED phải làm gì?" },
+      "options": {
+        "en": ["Send PP-ASSIGN", "Clear all alarms and abort conditions", "Start a new run with START", "Reset the carrier ID"],
+        "vi": ["Gửi PP-ASSIGN", "Xóa mọi cảnh báo và điều kiện hủy", "Bắt đầu lần chạy mới bằng START", "Đặt lại Carrier ID"]
+      },
+      "answer": 1,
+      "exp": { "en": "All alarms and abort conditions must be cleared first. Then the CLEANUP command returns the tool to IDLE.", "vi": "Phải xóa mọi cảnh báo và điều kiện hủy trước. Sau đó lệnh CLEANUP đưa thiết bị về IDLE." }
+    },
+    {
+      "q": { "en": "Which collection event closes a whole run?", "vi": "Collection event nào đóng toàn bộ một lần chạy?" },
+      "options": {
+        "en": ["RegionDataComplete", "SubstrateDataComplete", "RunDataComplete", "AnomalyDataComplete"],
+        "vi": ["RegionDataComplete", "SubstrateDataComplete", "RunDataComplete", "AnomalyDataComplete"]
+      },
+      "answer": 2,
+      "exp": { "en": "RunDataComplete is the run-level event. It occurs when the job goes from STOPPING back to IDLE.", "vi": "RunDataComplete là sự kiện cấp lần chạy. Nó xảy ra khi job chuyển từ STOPPING về IDLE." }
+    }
+  ],
+  "flashcards": [
+    { "term": { "en": "ISEM", "vi": "ISEM" }, "def": { "en": "Specific Equipment Model for inspection and review tools (SEMI E30.1).", "vi": "Mô hình thiết bị cụ thể cho thiết bị kiểm tra và xem lại (SEMI E30.1)." } },
+    { "term": { "en": "Anomaly", "vi": "Anomaly" }, "def": { "en": "A defect or abnormal spot found on a wafer during inspection.", "vi": "Khuyết tật hoặc vết bất thường tìm thấy trên wafer khi kiểm tra." } },
+    { "term": { "en": "Alignment area", "vi": "Vùng căn chỉnh" }, "def": { "en": "A part of the wafer aligned to the M20 coordinate system before its regions are scanned.", "vi": "Một phần wafer được căn chỉnh vào hệ tọa độ M20 trước khi quét các vùng." } },
+    { "term": { "en": "CARRIERBLD", "vi": "CARRIERBLD" }, "def": { "en": "The ISEM job for the material in a carrier. It can hold several process programs.", "vi": "ISEM job cho vật liệu trong một hộp. Có thể chứa nhiều chương trình xử lý." } },
+    { "term": { "en": "MAP-CARRIER", "vi": "MAP-CARRIER" }, "def": { "en": "Command that asks the tool which carrier slots hold material.", "vi": "Lệnh hỏi thiết bị khe nào trong hộp có vật liệu." } },
+    { "term": { "en": "M20", "vi": "M20" }, "def": { "en": "SEMI coordinate system used to locate points on a wafer, referenced by E30.1.", "vi": "Hệ tọa độ SEMI dùng để định vị điểm trên wafer, được E30.1 tham chiếu." } }
+  ],
+  "related": [
+    {
+      "id": "related-e30-1-e30",
+      "name": { "en": "SEMI E30 (GEM)", "vi": "SEMI E30 (GEM)" },
+      "desc": { "en": "The parent standard. ISEM assumes all GEM requirements are implemented.", "vi": "Chuẩn gốc. ISEM giả định mọi yêu cầu GEM đã được triển khai." }
+    },
+    {
+      "id": "related-e30-1-e30-5",
+      "name": { "en": "SEMI E30.5 (MSEM)", "vi": "SEMI E30.5 (MSEM)" },
+      "desc": { "en": "The sister model for metrology tools. It measures rather than finds anomalies.", "vi": "Mô hình anh em cho thiết bị đo lường. Nó đo chứ không tìm anomaly." }
+    }
+  ]
+}

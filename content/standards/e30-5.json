@@ -1,0 +1,184 @@
+{
+  "_readme": "Nội dung SEMI E30.5 (MSEM - Metrology Specific Equipment Model), chuẩn con của E30. Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng, không thay thế tài liệu SEMI gốc. 'parent' trong content/standards/index.json trỏ về e30. 'stateModels' có bảng chuyển trạng thái RÚT GỌN; bảng đầy đủ nằm trong tài liệu gốc.",
+  "id": "e30-5",
+  "code": "SEMI E30.5",
+  "name": {
+    "en": "MSEM · Metrology equipment",
+    "vi": "MSEM · Thiết bị đo lường"
+  },
+  "revision": "E30.5-0302 (Reapproved 0423) · parent: SEMI E30 (GEM)",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. The full transition table, data item list and process program tables are in the SEMI E30.5 document. Check it before relying on any detail in a real project.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Bảng chuyển trạng thái đầy đủ, danh sách biến dữ liệu và các bảng chương trình xử lý nằm trong tài liệu SEMI E30.5. Hãy kiểm tra tài liệu gốc trước khi dùng chi tiết nào trong dự án thật."
+  },
+  "tabs": ["overview", "processing", "capabilities", "quiz"],
+  "overview": {
+    "en": "E30.5 is a Specific Equipment Model for metrology tools. These tools measure wafer features, such as film thickness or critical dimensions, at chosen sites. E30.5 builds on GEM (E30) and adds the measuring states, the collection events for each measurement level, and the site and alignment definitions that a host needs to plan and track measurements.",
+    "vi": "E30.5 là mô hình thiết bị cụ thể cho thiết bị đo lường. Các thiết bị này đo đặc tính wafer, ví dụ độ dày màng hay kích thước tới hạn, tại các điểm đã chọn. E30.5 xây trên nền GEM (E30) và bổ sung trạng thái đo, collection event cho từng cấp đo, và định nghĩa điểm đo và căn chỉnh để host lập kế hoạch và theo dõi phép đo."
+  },
+  "analogy": {
+    "en": "Think of a quality technician with a ruler and a checklist. First they line up the part (ALIGN). Then they measure each marked point on the list (TAKE MEASUREMENT for each site). Between marks they move the part (MEASURING). When the whole list is done, they write one report for the batch. E30.5 gives the host that same checklist view.",
+    "vi": "Hãy hình dung kỹ thuật viên kiểm tra chất lượng với thước và danh sách kiểm tra. Đầu tiên họ canh chỉnh chi tiết (ALIGN). Sau đó đo từng điểm trong danh sách (TAKE MEASUREMENT cho mỗi điểm đo). Giữa các điểm họ di chuyển chi tiết (MEASURING). Khi xong cả danh sách, họ viết một báo cáo cho cả lô. E30.5 cho host đúng góc nhìn danh sách kiểm tra đó."
+  },
+  "lessons": [
+    {
+      "id": "e30-5-why",
+      "title": { "en": "1. What a metrology tool does", "vi": "1. Thiết bị đo lường làm gì" },
+      "body": {
+        "en": "<p>Metrology tools measure, they do not change the wafer. A run is a set of <b>measurement sites</b> placed on the wafer. The tool moves to each site, takes one or more <b>samples</b>, then records results. The host needs to know where the tool is in that list at all times, so E30.5 defines a clear processing model for it.</p>",
+        "vi": "<p>Thiết bị đo lường chỉ đo, không thay đổi wafer. Một lần chạy là một tập <b>điểm đo (site)</b> đặt trên wafer. Thiết bị di chuyển đến từng điểm, lấy một hoặc nhiều <b>mẫu (sample)</b>, rồi ghi kết quả. Host cần biết thiết bị đang ở đâu trong danh sách đó bất cứ lúc nào, nên E30.5 định nghĩa một mô hình xử lý rõ ràng cho nó.</p>"
+      }
+    },
+    {
+      "id": "e30-5-levels",
+      "title": { "en": "2. Measurement levels: site, sample, substrate, job", "vi": "2. Các cấp đo: site, sample, wafer, job" },
+      "body": {
+        "en": "<ul><li><b>Sample:</b> data from one structure or one sample (TAKE SAMPLE → SAMPLE COMPLETE).</li><li><b>Site:</b> one measurement location, which may need several samples (TAKE MEASUREMENT → MEASURE COMPLETE).</li><li><b>Substrate:</b> all sites on one wafer, closed by END of SUBSTRATE.</li><li><b>Job and run:</b> groups of wafers, closed by END of JOB and END of RUN.</li></ul><p>Each closing event has a report, so the host gets results at the right level.</p>",
+        "vi": "<ul><li><b>Mẫu (sample):</b> dữ liệu từ một cấu trúc hoặc một mẫu (TAKE SAMPLE → SAMPLE COMPLETE).</li><li><b>Điểm đo (site):</b> một vị trí đo, có thể cần nhiều mẫu (TAKE MEASUREMENT → MEASURE COMPLETE).</li><li><b>Wafer (substrate):</b> mọi điểm đo trên một wafer, đóng bằng END of SUBSTRATE.</li><li><b>Job và lần chạy (run):</b> nhóm wafer, đóng bằng END of JOB và END of RUN.</li></ul><p>Mỗi sự kiện đóng đều có một báo cáo, nên host nhận kết quả đúng cấp.</p>"
+      }
+    },
+    {
+      "id": "e30-5-states",
+      "title": { "en": "3. Measuring states: ALIGN, MEASURING, TAKE MEASUREMENT", "vi": "3. Các trạng thái đo: ALIGN, MEASURING, TAKE MEASUREMENT" },
+      "body": {
+        "en": "<p>Inside <b>WORKING</b> the tool cycles through:</p><ol><li><b>ALIGN:</b> lines the wafer up to its SEMI M20 coordinate system and sets any secondary coordinate systems.</li><li><b>MEASURING:</b> moves between alignment locations.</li><li><b>TAKE MEASUREMENT</b> (with <b>TAKE SAMPLE</b> inside): collects data at one site.</li><li><b>SAMPLE COMPLETE / MEASUREMENT COMPLETE:</b> decides whether more samples or sites are needed.</li></ol><p>Before the run, <b>CHECKING</b> validates any program update during PAUSE, the same way SETTING UP validates a new program.</p>",
+        "vi": "<p>Bên trong <b>WORKING</b>, thiết bị lặp qua các bước:</p><ol><li><b>ALIGN:</b> canh wafer vào hệ tọa độ SEMI M20 và thiết lập các hệ tọa độ phụ.</li><li><b>MEASURING:</b> di chuyển giữa các vị trí căn chỉnh.</li><li><b>TAKE MEASUREMENT</b> (bên trong có <b>TAKE SAMPLE</b>): thu dữ liệu tại một điểm đo.</li><li><b>SAMPLE COMPLETE / MEASUREMENT COMPLETE:</b> quyết định có cần thêm mẫu hoặc điểm đo hay không.</li></ol><p>Trong lúc PAUSE, <b>CHECKING</b> kiểm tra mọi cập nhật chương trình, giống cách SETTING UP kiểm tra một chương trình mới.</p>"
+      }
+    },
+    {
+      "id": "e30-5-events",
+      "title": { "en": "4. Collection events and reports", "vi": "4. Collection event và báo cáo" },
+      "body": {
+        "en": "<p>Each measurement level has one event that moves the state and produces a report:</p><ul><li><b>END of SAMPLE:</b> TAKE SAMPLE → SAMPLE COMPLETE.</li><li><b>END of SITE:</b> TAKE MEASUREMENT → MEASURE COMPLETE. Only required when the tool supports sampling.</li><li><b>END of SUBSTRATE:</b> UNLOAD → LOAD.</li><li><b>END of JOB:</b> LOAD → SETTING UP, when a job finishes.</li><li><b>END of RUN:</b> STOPPING → IDLE, when every job in the build completes.</li></ul>",
+        "vi": "<ul><li><b>END of SAMPLE:</b> TAKE SAMPLE → SAMPLE COMPLETE.</li><li><b>END of SITE:</b> TAKE MEASUREMENT → MEASURE COMPLETE. Chỉ bắt buộc khi thiết bị hỗ trợ lấy mẫu.</li><li><b>END of SUBSTRATE:</b> UNLOAD → LOAD.</li><li><b>END of JOB:</b> LOAD → SETTING UP, khi một job kết thúc.</li><li><b>END of RUN:</b> STOPPING → IDLE, khi mọi job trong gói đã xong.</li></ul>"
+      }
+    },
+    {
+      "id": "e30-5-defs",
+      "title": { "en": "5. Site and alignment definitions", "vi": "5. Định nghĩa điểm đo và căn chỉnh" },
+      "body": {
+        "en": "<p>The host describes <i>what</i> to measure with lists sent before the run:</p><ul><li><b>SITE-DEF-LIST:</b> the sites to measure and their attributes.</li><li><b>ALIGN-DEF-LIST:</b> the alignment sites used to position the wafer.</li><li><b>M21-ELEMENT-SITE-DEF-LIST:</b> which sites to measure inside each element, for elements defined by SEMI M21.</li></ul><p>The tool must support at least one of these lists, so the host always has a way to say where to measure.</p>",
+        "vi": "<p>Host mô tả <i>cần đo gì</i> bằng các danh sách gửi trước lần chạy:</p><ul><li><b>SITE-DEF-LIST:</b> các điểm cần đo và thuộc tính của chúng.</li><li><b>ALIGN-DEF-LIST:</b> các điểm căn chỉnh dùng để định vị wafer.</li><li><b>M21-ELEMENT-SITE-DEF-LIST:</b> điểm nào cần đo trong từng phần tử, dành cho các phần tử định nghĩa bởi SEMI M21.</li></ul><p>Thiết bị phải hỗ trợ ít nhất một trong các danh sách này, để host luôn có cách chỉ định nơi cần đo.</p>"
+      }
+    },
+    {
+      "id": "e30-5-job",
+      "title": { "en": "6. Job parameters and wafer size", "vi": "6. Thông số job và kích thước wafer" },
+      "body": {
+        "en": "<p>Job parameters that name material, such as the carrier ID and substrate ID, and their slot locations, are defined for metrology tools that handle substrates <b>200 mm and smaller</b>. Process programs are managed with the same GEM mechanisms as E30, and E30.5 defines which ones a metrology tool must support.</p>",
+        "vi": "<p>Thông số job xác định vật liệu, như mã hộp (carrier ID) và mã wafer (substrate ID), cùng vị trí khe, được định nghĩa cho thiết bị đo lường xử lý wafer <b>từ 200 mm trở xuống</b>. Chương trình xử lý được quản lý bằng cơ chế GEM như E30, và E30.5 quy định thiết bị đo lường phải hỗ trợ những gì.</p>"
+      }
+    }
+  ],
+  "stateModels": [
+    {
+      "id": "processing",
+      "name": { "en": "MSEM processing state model (summary)", "vi": "Mô hình trạng thái xử lý MSEM (tóm tắt)" },
+      "desc": { "en": "The GEM processing model extended for metrology: adds ALIGN, MEASURING and the TAKE MEASUREMENT / TAKE SAMPLE path.", "vi": "Mô hình xử lý GEM mở rộng cho đo lường: thêm ALIGN, MEASURING và nhánh TAKE MEASUREMENT / TAKE SAMPLE." },
+      "flow": ["INIT", "IDLE", "SETTING UP", "READY", "EXECUTING", "STOPPING", "IDLE"],
+      "states": [
+        { "id": "IDLE", "name": { "en": "Idle", "vi": "Chờ" }, "desc": { "en": "Checks the queue or waits for a command. Entering IDLE clears the process area and is free of alarms.", "vi": "Kiểm tra hàng chờ hoặc chờ lệnh. Vào IDLE thì xóa vùng xử lý và không còn cảnh báo." } },
+        { "id": "SETTING UP", "name": { "en": "Setting up", "vi": "Đang chuẩn bị" }, "desc": { "en": "Receives the program and material and validates them.", "vi": "Nhận chương trình và vật liệu rồi kiểm tra tính hợp lệ." } },
+        { "id": "READY", "name": { "en": "Ready", "vi": "Sẵn sàng" }, "desc": { "en": "Waits for START. AUTOSTART, if included, starts processing at once.", "vi": "Chờ START. Nếu có AUTOSTART thì bắt đầu xử lý ngay." } },
+        { "id": "ALIGN", "name": { "en": "Align (WORKING)", "vi": "Căn chỉnh (WORKING)" }, "desc": { "en": "Aligns the material to its M20 coordinate system and sets secondary systems.", "vi": "Căn chỉnh vật liệu vào hệ tọa độ M20 và thiết lập các hệ tọa độ phụ." } },
+        { "id": "MEASURING", "name": { "en": "Measuring (WORKING)", "vi": "Đang đo (WORKING)" }, "desc": { "en": "The tool is moving between alignment locations, doing an action between measurements.", "vi": "Thiết bị đang di chuyển giữa các vị trí căn chỉnh, thực hiện thao tác giữa các lần đo." } },
+        { "id": "TAKE MEASUREMENT", "name": { "en": "Take measurement", "vi": "Lấy kết quả đo" }, "desc": { "en": "Collecting data at one site (for example a site, region or whole substrate).", "vi": "Thu dữ liệu tại một điểm đo (ví dụ một site, vùng hoặc cả wafer)." } },
+        { "id": "TAKE SAMPLE", "name": { "en": "Take sample", "vi": "Lấy mẫu" }, "desc": { "en": "Collecting data from a single structure or single sample inside a site.", "vi": "Thu dữ liệu từ một cấu trúc hoặc một mẫu bên trong một điểm đo." } },
+        { "id": "EXECUTING", "name": { "en": "Executing", "vi": "Đang thực thi" }, "desc": { "en": "Runs the program automatically. Contains LOAD, WORKING and UNLOAD substates.", "vi": "Chạy chương trình tự động. Chứa các trạng thái con LOAD, WORKING và UNLOAD." } },
+        { "id": "STOPPING", "name": { "en": "Stopping", "vi": "Đang dừng" }, "desc": { "en": "Program or job complete, or STOP received. Cleans up and keeps data. Any alarm is cleared before exit.", "vi": "Chương trình hoặc job xong, hoặc nhận STOP. Dọn dẹp và giữ dữ liệu. Mọi cảnh báo phải được xóa trước khi rời trạng thái này." } }
+      ],
+      "transitions": [
+        { "n": 1, "from": "INIT", "trigger": { "en": "Initialization complete, no alarms or errors", "vi": "Khởi tạo xong, không có cảnh báo hay lỗi" }, "to": "IDLE", "action": { "en": "None", "vi": "Không" } },
+        { "n": 2, "from": "IDLE", "trigger": { "en": "A process is queued or a command is received", "vi": "Có tiến trình được xếp hàng hoặc nhận lệnh" }, "to": "SETTING UP", "action": { "en": "Commit to set up", "vi": "Cam kết chuẩn bị" } },
+        { "n": 3, "from": "SETTING UP", "trigger": { "en": "Setup complete", "vi": "Chuẩn bị xong" }, "to": "READY", "action": { "en": "Program available for execution", "vi": "Chương trình sẵn sàng để chạy" } },
+        { "n": 4, "from": "READY", "trigger": { "en": "START", "vi": "START" }, "to": "LOAD", "action": { "en": "Next substrate moves to the processing location", "vi": "Wafer tiếp theo vào vị trí xử lý" } },
+        { "n": 5, "from": "EXECUTING", "trigger": { "en": "Processing complete", "vi": "Xử lý xong" }, "to": "STOPPING", "action": { "en": "Equipment specific (supplier chooses LOAD or UNLOAD)", "vi": "Tùy thiết bị (nhà cung cấp chọn LOAD hoặc UNLOAD)" } },
+        { "n": 6, "from": "PROCESS", "trigger": { "en": "STOP", "vi": "STOP" }, "to": "STOPPING", "action": { "en": "Unload material, reach a clean and safe state", "vi": "Lấy vật liệu ra, về trạng thái sạch và an toàn" } }
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "e30-5-measure-events",
+      "name": { "en": "Measurement collection events", "vi": "Collection event đo lường" },
+      "purpose": { "en": "END of SAMPLE, SITE, SUBSTRATE, JOB and RUN. Each closes a level of measurement and produces its report.", "vi": "END of SAMPLE, SITE, SUBSTRATE, JOB và RUN. Mỗi sự kiện đóng một cấp đo và tạo báo cáo của cấp đó." },
+      "messages": ["END of SAMPLE", "END of SITE", "END of SUBSTRATE", "END of JOB", "END of RUN"]
+    },
+    {
+      "id": "e30-5-sitelists",
+      "name": { "en": "Site and alignment lists", "vi": "Danh sách điểm đo và căn chỉnh" },
+      "purpose": { "en": "SITE-DEF-LIST, ALIGN-DEF-LIST and M21-ELEMENT-SITE-DEF-LIST describe what to measure and where to align before the run starts.", "vi": "SITE-DEF-LIST, ALIGN-DEF-LIST và M21-ELEMENT-SITE-DEF-LIST mô tả cần đo gì và căn chỉnh ở đâu trước khi chạy." },
+      "messages": ["SITE-DEF-LIST", "ALIGN-DEF-LIST", "M21-ELEMENT-SITE-DEF-LIST"]
+    },
+    {
+      "id": "e30-5-alarm",
+      "name": { "en": "Alarm list", "vi": "Danh sách cảnh báo" },
+      "purpose": { "en": "The metrology alarm list and the alarm set/cleared event table, which tell the host when a tool problem blocks measurement.", "vi": "Danh sách cảnh báo đo lường và bảng sự kiện bật/xóa cảnh báo, báo cho host khi lỗi thiết bị chặn việc đo." },
+      "messages": ["Alarm List", "Alarm ID", "Set / Cleared"]
+    },
+    {
+      "id": "e30-5-pp",
+      "name": { "en": "Process program management", "vi": "Quản lý chương trình xử lý" },
+      "purpose": { "en": "Process program components and their formats, so a host can send, request and verify the measurement recipe.", "vi": "Các thành phần chương trình xử lý và định dạng của chúng, để host gửi, yêu cầu và kiểm tra công thức đo." },
+      "messages": ["PPID", "Process Program Component", "PP-UPDATE"]
+    }
+  ],
+  "quiz": [
+    {
+      "q": { "en": "What does MSEM stand for?", "vi": "MSEM là viết tắt của gì?" },
+      "options": {
+        "en": ["Metrology Specific Equipment Model", "Multi-Sensor Equipment Module", "Manufacturing Systems Equipment Monitor", "Measured Substrate Error Model"],
+        "vi": ["Metrology Specific Equipment Model (mô hình thiết bị đo lường)", "Multi-Sensor Equipment Module", "Manufacturing Systems Equipment Monitor", "Measured Substrate Error Model"]
+      },
+      "answer": 0,
+      "exp": { "en": "MSEM is the Specific Equipment Model for metrology tools. It extends GEM (E30).", "vi": "MSEM là mô hình thiết bị cụ thể cho thiết bị đo lường. Nó mở rộng GEM (E30)." }
+    },
+    {
+      "q": { "en": "Which collection event closes one measurement site?", "vi": "Collection event nào đóng một điểm đo?" },
+      "options": {
+        "en": ["END of SAMPLE", "END of SITE", "END of JOB", "END of RUN"],
+        "vi": ["END of SAMPLE", "END of SITE", "END of JOB", "END of RUN"]
+      },
+      "answer": 1,
+      "exp": { "en": "END of SITE moves TAKE MEASUREMENT to MEASURE COMPLETE and produces the site report.", "vi": "END of SITE chuyển TAKE MEASUREMENT sang MEASURE COMPLETE và tạo báo cáo điểm đo." }
+    },
+    {
+      "q": { "en": "Which state is used to move between alignment locations?", "vi": "Trạng thái nào dùng để di chuyển giữa các vị trí căn chỉnh?" },
+      "options": {
+        "en": ["INIT", "MEASURING", "STOPPING", "IDLE"],
+        "vi": ["INIT", "MEASURING", "STOPPING", "IDLE"]
+      },
+      "answer": 1,
+      "exp": { "en": "MEASURING is a WORKING substate used for the action between alignment locations and measurements.", "vi": "MEASURING là trạng thái con của WORKING, dùng cho thao tác giữa các vị trí căn chỉnh và các lần đo." }
+    },
+    {
+      "q": { "en": "Which wafer size range do the MSEM job parameters target?", "vi": "Thông số job MSEM nhắm tới dải kích thước wafer nào?" },
+      "options": {
+        "en": ["300 mm and larger", "200 mm and smaller", "Only 450 mm", "Any size, no limit"],
+        "vi": ["300 mm trở lên", "200 mm trở xuống", "Chỉ 450 mm", "Mọi kích thước, không giới hạn"]
+      },
+      "answer": 1,
+      "exp": { "en": "The job parameters for carrier and substrate IDs are intended for substrates of 200 mm and smaller.", "vi": "Thông số job cho mã hộp và mã wafer dành cho wafer từ 200 mm trở xuống." }
+    }
+  ],
+  "flashcards": [
+    { "term": { "en": "MSEM", "vi": "MSEM" }, "def": { "en": "Specific Equipment Model for metrology tools (SEMI E30.5).", "vi": "Mô hình thiết bị cụ thể cho thiết bị đo lường (SEMI E30.5)." } },
+    { "term": { "en": "Site", "vi": "Điểm đo (site)" }, "def": { "en": "One measurement location on a wafer. It may need several samples.", "vi": "Một vị trí đo trên wafer. Có thể cần nhiều mẫu." } },
+    { "term": { "en": "Sample", "vi": "Mẫu (sample)" }, "def": { "en": "Data from one structure or one sample, taken inside a site.", "vi": "Dữ liệu từ một cấu trúc hoặc một mẫu, lấy bên trong một điểm đo." } },
+    { "term": { "en": "MEASURING", "vi": "MEASURING" }, "def": { "en": "WORKING substate for the action between alignment locations and measurements.", "vi": "Trạng thái con WORKING cho thao tác giữa các vị trí căn chỉnh và các lần đo." } },
+    { "term": { "en": "END of SITE", "vi": "END of SITE" }, "def": { "en": "Collection event that closes a site and produces its report. Required when the tool supports sampling.", "vi": "Collection event đóng một điểm đo và tạo báo cáo. Bắt buộc khi thiết bị hỗ trợ lấy mẫu." } },
+    { "term": { "en": "SITE-DEF-LIST", "vi": "SITE-DEF-LIST" }, "def": { "en": "The list of sites to measure and their attributes, sent by the host before the run.", "vi": "Danh sách điểm cần đo và thuộc tính, host gửi trước lần chạy." } }
+  ],
+  "related": [
+    {
+      "id": "related-e30-5-e30",
+      "name": { "en": "SEMI E30 (GEM)", "vi": "SEMI E30 (GEM)" },
+      "desc": { "en": "The parent standard. MSEM assumes all GEM requirements are implemented.", "vi": "Chuẩn gốc. MSEM giả định mọi yêu cầu GEM đã được triển khai." }
+    },
+    {
+      "id": "related-e30-5-e30-1",
+      "name": { "en": "SEMI E30.1 (ISEM)", "vi": "SEMI E30.1 (ISEM)" },
+      "desc": { "en": "The sister model for inspection and review tools. It finds and classifies anomalies rather than measuring sites.", "vi": "Mô hình anh em cho thiết bị kiểm tra và xem lại. Nó tìm và phân loại anomaly thay vì đo các điểm." }
+    }
+  ]
+}

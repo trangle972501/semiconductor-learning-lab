@@ -1,0 +1,428 @@
+{
+  "_readme": "Nội dung mục Cơ bản bán dẫn (Fundamentals): bài học (lessons), thông tin các phần của wafer (waferParts), mô phỏng quy trình (processSteps, dùng ở tab Mô phỏng quy trình), quiz và flashcard (dùng ở tab Học tương tác). Văn bản có {en, vi}. quiz.answer là chỉ số đáp án đúng, bắt đầu từ 0. body là HTML đơn giản.",
+  "lessons": [
+    {
+      "id": "what-is-semi",
+      "title": {
+        "en": "What is a semiconductor?",
+        "vi": "Bán dẫn là gì?"
+      },
+      "body": {
+        "en": "<p>A <b>semiconductor</b> conducts electricity better than an insulator (like glass) but worse than a metal (like copper). Its conductivity can be controlled.</p>\n<ul>\n<li><b>Silicon (Si)</b> is the dominant material: 4 valence electrons that form covalent bonds in a crystal lattice.</li>\n<li><b>Band gap</b> of silicon ≈ 1.12 eV at room temperature.</li>\n<li><b>Doping</b> adds a tiny amount of impurity. Phosphorus (5 valence electrons) makes <i>n-type</i> material with extra electrons; boron (3 valence electrons) makes <i>p-type</i> material with holes.</li>\n</ul>\n<p>A p-n junction built from these two types is the basis of diodes and transistors.</p>",
+        "vi": "<p><b>Bán dẫn</b> dẫn điện tốt hơn chất cách điện (như thủy tinh) nhưng kém hơn kim loại (như đồng). Độ dẫn điện có thể được điều khiển.</p>\n<ul>\n<li><b>Silicon (Si)</b> là vật liệu chủ đạo: 4 electron hóa trị tạo liên kết cộng hóa trị trong mạng tinh thể.</li>\n<li><b>Vùng cấm (band gap)</b> của silicon ≈ 1.12 eV ở nhiệt độ phòng.</li>\n<li><b>Pha tạp (doping)</b> thêm một lượng rất nhỏ tạp chất. Phosphorus (5 electron hóa trị) tạo vật liệu <i>loại n</i> có electron dư; boron (3 electron hóa trị) tạo vật liệu <i>loại p</i> có lỗ trống.</li>\n</ul>\n<p>Mối nối p-n từ hai loại này là nền tảng của diode và transistor.</p>"
+      }
+    },
+    {
+      "id": "silicon-wafer",
+      "title": {
+        "en": "Silicon wafer",
+        "vi": "Silicon wafer"
+      },
+      "body": {
+        "en": "<p>A wafer is a thin, ultra-flat disc of single-crystal silicon used as the substrate for chips.</p>\n<ul>\n<li><b>Growth:</b> the Czochralski (CZ) method pulls a seed crystal out of molten silicon, producing a large single-crystal ingot.</li>\n<li><b>Slicing and polishing:</b> the ingot is sliced, lapped, etched and polished to a mirror finish.</li>\n<li><b>Sizes:</b> 200 mm (8\") and 300 mm (12\") are the main production sizes; 300 mm is standard for advanced logic and memory.</li>\n<li><b>Orientation marks:</b> a notch (300 mm) or flat (older sizes) shows crystal orientation and helps alignment.</li>\n</ul>",
+        "vi": "<p>Wafer là một đĩa silicon đơn tinh thể, rất mỏng và phẳng, dùng làm nền để chế tạo chip.</p>\n<ul>\n<li><b>Tạo tinh thể:</b> phương pháp Czochralski (CZ) kéo một tinh thể mầm ra khỏi silicon nóng chảy, tạo ra thỏi đơn tinh thể lớn.</li>\n<li><b>Cắt và đánh bóng:</b> thỏi được cắt, mài, ăn mòn và đánh bóng đến bề mặt như gương.</li>\n<li><b>Kích thước:</b> 200 mm (8\") và 300 mm (12\") là các cỡ sản xuất chính; 300 mm là chuẩn cho logic và bộ nhớ tiên tiến.</li>\n<li><b>Dấu định hướng:</b> notch (300 mm) hoặc flat (cỡ cũ) cho biết hướng tinh thể và hỗ trợ căn chỉnh.</li>\n</ul>"
+      }
+    },
+    {
+      "id": "wafer-architecture",
+      "title": {
+        "en": "Wafer architecture",
+        "vi": "Cấu trúc wafer"
+      },
+      "body": {
+        "en": "<p>A wafer is organized into zones that matter for both manufacturing and handling.</p>\n<ul>\n<li><b>Front side (device side):</b> where transistors and metal layers are built.</li>\n<li><b>Back side:</b> usually bare silicon; it is the surface the chuck and robot end effector often touch.</li>\n<li><b>Edge exclusion:</b> an outer ring (a few mm) with no usable dies, because coating and handling are less uniform there.</li>\n<li><b>Dies:</b> a repeated grid of identical chips. Scribe lanes between dies are where the wafer is cut.</li>\n</ul>",
+        "vi": "<p>Wafer được chia thành các vùng quan trọng cho cả sản xuất lẫn vận chuyển.</p>\n<ul>\n<li><b>Mặt trước (mặt linh kiện):</b> nơi chế tạo transistor và các lớp kim loại.</li>\n<li><b>Mặt sau:</b> thường là silicon trần; đây là mặt chuck và end effector của robot thường chạm vào.</li>\n<li><b>Vùng loại trừ biên (edge exclusion):</b> vòng ngoài (vài mm) không có die dùng được, vì lớp phủ và xử lý kém đồng đều hơn ở đây.</li>\n<li><b>Die:</b> lưới lặp lại các chip giống hệt nhau. Các đường scribe giữa các die là nơi wafer được cắt.</li>\n</ul>"
+      }
+    },
+    {
+      "id": "manufacturing-process",
+      "title": {
+        "en": "Semiconductor manufacturing process",
+        "vi": "Quy trình sản xuất bán dẫn"
+      },
+      "body": {
+        "en": "<ol>\n<li><b>Front-end (FEOL):</b> cleaning, oxidation, deposition, lithography, etch, ion implantation, anneal, CMP.</li>\n<li><b>Middle-end:</b> transistor contacts and gate formation.</li>\n<li><b>Back-end (BEOL):</b> multi-layer metal interconnects, repeated many times.</li>\n<li><b>Test and probe:</b> electrical testing of each die on the wafer.</li>\n<li><b>Back-end packaging:</b> wafer thinning, dicing, die attach, wire bond or flip chip, final test.</li>\n</ol>\n<p>Wafers move between hundreds of tools. Carriers (FOUPs) and handling robots keep them clean and in order. See the <i>Interactive Learning</i> tab for a step-by-step simulator.</p>",
+        "vi": "<ol>\n<li><b>Front-end (FEOL):</b> làm sạch, oxi hóa, lắng đọng màng, quang khắc, ăn mòn (etch), cấy ion, ủ nhiệt, CMP.</li>\n<li><b>Middle-end:</b> tiếp xúc transistor và tạo cổng (gate).</li>\n<li><b>Back-end (BEOL):</b> nhiều lớp kim loại liên kết, lặp lại nhiều lần.</li>\n<li><b>Kiểm tra (probe):</b> kiểm tra điện từng die trên wafer.</li>\n<li><b>Đóng gói:</b> mỏng wafer, cắt die, gắn die, wire bond hoặc flip chip, kiểm tra cuối.</li>\n</ol>\n<p>Wafer di chuyển qua hàng trăm thiết bị. Hộp chứa (FOUP) và robot giữ wafer sạch và đúng thứ tự. Xem tab <i>Học tương tác</i> để mô phỏng từng bước.</p>"
+      }
+    }
+  ],
+  "waferParts": {
+    "notch": {
+      "name": {
+        "en": "Notch",
+        "vi": "Notch"
+      },
+      "desc": {
+        "en": "A small V-shaped cut on a 300 mm wafer that marks crystal orientation for alignment.",
+        "vi": "Rãnh chữ V nhỏ trên wafer 300 mm, đánh dấu hướng tinh thể để căn chỉnh."
+      }
+    },
+    "edge": {
+      "name": {
+        "en": "Edge exclusion",
+        "vi": "Vùng loại trừ biên"
+      },
+      "desc": {
+        "en": "Outer ring (a few mm) with no usable dies, because uniformity and handling are worse at the edge.",
+        "vi": "Vòng ngoài (vài mm) không có die dùng được, vì độ đồng đều và xử lý ở mép kém hơn."
+      }
+    },
+    "die": {
+      "name": {
+        "en": "Die",
+        "vi": "Die"
+      },
+      "desc": {
+        "en": "One chip. The wafer holds a grid of identical dies; each is tested, then cut and packaged.",
+        "vi": "Một chip. Wafer có lưới các die giống hệt nhau; mỗi die được kiểm tra, cắt và đóng gói."
+      }
+    },
+    "scribe": {
+      "name": {
+        "en": "Scribe lane",
+        "vi": "Đường scribe"
+      },
+      "desc": {
+        "en": "The gap between dies where the wafer is diced. Test structures are often placed here.",
+        "vi": "Khoảng cách giữa các die, nơi wafer được cắt. Các cấu trúc kiểm tra thường đặt tại đây."
+      }
+    }
+  },
+  "quiz": [
+    {
+      "q": {
+        "en": "Which element is used as an n-type dopant in silicon?",
+        "vi": "Nguyên tố nào dùng làm tạp n-type trong silicon?"
+      },
+      "options": {
+        "en": [
+          "Boron",
+          "Phosphorus",
+          "Oxygen",
+          "Carbon"
+        ],
+        "vi": [
+          "Boron",
+          "Phosphorus",
+          "Oxy",
+          "Carbon"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "Phosphorus has 5 valence electrons, so it adds extra electrons (n-type).",
+        "vi": "Phosphorus có 5 electron hóa trị nên thêm electron dư (loại n)."
+      }
+    },
+    {
+      "q": {
+        "en": "What does FOUP stand for?",
+        "vi": "FOUP là viết tắt của gì?"
+      },
+      "options": {
+        "en": [
+          "Field Operation Unit Process",
+          "Front Opening Unified Pod",
+          "Fast Optical Under-Plate",
+          "Foil Opening Uniform Package"
+        ],
+        "vi": [
+          "Field Operation Unit Process",
+          "Front Opening Unified Pod",
+          "Fast Optical Under-Plate",
+          "Foil Opening Uniform Package"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "FOUP = Front Opening Unified Pod, the carrier for 300 mm wafers.",
+        "vi": "FOUP = Front Opening Unified Pod, hộp chứa wafer 300 mm."
+      }
+    },
+    {
+      "q": {
+        "en": "How many wafers does a standard 300 mm FOUP hold?",
+        "vi": "FOUP 300 mm tiêu chuẩn chứa bao nhiêu wafer?"
+      },
+      "options": {
+        "en": [
+          "12",
+          "20",
+          "25",
+          "50"
+        ],
+        "vi": [
+          "12",
+          "20",
+          "25",
+          "50"
+        ]
+      },
+      "answer": 2,
+      "exp": {
+        "en": "A standard 300 mm FOUP holds 25 wafers.",
+        "vi": "FOUP 300 mm tiêu chuẩn chứa 25 wafer."
+      }
+    },
+    {
+      "q": {
+        "en": "Where should the transfer robot's end effector touch a wafer?",
+        "vi": "End effector của robot nên chạm vào đâu trên wafer?"
+      },
+      "options": {
+        "en": [
+          "The device (front) side",
+          "The back side or edge",
+          "The center of the die",
+          "The scribe lanes only"
+        ],
+        "vi": [
+          "Mặt linh kiện (mặt trước)",
+          "Mặt sau hoặc mép",
+          "Tâm của die",
+          "Chỉ đường scribe"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "Touching the front side would damage devices, so robots grip the back side or edge.",
+        "vi": "Chạm mặt trước sẽ làm hỏng linh kiện, nên robot kẹp mặt sau hoặc mép."
+      }
+    },
+    {
+      "q": {
+        "en": "What is the main job of the Load Port?",
+        "vi": "Nhiệm vụ chính của Load Port là gì?"
+      },
+      "options": {
+        "en": [
+          "Etch the wafer",
+          "Dock the FOUP and open its door",
+          "Measure film thickness",
+          "Dice the wafer"
+        ],
+        "vi": [
+          "Ăn mòn wafer",
+          "Gắn FOUP và mở cửa",
+          "Đo độ dày màng",
+          "Cắt wafer"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "The Load Port docks the FOUP, opens the door and maps wafer slots.",
+        "vi": "Load Port gắn FOUP, mở cửa và đo mapping các khe wafer."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "Wafer",
+        "vi": "Wafer"
+      },
+      "def": {
+        "en": "A thin, flat disc of single-crystal silicon used as the substrate for chips.",
+        "vi": "Đĩa silicon đơn tinh thể mỏng, phẳng, làm nền chế tạo chip."
+      }
+    },
+    {
+      "term": {
+        "en": "Die",
+        "vi": "Die"
+      },
+      "def": {
+        "en": "One chip on the wafer. A wafer holds many identical dies.",
+        "vi": "Một chip trên wafer. Một wafer có nhiều die giống hệt nhau."
+      }
+    },
+    {
+      "term": {
+        "en": "Doping",
+        "vi": "Pha tạp (Doping)"
+      },
+      "def": {
+        "en": "Adding small amounts of impurity atoms to change a semiconductor's conductivity.",
+        "vi": "Thêm một lượng nhỏ nguyên tử tạp chất để thay đổi độ dẫn điện của bán dẫn."
+      }
+    },
+    {
+      "term": {
+        "en": "Photoresist",
+        "vi": "Photoresist"
+      },
+      "def": {
+        "en": "Light-sensitive polymer used to transfer a pattern during lithography.",
+        "vi": "Polymer nhạy sáng dùng để chuyển mẫu trong quang khắc."
+      }
+    },
+    {
+      "term": {
+        "en": "CMP",
+        "vi": "CMP"
+      },
+      "def": {
+        "en": "Chemical-mechanical planarization: polishing that makes the surface flat.",
+        "vi": "Làm phẳng hóa cơ: đánh bóng giúp bề mặt phẳng."
+      }
+    },
+    {
+      "term": {
+        "en": "FOUP",
+        "vi": "FOUP"
+      },
+      "def": {
+        "en": "Front Opening Unified Pod: sealed carrier for 300 mm wafers (25 slots).",
+        "vi": "Front Opening Unified Pod: hộp kín chứa wafer 300 mm (25 khe)."
+      }
+    },
+    {
+      "term": {
+        "en": "EFEM",
+        "vi": "EFEM"
+      },
+      "def": {
+        "en": "Equipment Front End Module: clean mini-environment with the transfer robot.",
+        "vi": "Equipment Front End Module: môi trường mini sạch có robot truyền."
+      }
+    },
+    {
+      "term": {
+        "en": "SEMI E87",
+        "vi": "SEMI E87"
+      },
+      "def": {
+        "en": "Standard for Carrier Management: carrier states, access modes, slot maps.",
+        "vi": "Tiêu chuẩn Quản lý hộp chứa: trạng thái hộp, chế độ truy cập, slot map."
+      }
+    }
+  ],
+  "processSteps": [
+    {
+      "name": {
+        "en": "Bare silicon",
+        "vi": "Silicon trần"
+      },
+      "desc": {
+        "en": "Start with a clean silicon substrate.",
+        "vi": "Bắt đầu với đế silicon sạch."
+      },
+      "state": {
+        "oxide": false,
+        "resist": false,
+        "patterned": false,
+        "etched": false,
+        "metal": false,
+        "flat": true
+      }
+    },
+    {
+      "name": {
+        "en": "Oxidation",
+        "vi": "Oxi hóa"
+      },
+      "desc": {
+        "en": "Grow a thin silicon dioxide (SiO₂) insulating layer.",
+        "vi": "Tạo lớp cách điện silicon dioxide (SiO₂) mỏng."
+      },
+      "state": {
+        "oxide": true,
+        "resist": false,
+        "patterned": false,
+        "etched": false,
+        "metal": false,
+        "flat": true
+      }
+    },
+    {
+      "name": {
+        "en": "Photoresist coating",
+        "vi": "Phủ photoresist"
+      },
+      "desc": {
+        "en": "Spin-coat a light-sensitive resist on top.",
+        "vi": "Phủ photoresist nhạy sáng bằng máy quay (spin)."
+      },
+      "state": {
+        "oxide": true,
+        "resist": true,
+        "patterned": false,
+        "etched": false,
+        "metal": false,
+        "flat": true
+      }
+    },
+    {
+      "name": {
+        "en": "Lithography",
+        "vi": "Quang khắc"
+      },
+      "desc": {
+        "en": "Expose through a mask and develop; the resist is opened where the trench will be.",
+        "vi": "Chiếu sáng qua mặt nạ rồi hiện hình; photoresist được mở ở vị trí rãnh."
+      },
+      "state": {
+        "oxide": true,
+        "resist": true,
+        "patterned": true,
+        "etched": false,
+        "metal": false,
+        "flat": true
+      }
+    },
+    {
+      "name": {
+        "en": "Etch",
+        "vi": "Ăn mòn (Etch)"
+      },
+      "desc": {
+        "en": "Plasma etches the oxide through the opening to form a trench, then the resist is stripped.",
+        "vi": "Plasma ăn mòn oxide qua khe để tạo rãnh, sau đó bóc photoresist."
+      },
+      "state": {
+        "oxide": true,
+        "resist": false,
+        "patterned": false,
+        "etched": true,
+        "metal": false,
+        "flat": true
+      }
+    },
+    {
+      "name": {
+        "en": "Metal deposition",
+        "vi": "Lắng đọng kim loại"
+      },
+      "desc": {
+        "en": "Deposit metal (e.g. copper or tungsten) that fills the trench and covers the top.",
+        "vi": "Lắng đọng kim loại (ví dụ đồng hoặc vonfram) lấp đầy rãnh và phủ bề mặt."
+      },
+      "state": {
+        "oxide": true,
+        "resist": false,
+        "patterned": false,
+        "etched": true,
+        "metal": true,
+        "flat": false
+      }
+    },
+    {
+      "name": {
+        "en": "CMP (planarization)",
+        "vi": "CMP (làm phẳng)"
+      },
+      "desc": {
+        "en": "Chemical-mechanical polishing removes excess metal, leaving metal only in the trench.",
+        "vi": "Đánh bóng hóa cơ (CMP) loại bỏ kim loại thừa, chỉ để lại kim loại trong rãnh."
+      },
+      "state": {
+        "oxide": true,
+        "resist": false,
+        "patterned": false,
+        "etched": true,
+        "metal": true,
+        "flat": true
+      }
+    }
+  ]
+}

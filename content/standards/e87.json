@@ -1,0 +1,1140 @@
+{
+  "_readme": "Nội dung SEMI E87 (Carrier Management). Mọi trường văn bản đều có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, không thay thế tài liệu SEMI gốc. Khi SEMI ra phiên bản mới: cập nhật 'revision' và đối chiếu lại các giá trị enum/trạng thái với tài liệu chính thức. Các trường 'lessons', 'quiz', 'flashcards' có thể thêm/bớt tự do; xem README.md để biết cách chỉnh.",
+  "id": "e87",
+  "code": "SEMI E87",
+  "name": {
+    "en": "Carrier Management (CMS)",
+    "vi": "Quản lý hộp chứa (CMS)"
+  },
+  "revision": "E87-0225 (2025) · companion: E87.1-0225 (SECS-II mapping)",
+  "verifyNote": {
+    "en": "Learning summary. Always check the current revision on semi.org before use in a real project.",
+    "vi": "Đây là bản tóm tắt để học. Hãy kiểm tra phiên bản hiện hành trên semi.org trước khi dùng trong dự án thật."
+  },
+  "tabs": [
+    "overview",
+    "lifecycle",
+    "ports",
+    "access",
+    "slots",
+    "services",
+    "quiz"
+  ],
+  "overview": {
+    "en": "E87 defines how a piece of semiconductor equipment (the tool) manages carriers — FOUPs — at its load ports from the host's point of view: what state each carrier is in, who is allowed to move it, and which messages are exchanged.",
+    "vi": "E87 quy định cách thiết bị bán dẫn (tool) quản lý các hộp chứa — FOUP — tại load port, nhìn từ phía host (hệ thống MES của nhà máy): hộp đang ở trạng thái nào, ai được phép đưa hộp đi, và các thông điệp nào được trao đổi."
+  },
+  "analogy": {
+    "en": "Think of a hotel. The FOUP is a room key-box that holds 25 guests (wafers). The load port is the front desk. The host (MES) is the hotel head office that decides who goes where. E87 is the rulebook for the front desk: it says which status each guest-box can have, when the desk is open to the public (MANUAL/AUTO), and how it reports back to head office.",
+    "vi": "Hãy hình dung một khách sạn. FOUP giống như một hộp chìa khóa chứa 25 khách (wafer). Load port là quầy lễ tân. Host (MES) là trụ sở quyết định hộp nào đi đâu. E87 là quy tắc cho quầy lễ tân: mỗi hộp có những trạng thái nào, khi nào quầy được phép mở cho người ngoài (MANUAL/AUTO), và quầy báo cáo về trụ sở ra sao."
+  },
+  "lessons": [
+    {
+      "id": "e87-why",
+      "title": {
+        "en": "1. Why does E87 exist?",
+        "vi": "1. Vì sao cần E87?"
+      },
+      "body": {
+        "en": "<p>A fab runs hundreds of tools. Wafers travel in FOUPs, moved by automated material handling (AMHS) or by operators. Without a common rule, every tool would describe carriers differently and the host could not know where a wafer is or whether it is safe to move a carrier.</p><ul><li><b>Goal:</b> one shared model so the host always knows the status of every carrier at every load port.</li><li><b>Benefit:</b> automation (overhead hoist transport) and manual work can coexist safely.</li></ul>",
+        "vi": "<p>Một nhà máy (fab) có hàng trăm thiết bị. Wafer di chuyển trong FOUP, được đưa đi bằng hệ thống vận chuyển tự động (AMHS) hoặc bằng công nhân. Nếu không có quy tắc chung, mỗi thiết bị mô tả hộp theo một cách khác nhau, và host không biết wafer đang ở đâu hay đã an toàn để đưa hộp đi chưa.</p><ul><li><b>Mục tiêu:</b> một mô hình chung để host luôn biết trạng thái của mọi hộp tại mọi load port.</li><li><b>Lợi ích:</b> tự động hóa (xe treo OHT) và thao tác thủ công có thể cùng tồn tại an toàn.</li></ul>"
+      }
+    },
+    {
+      "id": "e87-system",
+      "title": {
+        "en": "2. The big picture: who talks to whom",
+        "vi": "2. Bức tranh tổng thể: ai nói chuyện với ai"
+      },
+      "body": {
+        "en": "<p>Four actors take part in a carrier move. The diagram in this lesson shows them.</p><ul><li><b>Host (MES):</b> the factory system that plans lots and decides carrier moves.</li><li><b>Equipment (tool):</b> the process tool. It reports status and obeys host services.</li><li><b>Load port:</b> the docking point where the FOUP sits (see E15.1 for the 300 mm load port spec).</li><li><b>Carrier (FOUP):</b> the box with wafers, identified by a CarrierID.</li></ul><p>Messages go over SECS-II (SEMI E5) using the host link. The E87 services are the \"commands\" and \"events\" in those messages.</p>",
+        "vi": "<p>Bốn thành phần tham gia vào một lần di chuyển hộp. Sơ đồ trong bài này minh họa chúng.</p><ul><li><b>Host (MES):</b> hệ thống nhà máy, lên kế hoạch lot và quyết định việc di chuyển hộp.</li><li><b>Thiết bị (tool):</b> thiết bị xử lý. Nó báo trạng thái và thực hiện các service của host.</li><li><b>Load port:</b> điểm gắn FOUP (đặc tả load port 300 mm xem SEMI E15.1).</li><li><b>Hộp chứa (FOUP):</b> hộp chứa wafer, được nhận diện bằng CarrierID.</li></ul><p>Thông điệp đi qua SECS-II (SEMI E5) trên đường kết nối với host. Các service của E87 chính là các \"lệnh\" và \"sự kiện\" nằm trong những thông điệp đó.</p>"
+      }
+    },
+    {
+      "id": "e87-carrier",
+      "title": {
+        "en": "3. What is a \"carrier object\"?",
+        "vi": "3. \"Carrier object\" là gì?"
+      },
+      "body": {
+        "en": "<p>E87 models each FOUP as a <b>carrier object</b> inside the equipment. The object is created when a carrier is expected or arrives and is destroyed when the carrier leaves.</p><ul><li><b>ObjID / CarrierID:</b> unique name of the carrier (1–80 characters).</li><li><b>SubstrateCount:</b> how many wafers the carrier holds, from 0 up to its capacity (for example 25).</li><li><b>SlotMap:</b> one value per slot telling what is in it (empty, correct, double, cross…).</li><li><b>ContentMap:</b> which lot and wafer ID is in each slot, when the host supplies it.</li><li><b>LocationID:</b> where the carrier is now (a load port or a buffer location).</li><li><b>Usage:</b> equipment-defined label such as PRODUCT, TEST or DUMMY.</li><li><b>AdditionalInfo:</b> free name/value pairs that the host can attach.</li></ul>",
+        "vi": "<p>E87 mô hình hóa mỗi FOUP thành một <b>carrier object</b> bên trong thiết bị. Object được tạo khi hộp được dự kiến hoặc đã đến, và bị hủy khi hộp rời đi.</p><ul><li><b>ObjID / CarrierID:</b> tên duy nhất của hộp (1–80 ký tự).</li><li><b>SubstrateCount:</b> số wafer trong hộp, từ 0 đến sức chứa (ví dụ 25).</li><li><b>SlotMap:</b> mỗi khe một giá trị, cho biết trong khe có gì (trống, đúng, ghép đôi, chéo…).</li><li><b>ContentMap:</b> khe nào chứa lot và wafer nào, khi host cung cấp.</li><li><b>LocationID:</b> hộp đang ở đâu (một load port hoặc một vị trí buffer).</li><li><b>Usage:</b> nhãn do thiết bị định nghĩa, ví dụ PRODUCT, TEST hoặc DUMMY.</li><li><b>AdditionalInfo:</b> cặp tên/giá trị tự do mà host có thể gắn thêm.</li></ul>"
+      }
+    },
+    {
+      "id": "e87-numbering",
+      "title": {
+        "en": "4. Numbering rules: load ports and slots",
+        "vi": "4. Quy tắc đánh số: load port và khe"
+      },
+      "body": {
+        "en": "<ul><li><b>Load port numbers</b> go from bottom-left to bottom-right, then top-left to top-right, when you face the front of the tool. This is a reference for humans.</li><li><b>Slot numbers</b> start at <b>1 at the bottom</b> and increase upward.</li></ul><p>So when a technician says \"slot 3\", everyone should mean the same physical slot.</p>",
+        "vi": "<ul><li><b>Số load port</b> được đánh từ dưới-trái sang dưới-phải, rồi đến trên-trái sang trên-phải, khi nhìn từ mặt trước thiết bị. Đây là chuẩn để con người tham chiếu.</li><li><b>Số khe</b> bắt đầu từ <b>1 ở dưới cùng</b> và tăng dần lên trên.</li></ul><p>Vì vậy khi kỹ thuật viên nói \"khe 3\", mọi người phải hiểu cùng một khe vật lý.</p>"
+      }
+    },
+    {
+      "id": "e87-port-states",
+      "title": {
+        "en": "5. Load port transfer states",
+        "vi": "5. Các trạng thái truyền hộp của load port"
+      },
+      "body": {
+        "en": "<p>Each load port has its own transfer state model. It answers one question for the host: <i>can I move a carrier through this port right now?</i></p><ul><li><b>OUT OF SERVICE:</b> transfers are disabled. The host must switch it to IN SERVICE first.</li><li><b>IN SERVICE → TRANSFER READY:</b> the port is usable. Inside it: <b>READY TO LOAD</b> (no carrier present) or <b>READY TO UNLOAD</b> (carrier present).</li><li><b>TRANSFER BLOCKED:</b> a transfer or internal port activity is in progress, so nothing can enter or leave.</li></ul><p>The diagram below shows the moves between these states.</p>",
+        "vi": "<p>Mỗi load port có một mô hình trạng thái truyền riêng. Nó trả lời một câu hỏi cho host: <i>bây giờ tôi có đưa hộp qua port này được không?</i></p><ul><li><b>OUT OF SERVICE:</b> việc truyền bị vô hiệu. Host phải chuyển sang IN SERVICE trước.</li><li><b>IN SERVICE → TRANSFER READY:</b> port sẵn sàng dùng. Bên trong có <b>READY TO LOAD</b> (không có hộp) hoặc <b>READY TO UNLOAD</b> (có hộp).</li><li><b>TRANSFER BLOCKED:</b> đang có việc truyền hoặc hoạt động nội bộ của port, nên không ai được đưa vào hay lấy ra.</li></ul><p>Sơ đồ bên dưới thể hiện các chuyển trạng thái giữa chúng.</p>"
+      }
+    },
+    {
+      "id": "e87-carrier-states",
+      "title": {
+        "en": "6. Carrier state model: three things to track",
+        "vi": "6. Mô hình trạng thái hộp: ba thứ cần theo dõi"
+      },
+      "body": {
+        "en": "<p>For every carrier, E87 tracks three independent status groups. Read the timeline in the lab to see them change together.</p><ul><li><b>Carrier ID status:</b> is the ID known and accepted?</li><li><b>Slot map status:</b> is the list of wafer positions known and accepted?</li><li><b>Carrier accessing status:</b> may the carrier leave, or is the tool still working on it?</li></ul><p>A fourth group, <b>carrier complete prediction</b>, is optional. It is used only when the equipment predicts when processing will finish.</p>",
+        "vi": "<p>Với mọi hộp, E87 theo dõi ba nhóm trạng thái độc lập. Hãy xem dòng thời gian trong phòng lab để thấy chúng thay đổi cùng nhau.</p><ul><li><b>Trạng thái Carrier ID:</b> ID đã được đọc và chấp nhận chưa?</li><li><b>Trạng thái Slot map:</b> danh sách vị trí wafer đã được biết và chấp nhận chưa?</li><li><b>Trạng thái truy cập hộp:</b> hộp có được phép rời đi không, hay thiết bị vẫn đang xử lý?</li></ul><p>Nhóm thứ tư, <b>dự đoán thời điểm hoàn thành</b>, là tùy chọn. Nó chỉ dùng khi thiết bị dự đoán khi nào xử lý xong.</p>"
+      }
+    },
+    {
+      "id": "e87-access-mode",
+      "title": {
+        "en": "7. Access mode: MANUAL vs AUTO",
+        "vi": "7. Chế độ truy cập: MANUAL và AUTO"
+      },
+      "body": {
+        "en": "<p>The access mode says <i>who</i> may move carriers through a load port. It is set per port and can be changed by the host or operator, except during a transfer or while the port is reserved.</p><ul><li><b>MANUAL:</b> only manual (non-AMHS) transfers are allowed. Operators can load and unload by hand.</li><li><b>AUTO:</b> only automated (AMHS) transfers are allowed. A manual move triggers an AccessModeViolation alarm.</li></ul><p>The mode is remembered across equipment restarts.</p>",
+        "vi": "<p>Chế độ truy cập cho biết <i>ai</i> được phép đưa hộp qua một load port. Nó được đặt cho từng port và host hoặc vận hành viên có thể đổi, ngoại trừ khi đang truyền hoặc khi port đang được đặt chỗ (reserved).</p><ul><li><b>MANUAL:</b> chỉ cho phép truyền thủ công (không qua AMHS). Vận hành viên có thể nạp và lấy hộp bằng tay.</li><li><b>AUTO:</b> chỉ cho phép truyền tự động (AMHS). Nếu có thao tác thủ công, thiết bị báo lỗi AccessModeViolation.</li></ul><p>Chế độ này được ghi nhớ qua các lần khởi động lại thiết bị.</p>"
+      }
+    },
+    {
+      "id": "e87-verification",
+      "title": {
+        "en": "8. Verification: is the ID and slot map correct?",
+        "vi": "8. Kiểm tra (verification): ID và slot map có đúng không?"
+      },
+      "body": {
+        "en": "<p>E87 has two values that must be verified: <b>CarrierID</b> and <b>Slot Map</b>. The idea is simple — compare what the equipment <i>actually reads</i> with what the host <i>expects</i>.</p><ul><li><b>Equipment-based verification:</b> the host sends the expected value first (Bind, CarrierNotification). The tool compares and proceeds on success; on failure it cancels the carrier.</li><li><b>Host-based verification:</b> the tool reads the value and reports it to the host, which answers with ProceedWithCarrier (OK) or CancelCarrier (not OK).</li></ul><p>Until verification passes, the carrier must not be opened or moved inside the tool.</p>",
+        "vi": "<p>E87 có hai giá trị cần kiểm tra: <b>CarrierID</b> và <b>Slot Map</b>. Ý tưởng rất đơn giản: so sánh những gì thiết bị <i>thực sự đọc được</i> với những gì host <i>mong đợi</i>.</p><ul><li><b>Kiểm tra phía thiết bị:</b> host gửi giá trị mong đợi trước (Bind, CarrierNotification). Thiết bị so sánh và tiếp tục nếu khớp; nếu sai thì hủy hộp.</li><li><b>Kiểm tra phía host:</b> thiết bị đọc giá trị rồi báo cho host, host trả lời bằng ProceedWithCarrier (đúng) hoặc CancelCarrier (sai).</li></ul><p>Cho đến khi kiểm tra đạt, hộp không được mở hoặc đưa vào bên trong thiết bị.</p>"
+      }
+    },
+    {
+      "id": "e87-services",
+      "title": {
+        "en": "9. Services: the host's commands",
+        "vi": "9. Service: các lệnh của host"
+      },
+      "body": {
+        "en": "<p>A <b>service</b> is one message the host (or equipment) sends to do something. Services are <b>R</b> (request + response) or <b>N</b> (notification, no reply). Use the filter in the lab to browse them by group.</p><p>Reading tip: most names say what they do. <i>Carrier…</i> services move or track a carrier; <i>Port…</i> services reserve or change a port; <i>ChangeAccess</i> switches MANUAL/AUTO.</p>",
+        "vi": "<p><b>Service</b> là một thông điệp mà host (hoặc thiết bị) gửi để thực hiện việc gì đó. Service có kiểu <b>R</b> (yêu cầu + phản hồi) hoặc <b>N</b> (thông báo, không cần trả lời). Dùng bộ lọc trong phòng lab để xem theo nhóm.</p><p>Mẹo đọc: hầu hết tên gọi đã nói lên chức năng. Các service <i>Carrier…</i> đưa đi hoặc theo dõi hộp; <i>Port…</i> đặt chỗ hoặc đổi trạng thái port; <i>ChangeAccess</i> chuyển MANUAL/AUTO.</p>"
+      }
+    },
+    {
+      "id": "e87-e871",
+      "title": {
+        "en": "10. E87.1: how E87 maps to SECS-II (for developers)",
+        "vi": "10. E87.1: E87 ánh xạ sang SECS-II (dành cho lập trình viên)"
+      },
+      "body": {
+        "en": "<p>E87.1 is the companion spec that says <i>how</i> each E87 service is sent on the wire using SECS-II streams and functions, plus the data-item formats.</p><ul><li>Example: <b>CarrierIn, CarrierOut, Bind, CancelCarrier…</b> are carried by <b>S3,F17/F18</b> (Carrier Action Request/Acknowledge).</li><li><b>ChangeAccess</b> uses <b>S3,F27/F28</b>; <b>ReserveAtPort</b> and <b>ChangeServiceStatus</b> use <b>S3,F25/F26</b> (Port Action).</li><li>Compliance requires both E87 and E5 (SECS-II).</li></ul><p>You need E87.1 only when you write or debug the host/equipment communication code.</p>",
+        "vi": "<p>E87.1 là tài liệu đi kèm, quy định <i>cách</i> mỗi service của E87 được gửi trên đường truyền bằng các stream và function của SECS-II, cùng định dạng dữ liệu.</p><ul><li>Ví dụ: <b>CarrierIn, CarrierOut, Bind, CancelCarrier…</b> đi qua <b>S3,F17/F18</b> (Carrier Action Request/Acknowledge).</li><li><b>ChangeAccess</b> dùng <b>S3,F27/F28</b>; <b>ReserveAtPort</b> và <b>ChangeServiceStatus</b> dùng <b>S3,F25/F26</b> (Port Action).</li><li>Tuân thủ đòi hỏi cả E87 và E5 (SECS-II).</li></ul><p>Bạn chỉ cần E87.1 khi viết hoặc gỡ lỗi mã giao tiếp host/thiết bị.</p>"
+      }
+    }
+  ],
+  "portStates": {
+    "nodes": [
+      {
+        "id": "OOS",
+        "name": {
+          "en": "OUT OF SERVICE",
+          "vi": "OUT OF SERVICE"
+        },
+        "x": 60,
+        "y": 60,
+        "desc": {
+          "en": "Transfers disabled.",
+          "vi": "Vô hiệu hóa việc truyền."
+        }
+      },
+      {
+        "id": "RTL",
+        "name": {
+          "en": "READY TO LOAD",
+          "vi": "READY TO LOAD"
+        },
+        "x": 330,
+        "y": 60,
+        "desc": {
+          "en": "Port is empty and ready for a carrier.",
+          "vi": "Port trống, sẵn sàng nhận hộp."
+        }
+      },
+      {
+        "id": "BLK",
+        "name": {
+          "en": "TRANSFER BLOCKED",
+          "vi": "TRANSFER BLOCKED"
+        },
+        "x": 330,
+        "y": 200,
+        "desc": {
+          "en": "A transfer or port activity is in progress.",
+          "vi": "Đang có việc truyền hoặc hoạt động của port."
+        }
+      },
+      {
+        "id": "RTU",
+        "name": {
+          "en": "READY TO UNLOAD",
+          "vi": "READY TO UNLOAD"
+        },
+        "x": 600,
+        "y": 200,
+        "desc": {
+          "en": "A carrier is present and can be taken out.",
+          "vi": "Có hộp trên port, có thể lấy ra."
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "OOS",
+        "to": "RTL",
+        "label": {
+          "en": "ChangeServiceStatus = IN SERVICE",
+          "vi": "ChangeServiceStatus = IN SERVICE"
+        }
+      },
+      {
+        "from": "RTL",
+        "to": "BLK",
+        "label": {
+          "en": "Load starts",
+          "vi": "Bắt đầu nạp"
+        }
+      },
+      {
+        "from": "BLK",
+        "to": "RTU",
+        "label": {
+          "en": "Processing done, carrier back at port",
+          "vi": "Xử lý xong, hộp về vị trí port"
+        }
+      },
+      {
+        "from": "RTU",
+        "to": "BLK",
+        "label": {
+          "en": "Unload starts",
+          "vi": "Bắt đầu lấy ra"
+        }
+      },
+      {
+        "from": "BLK",
+        "to": "RTL",
+        "label": {
+          "en": "Unload finished, port empty",
+          "vi": "Lấy ra xong, port trống"
+        }
+      }
+    ],
+    "note": {
+      "en": "Simplified. The real model also has IN SERVICE as a parent state and a failed-transfer path back to TRANSFER READY.",
+      "vi": "Đã đơn giản hóa. Mô hình thật còn có IN SERVICE là trạng thái cha và đường quay lại TRANSFER READY khi truyền thất bại."
+    }
+  },
+  "states": {
+    "carrierId": [
+      {
+        "id": "NOT_READ",
+        "name": {
+          "en": "ID NOT READ",
+          "vi": "ID NOT READ"
+        },
+        "desc": {
+          "en": "The ID has not been read yet.",
+          "vi": "Chưa đọc được ID."
+        }
+      },
+      {
+        "id": "WAITING",
+        "name": {
+          "en": "WAITING FOR HOST",
+          "vi": "WAITING FOR HOST"
+        },
+        "desc": {
+          "en": "ID was read; the host must verify it.",
+          "vi": "Đã đọc ID; host cần kiểm tra."
+        }
+      },
+      {
+        "id": "OK",
+        "name": {
+          "en": "ID VERIFICATION OK",
+          "vi": "ID VERIFICATION OK"
+        },
+        "desc": {
+          "en": "Accepted. Final state.",
+          "vi": "Đã chấp nhận. Trạng thái cuối."
+        }
+      },
+      {
+        "id": "FAILED",
+        "name": {
+          "en": "ID VERIFICATION FAILED",
+          "vi": "ID VERIFICATION FAILED"
+        },
+        "desc": {
+          "en": "Rejected by the host. Final state.",
+          "vi": "Host từ chối. Trạng thái cuối."
+        }
+      }
+    ],
+    "slotMap": [
+      {
+        "id": "NOT_READ",
+        "name": {
+          "en": "SLOT MAP NOT READ",
+          "vi": "SLOT MAP NOT READ"
+        },
+        "desc": {
+          "en": "Default when a carrier first arrives.",
+          "vi": "Mặc định khi hộp mới đến."
+        }
+      },
+      {
+        "id": "WAITING",
+        "name": {
+          "en": "WAITING FOR HOST",
+          "vi": "WAITING FOR HOST"
+        },
+        "desc": {
+          "en": "Slot map was read; waiting for the host.",
+          "vi": "Đã đọc slot map; chờ host."
+        }
+      },
+      {
+        "id": "OK",
+        "name": {
+          "en": "SLOT MAP VERIFICATION OK",
+          "vi": "SLOT MAP VERIFICATION OK"
+        },
+        "desc": {
+          "en": "Verified. Final state.",
+          "vi": "Đã kiểm tra đúng. Trạng thái cuối."
+        }
+      },
+      {
+        "id": "FAILED",
+        "name": {
+          "en": "SLOT MAP VERIFICATION FAILED",
+          "vi": "SLOT MAP VERIFICATION FAILED"
+        },
+        "desc": {
+          "en": "Failed verification. Final state.",
+          "vi": "Kiểm tra thất bại. Trạng thái cuối."
+        }
+      }
+    ],
+    "accessing": [
+      {
+        "id": "NOT_ACCESSED",
+        "name": {
+          "en": "NOT ACCESSED",
+          "vi": "NOT ACCESSED"
+        },
+        "desc": {
+          "en": "Tool has not started working on the carrier. Carrier may be moved out.",
+          "vi": "Thiết bị chưa bắt đầu xử lý hộp. Hộp có thể được lấy ra."
+        }
+      },
+      {
+        "id": "IN_ACCESS",
+        "name": {
+          "en": "IN ACCESS",
+          "vi": "IN ACCESS"
+        },
+        "desc": {
+          "en": "Tool is working on the carrier. Do NOT move it.",
+          "vi": "Thiết bị đang xử lý hộp. KHÔNG được di chuyển hộp."
+        }
+      },
+      {
+        "id": "COMPLETE",
+        "name": {
+          "en": "CARRIER COMPLETE",
+          "vi": "CARRIER COMPLETE"
+        },
+        "desc": {
+          "en": "Access finished. Carrier should be moved out. Final state.",
+          "vi": "Xử lý xong. Nên đưa hộp ra. Trạng thái cuối."
+        }
+      },
+      {
+        "id": "STOPPED",
+        "name": {
+          "en": "CARRIER STOPPED",
+          "vi": "CARRIER STOPPED"
+        },
+        "desc": {
+          "en": "Access stopped abnormally. Carrier should be moved out. Final state.",
+          "vi": "Truy cập bị dừng bất thường. Nên đưa hộp ra. Trạng thái cuối."
+        }
+      }
+    ],
+    "association": [
+      {
+        "id": "NOT_ASSOCIATED",
+        "name": {
+          "en": "NOT ASSOCIATED",
+          "vi": "NOT ASSOCIATED"
+        },
+        "desc": {
+          "en": "No carrier is linked to this port.",
+          "vi": "Không có hộp nào gắn với port này."
+        }
+      },
+      {
+        "id": "ASSOCIATED",
+        "name": {
+          "en": "ASSOCIATED",
+          "vi": "ASSOCIATED"
+        },
+        "desc": {
+          "en": "A carrier is linked to the port (for example after Bind).",
+          "vi": "Có hộp gắn với port (ví dụ sau Bind)."
+        }
+      }
+    ],
+    "reservation": [
+      {
+        "id": "NOT_RESERVED",
+        "name": {
+          "en": "NOT RESERVED",
+          "vi": "NOT RESERVED"
+        },
+        "desc": {
+          "en": "Port is free for any transfer.",
+          "vi": "Port rảnh cho mọi việc truyền."
+        }
+      },
+      {
+        "id": "RESERVED",
+        "name": {
+          "en": "RESERVED",
+          "vi": "RESERVED"
+        },
+        "desc": {
+          "en": "Port is held for planned future activity.",
+          "vi": "Port được giữ cho hoạt động dự kiến sắp tới."
+        }
+      }
+    ]
+  },
+  "lifecycle": [
+    {
+      "title": {
+        "en": "Carrier arrives",
+        "vi": "Hộp đến"
+      },
+      "note": {
+        "en": "Port is busy while the carrier is being placed.",
+        "vi": "Port bận trong lúc đặt hộp lên."
+      },
+      "state": {
+        "port": "BLK",
+        "carrierId": null,
+        "slotMap": null,
+        "accessing": null
+      }
+    },
+    {
+      "title": {
+        "en": "Carrier ID is read",
+        "vi": "Đọc được Carrier ID"
+      },
+      "note": {
+        "en": "A carrier object exists. The ID waits for the host to verify it.",
+        "vi": "Carrier object đã được tạo. ID chờ host kiểm tra."
+      },
+      "state": {
+        "port": "BLK",
+        "carrierId": "WAITING",
+        "slotMap": "NOT_READ",
+        "accessing": "NOT_ACCESSED"
+      }
+    },
+    {
+      "title": {
+        "en": "Host verifies the ID",
+        "vi": "Host kiểm tra ID"
+      },
+      "note": {
+        "en": "ProceedWithCarrier tells the tool the ID is correct.",
+        "vi": "ProceedWithCarrier báo cho thiết bị biết ID đúng."
+      },
+      "state": {
+        "port": "BLK",
+        "carrierId": "OK",
+        "slotMap": "NOT_READ",
+        "accessing": "NOT_ACCESSED"
+      }
+    },
+    {
+      "title": {
+        "en": "Slot map is read",
+        "vi": "Đọc được slot map"
+      },
+      "note": {
+        "en": "The tool scans the 25 slots and waits for the host to verify.",
+        "vi": "Thiết bị quét 25 khe và chờ host kiểm tra."
+      },
+      "state": {
+        "port": "BLK",
+        "carrierId": "OK",
+        "slotMap": "WAITING",
+        "accessing": "NOT_ACCESSED"
+      }
+    },
+    {
+      "title": {
+        "en": "Port is ready to unload",
+        "vi": "Port sẵn sàng lấy ra"
+      },
+      "note": {
+        "en": "Slot map verified. The carrier can wait on the port.",
+        "vi": "Slot map đã kiểm tra. Hộp có thể chờ trên port."
+      },
+      "state": {
+        "port": "RTU",
+        "carrierId": "OK",
+        "slotMap": "OK",
+        "accessing": "NOT_ACCESSED"
+      }
+    },
+    {
+      "title": {
+        "en": "Tool starts working",
+        "vi": "Thiết bị bắt đầu xử lý"
+      },
+      "note": {
+        "en": "IN ACCESS: the carrier must NOT move now.",
+        "vi": "IN ACCESS: lúc này hộp KHÔNG được di chuyển."
+      },
+      "state": {
+        "port": "BLK",
+        "carrierId": "OK",
+        "slotMap": "OK",
+        "accessing": "IN_ACCESS"
+      }
+    },
+    {
+      "title": {
+        "en": "Processing complete",
+        "vi": "Xử lý xong"
+      },
+      "note": {
+        "en": "CARRIER COMPLETE: the carrier should be moved out.",
+        "vi": "CARRIER COMPLETE: nên đưa hộp ra."
+      },
+      "state": {
+        "port": "RTU",
+        "carrierId": "OK",
+        "slotMap": "OK",
+        "accessing": "COMPLETE"
+      }
+    },
+    {
+      "title": {
+        "en": "Carrier leaves; port is empty",
+        "vi": "Hộp rời đi; port trống"
+      },
+      "note": {
+        "en": "The carrier object is destroyed. The port returns to READY TO LOAD.",
+        "vi": "Carrier object bị hủy. Port quay về READY TO LOAD."
+      },
+      "state": {
+        "port": "RTL",
+        "carrierId": null,
+        "slotMap": null,
+        "accessing": null
+      }
+    }
+  ],
+  "accessModes": [
+    {
+      "id": "MANUAL",
+      "name": {
+        "en": "MANUAL",
+        "vi": "MANUAL"
+      },
+      "allows": {
+        "en": [
+          "Operator loads and unloads by hand",
+          "Manual (non-AMHS) transfers"
+        ],
+        "vi": [
+          "Vận hành viên nạp và lấy hộp bằng tay",
+          "Truyền thủ công (không qua AMHS)"
+        ]
+      },
+      "blocks": {
+        "en": [
+          "Automated (AMHS) transfers"
+        ],
+        "vi": [
+          "Truyền tự động (AMHS)"
+        ]
+      }
+    },
+    {
+      "id": "AUTO",
+      "name": {
+        "en": "AUTO",
+        "vi": "AUTO"
+      },
+      "allows": {
+        "en": [
+          "Automated (AMHS) transfers"
+        ],
+        "vi": [
+          "Truyền tự động (AMHS)"
+        ]
+      },
+      "blocks": {
+        "en": [
+          "Manual transfers (raises AccessModeViolation)"
+        ],
+        "vi": [
+          "Truyền thủ công (gây cảnh báo AccessModeViolation)"
+        ]
+      }
+    }
+  ],
+  "slotMapValues": [
+    {
+      "code": 0,
+      "name": {
+        "en": "UNDEFINED",
+        "vi": "UNDEFINED"
+      },
+      "desc": {
+        "en": "Not known.",
+        "vi": "Chưa xác định."
+      },
+      "color": "#4b5d78"
+    },
+    {
+      "code": 1,
+      "name": {
+        "en": "EMPTY",
+        "vi": "EMPTY"
+      },
+      "desc": {
+        "en": "No wafer in this slot.",
+        "vi": "Khe không có wafer."
+      },
+      "color": "#1e293b"
+    },
+    {
+      "code": 2,
+      "name": {
+        "en": "NOT EMPTY",
+        "vi": "NOT EMPTY"
+      },
+      "desc": {
+        "en": "Something is in the slot, but its position is not confirmed.",
+        "vi": "Có vật trong khe nhưng vị trí chưa được xác nhận."
+      },
+      "color": "#fbbf24"
+    },
+    {
+      "code": 3,
+      "name": {
+        "en": "CORRECTLY OCCUPIED",
+        "vi": "CORRECTLY OCCUPIED"
+      },
+      "desc": {
+        "en": "One wafer, sitting correctly. This is the normal case.",
+        "vi": "Một wafer, nằm đúng vị trí. Đây là trường hợp bình thường."
+      },
+      "color": "#34d399"
+    },
+    {
+      "code": 4,
+      "name": {
+        "en": "DOUBLE SLOTTED",
+        "vi": "DOUBLE SLOTTED"
+      },
+      "desc": {
+        "en": "Two wafers stacked in one slot. An error.",
+        "vi": "Hai wafer xếp chồng trong một khe. Là lỗi."
+      },
+      "color": "#f87171"
+    },
+    {
+      "code": 5,
+      "name": {
+        "en": "CROSS SLOTTED",
+        "vi": "CROSS SLOTTED"
+      },
+      "desc": {
+        "en": "A wafer leaning across two slots. An error.",
+        "vi": "Một wafer nghiêng chéo qua hai khe. Là lỗi."
+      },
+      "color": "#fb7185"
+    }
+  ],
+  "services": [
+    {
+      "name": "Bind",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Link an expected CarrierID to a load port and create the carrier object.",
+        "vi": "Gắn một CarrierID dự kiến với load port và tạo carrier object."
+      }
+    },
+    {
+      "name": "CancelBind",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Remove the link between a port and a CarrierID.",
+        "vi": "Gỡ liên kết giữa port và CarrierID."
+      }
+    },
+    {
+      "name": "CarrierNotification",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Tell the tool a carrier is coming, with its expected ID and slot map.",
+        "vi": "Báo cho thiết bị biết một hộp sắp đến, kèm ID và slot map dự kiến."
+      }
+    },
+    {
+      "name": "CancelCarrierNotification",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Withdraw an earlier CarrierNotification.",
+        "vi": "Hủy một CarrierNotification đã gửi trước đó."
+      }
+    },
+    {
+      "name": "CarrierIn",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Ask an internal-buffer tool to take in a carrier that was moved to the port.",
+        "vi": "Yêu cầu thiết bị có buffer nội bộ nhận một hộp đã được đưa tới port."
+      }
+    },
+    {
+      "name": "CarrierOut",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Ask an internal-buffer tool to move a finished carrier back to a load port.",
+        "vi": "Yêu cầu thiết bị có buffer nội bộ đưa hộp đã xong trở lại load port."
+      }
+    },
+    {
+      "name": "CancelCarrierOut",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Cancel a queued CarrierOut request.",
+        "vi": "Hủy yêu cầu CarrierOut đang xếp hàng."
+      }
+    },
+    {
+      "name": "CancelAllCarrierOut",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Cancel all queued CarrierOut requests.",
+        "vi": "Hủy tất cả yêu cầu CarrierOut đang xếp hàng."
+      }
+    },
+    {
+      "name": "CarrierRelease",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Tell the tool a carrier is ready to be moved away from a read or write position.",
+        "vi": "Báo cho thiết bị biết hộp đã sẵn sàng rời vị trí đọc/ghi."
+      }
+    },
+    {
+      "name": "CarrierReCreate",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Recreate a carrier object, as if the carrier was removed and put back.",
+        "vi": "Tạo lại carrier object, như thể hộp đã được lấy ra và đặt lại."
+      }
+    },
+    {
+      "name": "ProceedWithCarrier",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Host says the ID or slot map is correct, so the work can continue.",
+        "vi": "Host xác nhận ID hoặc slot map đúng, công việc được tiếp tục."
+      }
+    },
+    {
+      "name": "CancelCarrier",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Host stops a carrier: it is returned to the unload position.",
+        "vi": "Host dừng một hộp: hộp được trả về vị trí lấy ra."
+      }
+    },
+    {
+      "name": "CancelCarrierAtPort",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Prepare a carrier for removal from a port (only if no wafers were taken out).",
+        "vi": "Chuẩn bị một hộp để lấy ra khỏi port (chỉ khi chưa lấy wafer nào ra)."
+      }
+    },
+    {
+      "name": "CarrierTagReadData",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Read data stored on the carrier's ID tag.",
+        "vi": "Đọc dữ liệu lưu trên thẻ ID của hộp."
+      }
+    },
+    {
+      "name": "CarrierTagWriteData",
+      "type": "R",
+      "group": "carrier",
+      "purpose": {
+        "en": "Write data to the carrier's ID tag.",
+        "vi": "Ghi dữ liệu vào thẻ ID của hộp."
+      }
+    },
+    {
+      "name": "ReserveAtPort",
+      "type": "R",
+      "group": "port",
+      "purpose": {
+        "en": "Reserve a port for future activity; the port becomes RESERVED.",
+        "vi": "Đặt chỗ port cho hoạt động sắp tới; port chuyển sang RESERVED."
+      }
+    },
+    {
+      "name": "CancelReservationAtPort",
+      "type": "R",
+      "group": "port",
+      "purpose": {
+        "en": "Release a port reservation.",
+        "vi": "Hủy đặt chỗ port."
+      }
+    },
+    {
+      "name": "ChangeServiceStatus",
+      "type": "R",
+      "group": "port",
+      "purpose": {
+        "en": "Set a port to IN SERVICE or OUT OF SERVICE.",
+        "vi": "Đặt port sang IN SERVICE hoặc OUT OF SERVICE."
+      }
+    },
+    {
+      "name": "ChangeAccess",
+      "type": "R",
+      "group": "access",
+      "purpose": {
+        "en": "Switch a port between MANUAL and AUTO access mode.",
+        "vi": "Chuyển port giữa chế độ truy cập MANUAL và AUTO."
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "q": {
+        "en": "What is the main purpose of E87?",
+        "vi": "Mục đích chính của E87 là gì?"
+      },
+      "options": {
+        "en": [
+          "Wafer thickness tolerance",
+          "Carrier management at load ports, from the host's view",
+          "Gas purity",
+          "Die packaging"
+        ],
+        "vi": [
+          "Dung sai độ dày wafer",
+          "Quản lý hộp chứa tại load port, nhìn từ phía host",
+          "Độ tinh khiết khí",
+          "Đóng gói die"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "E87 defines how carriers (FOUPs) are tracked and moved at load ports.",
+        "vi": "E87 quy định cách theo dõi và di chuyển hộp chứa (FOUP) tại load port."
+      }
+    },
+    {
+      "q": {
+        "en": "In AUTO access mode, what happens if an operator moves a carrier by hand?",
+        "vi": "Ở chế độ AUTO, nếu vận hành viên đưa hộp bằng tay thì sao?"
+      },
+      "options": {
+        "en": [
+          "Nothing, it is allowed",
+          "An AccessModeViolation alarm is raised",
+          "The port becomes RESERVED",
+          "The carrier is destroyed"
+        ],
+        "vi": [
+          "Không có gì, được phép",
+          "Thiết bị báo lỗi AccessModeViolation",
+          "Port chuyển sang RESERVED",
+          "Hộp bị hủy"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "AUTO allows only automated (AMHS) transfers, so a manual move raises an alarm.",
+        "vi": "AUTO chỉ cho phép truyền tự động (AMHS), nên thao tác thủ công sẽ gây cảnh báo."
+      }
+    },
+    {
+      "q": {
+        "en": "Which slot-map value means two wafers are stacked in one slot?",
+        "vi": "Giá trị slot map nào cho biết hai wafer xếp chồng trong một khe?"
+      },
+      "options": {
+        "en": [
+          "EMPTY",
+          "CORRECTLY OCCUPIED",
+          "DOUBLE SLOTTED",
+          "CROSS SLOTTED"
+        ],
+        "vi": [
+          "EMPTY",
+          "CORRECTLY OCCUPIED",
+          "DOUBLE SLOTTED",
+          "CROSS SLOTTED"
+        ]
+      },
+      "answer": 2,
+      "exp": {
+        "en": "DOUBLE SLOTTED = two wafers in one slot, an error to handle before processing.",
+        "vi": "DOUBLE SLOTTED = hai wafer trong một khe, là lỗi cần xử lý trước khi xử lý wafer."
+      }
+    },
+    {
+      "q": {
+        "en": "Slot numbering in E87 starts from where?",
+        "vi": "E87 đánh số khe bắt đầu từ đâu?"
+      },
+      "options": {
+        "en": [
+          "The top slot",
+          "Slot 1 at the bottom",
+          "Slot 0 at the front",
+          "The middle slot"
+        ],
+        "vi": [
+          "Khe trên cùng",
+          "Khe 1 ở dưới cùng",
+          "Khe 0 ở phía trước",
+          "Khe giữa"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "Slots are numbered incrementally from the bottom, starting at 1.",
+        "vi": "Các khe được đánh số tăng dần từ dưới lên, bắt đầu từ 1."
+      }
+    },
+    {
+      "q": {
+        "en": "When the carrier is IN ACCESS, what should happen?",
+        "vi": "Khi hộp ở trạng thái IN ACCESS, điều gì nên xảy ra?"
+      },
+      "options": {
+        "en": [
+          "Move it out immediately",
+          "Do not move it; the tool is still working",
+          "Destroy the carrier object",
+          "Change the access mode"
+        ],
+        "vi": [
+          "Đưa ra ngay",
+          "Không được di chuyển; thiết bị vẫn đang làm việc",
+          "Hủy carrier object",
+          "Đổi chế độ truy cập"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "IN ACCESS means the tool is working on the carrier. It should not be moved until CARRIER COMPLETE.",
+        "vi": "IN ACCESS nghĩa là thiết bị đang xử lý hộp. Không được di chuyển cho đến khi CARRIER COMPLETE."
+      }
+    },
+    {
+      "q": {
+        "en": "SEMI E87 is mainly about:",
+        "vi": "SEMI E87 chủ yếu nói về:"
+      },
+      "options": {
+        "en": [
+          "Wafer thickness tolerances",
+          "Carrier Management at the load port",
+          "Chemical purity of gases",
+          "Die packaging materials"
+        ],
+        "vi": [
+          "Dung sai độ dày wafer",
+          "Quản lý hộp chứa (Carrier Management) tại load port",
+          "Độ tinh khiết hóa chất khí",
+          "Vật liệu đóng gói die"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "E87 defines Carrier Management (CMS): carrier states, access modes and slot maps.",
+        "vi": "E87 định nghĩa Quản lý hộp chứa (CMS): trạng thái hộp, chế độ truy cập và slot map."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "E87",
+        "vi": "E87"
+      },
+      "def": {
+        "en": "SEMI standard for Carrier Management (CMS) at equipment load ports.",
+        "vi": "Tiêu chuẩn SEMI về Quản lý hộp chứa (CMS) tại load port của thiết bị."
+      }
+    },
+    {
+      "term": {
+        "en": "Carrier object",
+        "vi": "Carrier object"
+      },
+      "def": {
+        "en": "The equipment's model of one FOUP, with its ID, slot map and state.",
+        "vi": "Mô hình của thiết bị cho một FOUP, gồm ID, slot map và trạng thái."
+      }
+    },
+    {
+      "term": {
+        "en": "CarrierID",
+        "vi": "CarrierID"
+      },
+      "def": {
+        "en": "The unique name of a carrier, read by an ID reader or given by the host.",
+        "vi": "Tên duy nhất của hộp, đọc bằng đầu đọc ID hoặc do host cung cấp."
+      }
+    },
+    {
+      "term": {
+        "en": "Slot map",
+        "vi": "Slot map"
+      },
+      "def": {
+        "en": "One value per slot telling what is in it (empty, correct, double, cross…).",
+        "vi": "Một giá trị cho mỗi khe, cho biết trong khe có gì (trống, đúng, ghép đôi, chéo…)."
+      }
+    },
+    {
+      "term": {
+        "en": "AUTO / MANUAL",
+        "vi": "AUTO / MANUAL"
+      },
+      "def": {
+        "en": "Access modes: AUTO = AMHS only; MANUAL = operator transfers only.",
+        "vi": "Chế độ truy cập: AUTO = chỉ AMHS; MANUAL = chỉ vận hành viên."
+      }
+    },
+    {
+      "term": {
+        "en": "ProceedWithCarrier",
+        "vi": "ProceedWithCarrier"
+      },
+      "def": {
+        "en": "Host service that confirms the ID or slot map is correct, so work can continue.",
+        "vi": "Service host gửi để xác nhận ID hoặc slot map đúng, công việc tiếp tục."
+      }
+    },
+    {
+      "term": {
+        "en": "TRANSFER BLOCKED",
+        "vi": "TRANSFER BLOCKED"
+      },
+      "def": {
+        "en": "Port state while a transfer or port activity is in progress. No carrier can move.",
+        "vi": "Trạng thái port khi đang truyền hoặc có hoạt động của port. Không hộp nào được di chuyển."
+      }
+    },
+    {
+      "term": {
+        "en": "CARRIER COMPLETE",
+        "vi": "CARRIER COMPLETE"
+      },
+      "def": {
+        "en": "Accessing status meaning processing is finished and the carrier should be moved out.",
+        "vi": "Trạng thái truy cập nghĩa là xử lý đã xong và nên đưa hộp ra."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e5",
+      "name": {
+        "en": "SEMI E5 (SECS-II)",
+        "vi": "SEMI E5 (SECS-II)"
+      },
+      "desc": {
+        "en": "Message format used by E87 on the host link. Compliance requires E5 together with E87.",
+        "vi": "Định dạng thông điệp E87 dùng trên đường kết nối host. Tuân thủ cần E5 cùng E87."
+      }
+    },
+    {
+      "id": "related-e15",
+      "name": {
+        "en": "SEMI E15.1 (300 mm load port)",
+        "vi": "SEMI E15.1 (load port 300 mm)"
+      },
+      "desc": {
+        "en": "The load port specification E87 assumes for 300 mm tools.",
+        "vi": "Đặc tả load port mà E87 giả định cho thiết bị 300 mm."
+      }
+    },
+    {
+      "id": "related-e39",
+      "name": {
+        "en": "SEMI E39.1 (OSS)",
+        "vi": "SEMI E39.1 (OSS)"
+      },
+      "desc": {
+        "en": "Object services standard. It defines the rules for object IDs such as CarrierID.",
+        "vi": "Tiêu chuẩn dịch vụ đối tượng. Định nghĩa quy tắc cho ID đối tượng như CarrierID."
+      }
+    },
+    {
+      "id": "related-e84",
+      "name": {
+        "en": "SEMI E84 (carrier handoff)",
+        "vi": "SEMI E84 (bàn giao hộp)"
+      },
+      "desc": {
+        "en": "Parallel I/O handshake (READY, COMPT…) between load port and transport. Referenced by E87 for automated transfers.",
+        "vi": "Bắt tay I/O song song (READY, COMPT…) giữa load port và hệ thống vận chuyển. E87 tham chiếu khi truyền tự động."
+      }
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "_readme": "Nội dung SEMI E84 (Enhanced Carrier Handoff Parallel I/O Interface). Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, không thay thế tài liệu SEMI gốc. 'tabs' quyết định các tab hiển thị và thứ tự. 'signals', 'sequence', 'timers', 'pins' là dữ liệu có cấu trúc: thêm/sửa giá trị trong đó để cập nhật. 'sequence[].set' ghi các tín hiệu đổi trạng thái ở bước đó, giá trị 'ON' hoặc 'OFF'.",
+
+  "id": "e84",
+  "code": "SEMI E84",
+  "name": { "en": "Enhanced Carrier Handoff Parallel I/O (PI/O)", "vi": "Giao diện I/O song song bàn giao hộp (PI/O) nâng cao" },
+  "revision": "E84-0823 (2023)",
+  "verifyNote": {
+    "en": "Learning summary. Always check the current revision on semi.org before use in a real project.",
+    "vi": "Đây là bản tóm tắt để học. Hãy kiểm tra phiên bản hiện hành trên semi.org trước khi dùng trong dự án thật."
+  },
+  "tabs": ["overview", "signals", "sequence", "timing", "pins", "quiz"],
+
+  "overview": {
+    "en": "E84 defines the parallel I/O (PI/O) signals and the handshake that an automated transport vehicle (AMHS) and a tool's load port use to hand a FOUP over safely. It controls only the physical handoff; the host (factory system) does not manage it.",
+    "vi": "E84 định nghĩa các tín hiệu I/O song song (PI/O) và quy trình bắt tay mà xe vận chuyển tự động (AMHS) cùng load port của thiết bị dùng để bàn giao FOUP một cách an toàn. Tiêu chuẩn chỉ kiểm soát thao tác bàn giao vật lý; host (hệ thống nhà máy) không quản lý việc này."
+  },
+
+  "analogy": {
+    "en": "Think of two people passing a heavy box through a hatch. Before anyone lets go, they agree by hand signals: 'I'm here' (VALID), 'which hatch?' (CS_0/CS_1), 'I'm ready to receive' (READY), 'I'm lifting now' (BUSY), 'done, let go' (COMPT). If either person raises a 'stop' sign (ES), both stop at once.",
+    "vi": "Hãy hình dung hai người chuyền một thùng nặng qua một ô cửa. Trước khi buông tay, họ thống nhất bằng tín hiệu: 'tôi đã đến' (VALID), 'cửa nào?' (CS_0/CS_1), 'tôi sẵn sàng nhận' (READY), 'tôi đang nâng' (BUSY), 'xong rồi, buông ra' (COMPT). Nếu một người giơ tay báo dừng (ES), cả hai phải dừng ngay."
+  },
+
+  "lessons": [
+    {
+      "id": "e84-why",
+      "title": { "en": "1. Why E84 exists", "vi": "1. Vì sao cần E84" },
+      "body": {
+        "en": "<p>Factories now use large, heavy FOUPs moved by automated vehicles (AMHS). A reliable, standard way to hand each FOUP from the vehicle to the load port is needed, so that a mistake does not damage wafers or the equipment.</p><ul><li><b>Goal:</b> both sides agree on every step before the carrier moves.</li><li><b>Parallel I/O:</b> each signal is its own electrical wire (ON or OFF), not a message.</li><li><b>Scope:</b> only the automated handoff of a carrier. Material data and the host are outside this standard.</li></ul>",
+        "vi": "<p>Nhà máy hiện dùng FOUP lớn và nặng, được vận chuyển bằng xe tự động (AMHS). Cần một cách bàn giao chuẩn và đáng tin cậy từ xe sang load port, để một sai sót không làm hỏng wafer hay thiết bị.</p><ul><li><b>Mục tiêu:</b> hai bên thống nhất từng bước trước khi hộp di chuyển.</li><li><b>I/O song song:</b> mỗi tín hiệu là một dây điện riêng (ON hoặc OFF), không phải một thông điệp.</li><li><b>Phạm vi:</b> chỉ bàn giao hộp tự động. Dữ liệu vật liệu và host nằm ngoài tiêu chuẩn này.</li></ul>"
+      }
+    },
+    {
+      "id": "e84-roles",
+      "title": { "en": "2. Active and passive equipment", "vi": "2. Thiết bị chủ động và bị động" },
+      "body": {
+        "en": "<p>E84 names the two sides of a handoff:</p><ul><li><b>Active equipment (A):</b> the device that moves the carrier — an AMHS vehicle (RGV, AGV, OHT), an OHS, or a stocker with a transfer device.</li><li><b>Passive equipment (P):</b> the device that receives or gives the carrier — a process tool, a metrology tool, or a stocker without a transfer device.</li></ul><p>Signal directions are written as <b>A→P</b> (sent by active) or <b>P→A</b> (sent by passive). This is the first thing to check when you read the signal table.</p>",
+        "vi": "<p>E84 gọi tên hai phía của một lần bàn giao:</p><ul><li><b>Thiết bị chủ động (A):</b> thiết bị đưa hộp đi — xe AMHS (RGV, AGV, OHT), OHS, hoặc stocker có thiết bị chuyển hộp.</li><li><b>Thiết bị bị động (P):</b> thiết bị nhận hoặc trao hộp — thiết bị xử lý, thiết bị đo lường, hoặc stocker không có thiết bị chuyển hộp.</li></ul><p>Hướng tín hiệu viết là <b>A→P</b> (do chủ động gửi) hoặc <b>P→A</b> (do bị động gửi). Đây là điều đầu tiên cần kiểm tra khi đọc bảng tín hiệu.</p>"
+      }
+    },
+    {
+      "id": "e84-signals",
+      "title": { "en": "3. The signals in one view", "vi": "3. Các tín hiệu nhìn tổng quan" },
+      "body": {
+        "en": "<p>Signals are grouped by job. The full table is in the <i>Signals</i> tab.</p><ul><li><b>Connection:</b> VALID (the link is valid), CS_0 / CS_1 (which load port to use).</li><li><b>Request:</b> TR_REQ (I want to hand off), L_REQ (port is ready to load), U_REQ (port is ready to unload).</li><li><b>Acknowledge:</b> READY (passive is ready), BUSY (handoff is in progress), COMPT (handoff is complete).</li><li><b>Options:</b> CONT (continuous handoff).</li><li><b>Safety and availability:</b> HO_AVBL (handoff available), ES (emergency stop).</li></ul>",
+        "vi": "<p>Các tín hiệu được nhóm theo nhiệm vụ. Bảng đầy đủ nằm ở tab <i>Tín hiệu</i>.</p><ul><li><b>Kết nối:</b> VALID (liên kết hợp lệ), CS_0 / CS_1 (dùng load port nào).</li><li><b>Yêu cầu:</b> TR_REQ (tôi muốn bàn giao), L_REQ (port sẵn sàng nạp), U_REQ (port sẵn sàng lấy ra).</li><li><b>Xác nhận:</b> READY (bị động đã sẵn sàng), BUSY (đang bàn giao), COMPT (bàn giao hoàn tất).</li><li><b>Tùy chọn:</b> CONT (bàn giao liên tục).</li><li><b>An toàn và sẵn sàng:</b> HO_AVBL (có thể bàn giao), ES (dừng khẩn cấp).</li></ul>"
+      }
+    },
+    {
+      "id": "e84-port-select",
+      "title": { "en": "4. Choosing the load port: CS_0 and CS_1", "vi": "4. Chọn load port: CS_0 và CS_1" },
+      "body": {
+        "en": "<p>The active device tells the passive device which port to use with two signals.</p><ul><li><b>One PI/O per load port:</b> CS_0 = ON, CS_1 = OFF always.</li><li><b>One PI/O shared by two load ports:</b> CS_0 selects the <b>left</b> port (viewed facing the equipment), CS_1 selects the <b>right</b> port.</li><li><b>Simultaneous handoff:</b> CS_0 = ON and CS_1 = ON together, meaning two carriers are moved at the same time.</li></ul><p>The passive side should not check CS_0/CS_1 until VALID is ON.</p>",
+        "vi": "<p>Thiết bị chủ động báo cho thiết bị bị động biết dùng port nào bằng hai tín hiệu.</p><ul><li><b>Một PI/O cho mỗi load port:</b> luôn CS_0 = ON, CS_1 = OFF.</li><li><b>Một PI/O dùng chung cho hai load port:</b> CS_0 chọn port <b>trái</b> (nhìn từ phía trước thiết bị), CS_1 chọn port <b>phải</b>.</li><li><b>Bàn giao đồng thời:</b> CS_0 = ON và CS_1 = ON cùng lúc, nghĩa là hai hộp được chuyển cùng lúc.</li></ul><p>Phía bị động không nên kiểm tra CS_0/CS_1 cho đến khi VALID = ON.</p>"
+      }
+    },
+    {
+      "id": "e84-single",
+      "title": { "en": "5. A single handoff, step by step", "vi": "5. Một lần bàn giao đơn, từng bước" },
+      "body": {
+        "en": "<p>A single handoff is the basic pattern: one carrier, loaded or unloaded. The <i>Sequence</i> tab walks through it. The key rules:</p><ul><li><b>The active device starts</b> by setting CS and VALID.</li><li><b>The passive device answers</b> with L_REQ or U_REQ when the port is ready.</li><li><b>Nobody moves the carrier</b> until READY is ON and BUSY is ON.</li><li><b>BUSY goes OFF</b> only after the carrier is placed (or removed) and the vehicle is out of the conflict area.</li><li><b>Close in order:</b> COMPT, then READY OFF, then the others. The handshake ends when VALID goes OFF.</li></ul>",
+        "vi": "<p>Bàn giao đơn là mẫu cơ bản: một hộp, nạp hoặc lấy ra. Tab <i>Trình tự</i> hướng dẫn từng bước. Các quy tắc chính:</p><ul><li><b>Thiết bị chủ động bắt đầu</b> bằng cách đặt CS và VALID.</li><li><b>Thiết bị bị động trả lời</b> bằng L_REQ hoặc U_REQ khi port sẵn sàng.</li><li><b>Không ai di chuyển hộp</b> cho đến khi READY = ON và BUSY = ON.</li><li><b>BUSY chỉ tắt</b> sau khi hộp đã được đặt (hoặc lấy ra) và xe đã ra khỏi vùng xung đột.</li><li><b>Kết thúc theo thứ tự:</b> COMPT, rồi READY OFF, rồi các tín hiệu còn lại. Bắt tay kết thúc khi VALID = OFF.</li></ul>"
+      }
+    },
+    {
+      "id": "e84-continuous-simultaneous",
+      "title": { "en": "6. Continuous and simultaneous handoff", "vi": "6. Bàn giao liên tục và đồng thời" },
+      "body": {
+        "en": "<ul><li><b>Continuous handoff:</b> two or more carriers in a row, for example unload then load on the same port. CONT is ON from the first BUSY ON and goes OFF at the last BUSY ON. A passive door should stay open for the whole series, so it is not opened and closed each time.</li><li><b>Simultaneous handoff:</b> two carriers at the same time, using two ports (CS_0 and CS_1 both ON). L_REQ or U_REQ is set only when both carriers are ready, and turns OFF only when both are detected in place or removed.</li></ul>",
+        "vi": "<ul><li><b>Bàn giao liên tục:</b> hai hộp trở lên nối tiếp nhau, ví dụ lấy ra rồi nạp vào cùng một port. CONT = ON từ lần BUSY ON đầu tiên và tắt ở lần BUSY ON cuối. Cửa phía bị động nên giữ mở suốt chuỗi, không đóng mở lại mỗi lần.</li><li><b>Bàn giao đồng thời:</b> hai hộp cùng lúc, dùng hai port (CS_0 và CS_1 đều ON). L_REQ hoặc U_REQ chỉ được đặt khi cả hai hộp sẵn sàng, và tắt khi cả hai đã được phát hiện đặt đúng chỗ hoặc đã lấy đi.</li></ul>"
+      }
+    },
+    {
+      "id": "e84-ho-avbl-es",
+      "title": { "en": "7. Availability and emergency stop", "vi": "7. Tình trạng sẵn sàng và dừng khẩn cấp" },
+      "body": {
+        "en": "<p>Two signals can interrupt a handoff at any time.</p><ul><li><b>HO_AVBL (P→A):</b> the passive side says it cannot take part right now. It drops if there is a fault, the port is in manual access mode, or the carrier detection is wrong. The active side must check it before VALID and between TR_REQ and READY. If it goes OFF, the active side stops and turns VALID OFF.</li><li><b>ES (P→A):</b> an emergency stop request. The active side should stop the handoff immediately when ES is OFF, for example when a dangerous condition or the stop button is detected.</li></ul><p>Availability is also linked to the access mode defined in <b>SEMI E87</b> (manual or automatic).</p>",
+        "vi": "<p>Hai tín hiệu có thể ngắt bàn giao bất cứ lúc nào.</p><ul><li><b>HO_AVBL (P→A):</b> phía bị động báo hiện không tham gia được. Tín hiệu tắt khi có lỗi, port ở chế độ truy cập thủ công, hoặc nhận diện hộp sai. Phía chủ động phải kiểm tra trước VALID và giữa TR_REQ và READY. Nếu tín hiệu tắt, phía chủ động dừng và đặt VALID = OFF.</li><li><b>ES (P→A):</b> yêu cầu dừng khẩn cấp. Phía chủ động phải dừng bàn giao ngay khi ES = OFF, ví dụ khi phát hiện tình huống nguy hiểm hoặc nút dừng được nhấn.</li></ul><p>Tình trạng sẵn sàng cũng gắn với chế độ truy cập trong <b>SEMI E87</b> (thủ công hoặc tự động).</p>"
+      }
+    },
+    {
+      "id": "e84-timers",
+      "title": { "en": "8. Timers: how errors are detected", "vi": "8. Bộ hẹn giờ: phát hiện lỗi thế nào" },
+      "body": {
+        "en": "<p>Each step has a time limit (interlock timeout). If the other side does not answer in time, the handshake is treated as failed. The <i>Timing</i> tab lists them: TA1–TA3 for the active side, TP1–TP6 for the passive side, and TD0/TD1 for delays. Ranges are 1–999 seconds, except TD0 (0.1–0.2 s). All values are user-programmable.</p><p>Error recovery is not defined by the standard; it is equipment-specific and may need an operator.</p>",
+        "vi": "<p>Mỗi bước có giới hạn thời gian (interlock timeout). Nếu phía kia không trả lời kịp, bắt tay được coi là thất bại. Tab <i>Thời gian</i> liệt kê: TA1–TA3 cho phía chủ động, TP1–TP6 cho phía bị động, và TD0/TD1 cho độ trễ. Khoảng giá trị là 1–999 giây, trừ TD0 (0.1–0.2 giây). Mọi giá trị do người dùng cài đặt được.</p><p>Tiêu chuẩn không định nghĩa cách khắc phục lỗi; việc này phụ thuộc thiết bị và có thể cần vận hành viên.</p>"
+      }
+    },
+    {
+      "id": "e84-connector",
+      "title": { "en": "9. Connector and pins (for engineers)", "vi": "9. Đầu nối và chân (dành cho kỹ sư)" },
+      "body": {
+        "en": "<ul><li>The passive side uses a <b>DB-25</b> female connector (ISO 2110), with jack-screw locks.</li><li>Each signal has one pin on each side. Outputs of one side go to inputs of the other.</li><li>Power is +24 Vdc nominal (18–30 V). The passive and active power must be isolated, and the signal path is optically isolated in each device.</li><li>In wired systems, the power common is routed to the signal common (pins 24–25).</li></ul><p>The <i>Pins</i> tab lists each pin. Use it when wiring or debugging a connection.</p>",
+        "vi": "<ul><li>Phía bị động dùng đầu nối <b>DB-25</b> cái (ISO 2110), có khóa vít.</li><li>Mỗi tín hiệu có một chân ở mỗi phía. Đầu ra của phía này nối với đầu vào của phía kia.</li><li>Nguồn danh định +24 Vdc (18–30 V). Nguồn của hai phía phải cách ly, và đường tín hiệu được cách ly quang trong mỗi thiết bị.</li><li>Với hệ thống có dây, chung nguồn được nối vào chung tín hiệu (chân 24–25).</li></ul><p>Tab <i>Chân</i> liệt kê từng chân. Dùng khi đấu nối hoặc gỡ lỗi.</p>"
+      }
+    }
+  ],
+
+  "signals": [
+    { "name": "VALID", "dir": "A→P", "group": "connection", "desc": { "en": "Communication is valid. Set ON after CS_0/CS_1 are chosen; OFF closes the handshake.", "vi": "Liên kết hợp lệ. Bật ON sau khi chọn CS_0/CS_1; tắt OFF để đóng bắt tay." } },
+    { "name": "CS_0", "dir": "A→P", "group": "connection", "desc": { "en": "Selects the load port (one PI/O per port: always ON; shared PI/O: selects the left port).", "vi": "Chọn load port (một PI/O mỗi port: luôn ON; PI/O dùng chung: chọn port trái)." } },
+    { "name": "CS_1", "dir": "A→P", "group": "connection", "desc": { "en": "Selects the right port on a shared PI/O. Off for one port. ON with CS_0 = simultaneous handoff.", "vi": "Chọn port phải trên PI/O dùng chung. Tắt khi chỉ một port. Bật cùng CS_0 = bàn giao đồng thời." } },
+    { "name": "TR_REQ", "dir": "A→P", "group": "request", "desc": { "en": "Active asks the passive to start the handoff. Turns OFF after BUSY goes OFF.", "vi": "Chủ động yêu cầu bị động bắt đầu bàn giao. Tắt sau khi BUSY tắt." } },
+    { "name": "L_REQ", "dir": "P→A", "group": "request", "desc": { "en": "Passive says the port is assigned to load a carrier. OFF when the carrier is detected in place.", "vi": "Bị động báo port được gán để nạp hộp. Tắt khi hộp được phát hiện đúng vị trí." } },
+    { "name": "U_REQ", "dir": "P→A", "group": "request", "desc": { "en": "Passive says the port is assigned to unload a carrier. OFF when the carrier is removed.", "vi": "Bị động báo port được gán để lấy hộp ra. Tắt khi hộp đã được lấy đi." } },
+    { "name": "READY", "dir": "P→A", "group": "ack", "desc": { "en": "Passive accepted the request and is ready. OFF after COMPT is ON and the passive has finished.", "vi": "Bị động đã nhận yêu cầu và sẵn sàng. Tắt sau khi COMPT = ON và bị động hoàn tất." } },
+    { "name": "BUSY", "dir": "A→P", "group": "ack", "desc": { "en": "Physical handoff is in progress. Only after READY is ON. Passive must not move in the conflict area while BUSY is ON.", "vi": "Đang bàn giao vật lý. Chỉ bật khi READY = ON. Bị động không được chuyển động trong vùng xung đột khi BUSY = ON." } },
+    { "name": "COMPT", "dir": "A→P", "group": "ack", "desc": { "en": "Active has finished the handoff. Stays ON until passive turns READY OFF.", "vi": "Chủ động đã hoàn tất bàn giao. Giữ ON cho đến khi bị động tắt READY." } },
+    { "name": "CONT", "dir": "A→P", "group": "option", "desc": { "en": "Marks a continuous handoff. ON at the first BUSY ON, OFF at the last BUSY ON.", "vi": "Đánh dấu bàn giao liên tục. Bật ở BUSY ON đầu tiên, tắt ở BUSY ON cuối." } },
+    { "name": "HO_AVBL", "dir": "P→A", "group": "safety", "desc": { "en": "Handoff available. OFF means the passive cannot take part (fault, manual mode, wrong detection).", "vi": "Có thể bàn giao. OFF nghĩa là bị động không tham gia được (lỗi, chế độ thủ công, nhận diện sai)." } },
+    { "name": "ES", "dir": "P→A", "group": "safety", "desc": { "en": "Emergency stop request. OFF means the active must stop the handoff immediately.", "vi": "Yêu cầu dừng khẩn cấp. OFF nghĩa là chủ động phải dừng bàn giao ngay." } },
+    { "name": "VA", "dir": "P→A", "group": "interbay", "desc": { "en": "Passive OHS vehicle has arrived; communication is valid. Interbay only.", "vi": "Xe OHS bị động đã đến; liên kết hợp lệ. Chỉ dùng cho liên xưởng (interbay)." } },
+    { "name": "AM_AVBL", "dir": "A→P", "group": "interbay", "desc": { "en": "Active stocker's transfer arm is available. Interbay only.", "vi": "Tay chuyển của stocker chủ động sẵn sàng. Chỉ dùng cho liên xưởng." } },
+    { "name": "VS_0", "dir": "P→A", "group": "interbay", "desc": { "en": "Passive OHS tells the active which left port to use. Interbay only.", "vi": "OHS bị động báo cho chủ động biết port trái nào được dùng. Chỉ dùng cho liên xưởng." } },
+    { "name": "VS_1", "dir": "P→A", "group": "interbay", "desc": { "en": "Passive OHS tells the active which right port to use. Interbay only.", "vi": "OHS bị động báo cho chủ động biết port phải nào được dùng. Chỉ dùng cho liên xưởng." } }
+  ],
+
+  "sequence": {
+    "title": { "en": "Single LOAD handoff (one port, one carrier)", "vi": "Bàn giao đơn NẠP (một port, một hộp)" },
+    "steps": [
+      { "who": "A", "title": { "en": "Select the port", "vi": "Chọn port" }, "set": { "CS_0": "ON", "CS_1": "OFF" }, "note": { "en": "Active sets CS_0 for a dedicated port. Passive does not check it yet.", "vi": "Chủ động đặt CS_0 cho port riêng. Bị động chưa kiểm tra." } },
+      { "who": "A", "title": { "en": "Start the link", "vi": "Bật liên kết" }, "set": { "VALID": "ON" }, "note": { "en": "VALID tells the passive the port selection is valid.", "vi": "VALID báo cho bị động biết việc chọn port hợp lệ." } },
+      { "who": "P", "title": { "en": "Offer to load", "vi": "Đề nghị nạp" }, "set": { "L_REQ": "ON" }, "note": { "en": "The port is ready to receive a carrier.", "vi": "Port sẵn sàng nhận hộp." } },
+      { "who": "A", "title": { "en": "Request the handoff", "vi": "Yêu cầu bàn giao" }, "set": { "TR_REQ": "ON" }, "note": { "en": "Active asks the passive to start.", "vi": "Chủ động yêu cầu bị động bắt đầu." } },
+      { "who": "P", "title": { "en": "Ready", "vi": "Sẵn sàng" }, "set": { "READY": "ON" }, "note": { "en": "Passive accepts; both sides know the handoff can start.", "vi": "Bị động chấp nhận; hai bên biết có thể bắt đầu." } },
+      { "who": "A", "title": { "en": "Physical handoff starts", "vi": "Bắt đầu bàn giao vật lý" }, "set": { "BUSY": "ON" }, "note": { "en": "The vehicle moves the carrier in. Passive must not move in the conflict area.", "vi": "Xe đưa hộp vào. Bị động không được di chuyển trong vùng xung đột." } },
+      { "who": "P", "title": { "en": "Carrier detected", "vi": "Phát hiện hộp" }, "set": { "L_REQ": "OFF" }, "note": { "en": "The carrier sits correctly on the port.", "vi": "Hộp nằm đúng vị trí trên port." } },
+      { "who": "A", "title": { "en": "Handoff finished", "vi": "Bàn giao xong" }, "set": { "BUSY": "OFF" }, "note": { "en": "Vehicle is clear of the conflict area. Active confirms L_REQ is OFF first.", "vi": "Xe đã ra khỏi vùng xung đột. Chủ động xác nhận L_REQ đã tắt trước." } },
+      { "who": "A", "title": { "en": "End the request", "vi": "Kết thúc yêu cầu" }, "set": { "TR_REQ": "OFF" }, "note": { "en": "Turned OFF after BUSY OFF.", "vi": "Tắt sau khi BUSY tắt." } },
+      { "who": "A", "title": { "en": "Tell passive it is complete", "vi": "Báo cho bị động đã xong" }, "set": { "COMPT": "ON" }, "note": { "en": "COMPT stays ON until the passive turns READY OFF.", "vi": "COMPT giữ ON cho đến khi bị động tắt READY." } },
+      { "who": "P", "title": { "en": "Passive closes", "vi": "Bị động kết thúc" }, "set": { "READY": "OFF" }, "note": { "en": "Passive confirms COMPT and finishes its own work.", "vi": "Bị động xác nhận COMPT và hoàn tất phần việc của mình." } },
+      { "who": "A", "title": { "en": "Clear the link", "vi": "Xóa liên kết" }, "set": { "COMPT": "OFF", "CS_0": "OFF", "VALID": "OFF" }, "note": { "en": "After READY OFF, active turns COMPT, CS and VALID OFF. The handshake is closed.", "vi": "Sau khi READY tắt, chủ động tắt COMPT, CS và VALID. Bắt tay kết thúc." } }
+    ]
+  },
+
+  "zones": [
+    { "name": { "en": "Handshake Active", "vi": "Bắt tay (chủ động)" }, "span": "B → M", "start": "VALID ON", "end": { "en": "VALID OFF (last one in continuous handoff)", "vi": "VALID OFF (lần cuối khi liên tục)" }, "desc": { "en": "Active is trying to communicate with the passive.", "vi": "Chủ động đang cố gắng liên lạc với bị động." } },
+    { "name": { "en": "Handshake Engaged", "vi": "Bắt tay đã vào cuộc" }, "span": "C → L", "start": "L_REQ or U_REQ ON", "end": { "en": "COMPT OFF", "vi": "COMPT OFF" }, "desc": { "en": "Passive responds. It must not change the port's load condition (no clamping or docking) until it turns READY OFF.", "vi": "Bị động đã trả lời. Không được thay đổi điều kiện nạp/lấy (không kẹp, không gắn) cho đến khi tắt READY." } },
+    { "name": { "en": "Handoff Request", "vi": "Yêu cầu bàn giao" }, "span": "C → L", "start": "L_REQ or U_REQ ON", "end": { "en": "COMPT OFF", "vi": "COMPT OFF" }, "desc": { "en": "Load or unload is engaged. The FOUP stays docked and clamped.", "vi": "Nạp hoặc lấy ra đã bắt đầu. FOUP giữ nguyên gắn và kẹp." } },
+    { "name": { "en": "Handoff Active", "vi": "Bàn giao đang hoạt động" }, "span": "E → J", "start": "READY ON", "end": "COMPT ON", "desc": { "en": "Passive is ready for physical handoff. Passive must undock and unclamp if the FOUP is not already at the port when unloading.", "vi": "Bị động sẵn sàng để bàn giao vật lý. Khi lấy ra, bị động phải tháo và nhả FOUP nếu hộp chưa ở port." } },
+    { "name": { "en": "Physical Handoff", "vi": "Bàn giao vật lý" }, "span": "F → H", "start": "BUSY ON", "end": "BUSY OFF", "desc": { "en": "Active physically moves the FOUP in or out. Active must move fully out of the conflict area at the end.", "vi": "Chủ động thực sự đưa FOUP vào hoặc ra. Cuối cùng chủ động phải ra hẳn khỏi vùng xung đột." } }
+  ],
+
+  "timers": [
+    { "name": "TA1", "side": "active", "from": "VALID ON", "to": "L_REQ ON or U_REQ ON", "range": "1–999", "typ": "2", "desc": { "en": "Passive did not answer in time.", "vi": "Bị động không trả lời kịp." } },
+    { "name": "TA2", "side": "active", "from": "TR_REQ ON", "to": "READY ON", "range": "1–999", "typ": "2", "desc": { "en": "Passive did not get ready in time.", "vi": "Bị động không sẵn sàng kịp." } },
+    { "name": "TA3", "side": "active", "from": "COMPT ON", "to": "READY OFF", "range": "1–999", "typ": "2", "desc": { "en": "Passive did not finish and release in time.", "vi": "Bị động không hoàn tất và nhả kịp." } },
+    { "name": "TP1", "side": "passive", "from": "L_REQ or U_REQ ON", "to": "TR_REQ ON", "range": "1–999", "typ": "2", "desc": { "en": "Active did not request the handoff in time.", "vi": "Chủ động không yêu cầu bàn giao kịp." } },
+    { "name": "TP2", "side": "passive", "from": "READY ON", "to": "BUSY ON", "range": "1–999", "typ": "2", "desc": { "en": "Active did not start the physical handoff in time.", "vi": "Chủ động không bắt đầu bàn giao vật lý kịp." } },
+    { "name": "TP3", "side": "passive", "from": "BUSY ON", "to": "carrier detected or removed", "range": "1–999", "typ": "60", "desc": { "en": "Carrier was not placed or removed in time.", "vi": "Hộp không được đặt hoặc lấy đi kịp." } },
+    { "name": "TP4", "side": "passive", "from": "L_REQ or U_REQ OFF", "to": "BUSY OFF", "range": "1–999", "typ": "60", "desc": { "en": "Active did not finish the handoff in time.", "vi": "Chủ động không hoàn tất bàn giao kịp." } },
+    { "name": "TP5", "side": "passive", "from": "READY OFF", "to": "VALID OFF", "range": "1–999", "typ": "2", "desc": { "en": "Active did not close the link in time.", "vi": "Chủ động không đóng liên kết kịp." } },
+    { "name": "TP6", "side": "passive", "from": "VALID OFF", "to": "VALID ON (continuous)", "range": "1–999", "typ": "2", "desc": { "en": "Next carrier in a continuous series did not start in time.", "vi": "Hộp kế tiếp trong chuỗi liên tục không bắt đầu kịp." } },
+    { "name": "TD0", "side": "delay", "from": "CS ON", "to": "VALID ON", "range": "0.1–0.2", "typ": "0.1", "desc": { "en": "Recommended delay so the passive can prepare for VALID.", "vi": "Độ trễ khuyến nghị để bị động chuẩn bị trước VALID." } },
+    { "name": "TD1", "side": "delay", "from": "VALID OFF", "to": "VALID ON", "range": "1–999", "typ": "1", "desc": { "en": "Margin between two VALID pulses in a continuous series.", "vi": "Khoảng đệm giữa hai xung VALID trong chuỗi liên tục." } }
+  ],
+
+  "pins": [
+    { "pin": 1, "passive": "L_REQ (P→A)", "active": "L_REQ", "note": { "en": "", "vi": "" } },
+    { "pin": 2, "passive": "U_REQ (P→A)", "active": "U_REQ", "note": { "en": "", "vi": "" } },
+    { "pin": 3, "passive": "VA (P→A)", "active": "VA", "note": { "en": "Interbay only", "vi": "Chỉ liên xưởng" } },
+    { "pin": 4, "passive": "READY (P→A)", "active": "READY", "note": { "en": "", "vi": "" } },
+    { "pin": 5, "passive": "VS_0 (P→A)", "active": "VS_0", "note": { "en": "Interbay only", "vi": "Chỉ liên xưởng" } },
+    { "pin": 6, "passive": "VS_1 (P→A)", "active": "VS_1", "note": { "en": "Interbay only", "vi": "Chỉ liên xưởng" } },
+    { "pin": 7, "passive": "HO_AVBL (P→A)", "active": "HO_AVBL", "note": { "en": "", "vi": "" } },
+    { "pin": 8, "passive": "ES (P→A)", "active": "ES", "note": { "en": "", "vi": "" } },
+    { "pin": 9, "passive": "NC", "active": "NC", "note": { "en": "Not connected", "vi": "Không nối" } },
+    { "pin": 10, "passive": "Reserved", "active": "Reserved", "note": { "en": "Not for future use by this standard", "vi": "Dành riêng, không dùng cho tiêu chuẩn này" } },
+    { "pin": 11, "passive": "Reserved", "active": "Reserved", "note": { "en": "", "vi": "" } },
+    { "pin": 12, "passive": "Reserved", "active": "Reserved", "note": { "en": "", "vi": "" } },
+    { "pin": 13, "passive": "NC", "active": "NC", "note": { "en": "Not connected", "vi": "Không nối" } },
+    { "pin": 14, "passive": "VALID (A→P)", "active": "VALID", "note": { "en": "Not for interbay", "vi": "Không dùng cho liên xưởng" } },
+    { "pin": 15, "passive": "CS_0 (A→P)", "active": "CS_0", "note": { "en": "Not for interbay", "vi": "Không dùng cho liên xưởng" } },
+    { "pin": 16, "passive": "CS_1 (A→P)", "active": "CS_1", "note": { "en": "Not for interbay", "vi": "Không dùng cho liên xưởng" } },
+    { "pin": 17, "passive": "AM_AVBL (A→P)", "active": "AM_AVBL", "note": { "en": "Interbay only", "vi": "Chỉ liên xưởng" } },
+    { "pin": 18, "passive": "TR_REQ (A→P)", "active": "TR_REQ", "note": { "en": "", "vi": "" } },
+    { "pin": 19, "passive": "BUSY (A→P)", "active": "BUSY", "note": { "en": "", "vi": "" } },
+    { "pin": 20, "passive": "COMPT (A→P)", "active": "COMPT", "note": { "en": "", "vi": "" } },
+    { "pin": 21, "passive": "CONT (A→P)", "active": "CONT", "note": { "en": "", "vi": "" } },
+    { "pin": 22, "passive": "NC / Power", "active": "Power", "note": { "en": "Wired systems: power is isolated", "vi": "Hệ có dây: nguồn được cách ly" } },
+    { "pin": 23, "passive": "Power / NC", "active": "NC", "note": { "en": "Wired systems: power is isolated", "vi": "Hệ có dây: nguồn được cách ly" } },
+    { "pin": 24, "passive": "Power COM", "active": "Signal COM", "note": { "en": "Wired systems: routed to signal common", "vi": "Hệ có dây: nối vào chung tín hiệu" } },
+    { "pin": 25, "passive": "Signal COM", "active": "Power COM", "note": { "en": "Wired systems: routed to signal common", "vi": "Hệ có dây: nối vào chung tín hiệu" } }
+  ],
+
+  "quiz": [
+    {
+      "q": { "en": "In E84, which device starts the handoff by setting CS_0 and VALID?", "vi": "Trong E84, thiết bị nào bắt đầu bàn giao bằng cách đặt CS_0 và VALID?" },
+      "options": { "en": ["The passive equipment", "The active equipment", "The host", "The operator's panel"], "vi": ["Thiết bị bị động", "Thiết bị chủ động", "Host", "Bảng điều khiển của vận hành viên"] },
+      "answer": 1,
+      "exp": { "en": "The active equipment (AMHS side) selects the port and turns VALID ON.", "vi": "Thiết bị chủ động (phía AMHS) chọn port và bật VALID." }
+    },
+    {
+      "q": { "en": "When must BUSY turn ON?", "vi": "Khi nào BUSY được bật?" },
+      "options": { "en": ["Before VALID", "After READY is ON", "After COMPT is OFF", "At power-up"], "vi": ["Trước VALID", "Sau khi READY = ON", "Sau khi COMPT tắt", "Khi bật nguồn"] },
+      "answer": 1,
+      "exp": { "en": "READY must be ON before BUSY turns ON, so the passive is ready for the physical handoff.", "vi": "READY phải ON trước khi BUSY bật, để bị động sẵn sàng cho bàn giao vật lý." }
+    },
+    {
+      "q": { "en": "What does CS_0 = ON and CS_1 = ON together mean?", "vi": "CS_0 = ON và CS_1 = ON cùng lúc nghĩa là gì?" },
+      "options": { "en": ["No port selected", "Simultaneous handoff on two ports", "Emergency stop", "Continuous handoff on one port"], "vi": ["Không chọn port nào", "Bàn giao đồng thời trên hai port", "Dừng khẩn cấp", "Bàn giao liên tục trên một port"] },
+      "answer": 1,
+      "exp": { "en": "Both ON selects both ports of a shared PI/O, for a simultaneous handoff.", "vi": "Cả hai ON chọn cả hai port của PI/O dùng chung, để bàn giao đồng thời." }
+    },
+    {
+      "q": { "en": "Who sends the ES (emergency stop) signal?", "vi": "Ai gửi tín hiệu ES (dừng khẩn cấp)?" },
+      "options": { "en": ["Active equipment", "Passive equipment", "The host", "Both at the same time"], "vi": ["Thiết bị chủ động", "Thiết bị bị động", "Host", "Cả hai cùng lúc"] },
+      "answer": 1,
+      "exp": { "en": "ES is a P→A signal. The passive side turns it OFF to request a stop.", "vi": "ES là tín hiệu P→A. Phía bị động tắt nó để yêu cầu dừng." }
+    },
+    {
+      "q": { "en": "Which signal is used for a continuous handoff?", "vi": "Tín hiệu nào được dùng cho bàn giao liên tục?" },
+      "options": { "en": ["HO_AVBL", "CONT", "AM_AVBL", "ES"], "vi": ["HO_AVBL", "CONT", "AM_AVBL", "ES"] },
+      "answer": 1,
+      "exp": { "en": "CONT is ON at the first BUSY ON and OFF at the last BUSY ON of the series.", "vi": "CONT bật ở BUSY ON đầu tiên và tắt ở BUSY ON cuối cùng của chuỗi." }
+    }
+  ],
+
+  "flashcards": [
+    { "term": { "en": "E84", "vi": "E84" }, "def": { "en": "SEMI standard for the enhanced parallel I/O handshake that hands a carrier between AMHS and a load port.", "vi": "Tiêu chuẩn SEMI về bắt tay I/O song song nâng cao, dùng để bàn giao hộp giữa AMHS và load port." } },
+    { "term": { "en": "Active / Passive", "vi": "Chủ động / Bị động" }, "def": { "en": "Active moves the carrier (AMHS). Passive receives or gives it (tool, stocker).", "vi": "Chủ động đưa hộp đi (AMHS). Bị động nhận hoặc trao hộp (thiết bị, stocker)." } },
+    { "term": { "en": "VALID", "vi": "VALID" }, "def": { "en": "Signal that says the port selection and link are valid. Turned OFF to close the handshake.", "vi": "Tín hiệu báo việc chọn port và liên kết hợp lệ. Tắt để đóng bắt tay." } },
+    { "term": { "en": "TR_REQ", "vi": "TR_REQ" }, "def": { "en": "Active's request to start the handoff.", "vi": "Yêu cầu bắt đầu bàn giao của chủ động." } },
+    { "term": { "en": "READY", "vi": "READY" }, "def": { "en": "Passive says it is ready for the physical handoff.", "vi": "Bị động báo đã sẵn sàng cho bàn giao vật lý." } },
+    { "term": { "en": "BUSY", "vi": "BUSY" }, "def": { "en": "Physical handoff is in progress. The passive must not move in the conflict area.", "vi": "Đang bàn giao vật lý. Bị động không được chuyển động trong vùng xung đột." } },
+    { "term": { "en": "COMPT", "vi": "COMPT" }, "def": { "en": "Active says the handoff is complete.", "vi": "Chủ động báo bàn giao đã hoàn tất." } },
+    { "term": { "en": "HO_AVBL", "vi": "HO_AVBL" }, "def": { "en": "Passive says whether it is available for handoff. OFF stops the handoff.", "vi": "Bị động báo có sẵn sàng bàn giao không. OFF sẽ dừng bàn giao." } }
+  ],
+
+  "related": [
+    { "id": "related-e84-e87", "name": { "en": "SEMI E87 (Carrier Management)", "vi": "SEMI E87 (Quản lý hộp chứa)" }, "desc": { "en": "Defines access modes (MANUAL/AUTO) and availability states that E84 signals rely on.", "vi": "Định nghĩa chế độ truy cập (MANUAL/AUTO) và trạng thái sẵn sàng mà tín hiệu E84 dựa vào." } },
+    { "id": "related-e84-e15", "name": { "en": "SEMI E15.1 (300 mm load port)", "vi": "SEMI E15.1 (load port 300 mm)" }, "desc": { "en": "The load port spec. E84 sensor unit size applies to systems for 300 mm carriers.", "vi": "Đặc tả load port. Kích thước bộ cảm biến của E84 áp dụng cho hệ thống hộp 300 mm." } },
+    { "id": "related-e84-e23", "name": { "en": "SEMI E23 (cassette PI/O)", "vi": "SEMI E23 (PI/O cho cassette)" }, "desc": { "en": "The earlier PI/O standard. E84 extends it; E84 does not require E23.", "vi": "Tiêu chuẩn PI/O trước đó. E84 mở rộng nó; E84 không yêu cầu E23." } },
+    { "id": "related-e84-e47", "name": { "en": "SEMI E47.1 and E1.9", "vi": "SEMI E47.1 và E1.9" }, "desc": { "en": "Mechanical specs for FOUPs (E47.1) and cassettes (E1.9) referenced by E84.", "vi": "Đặc tả cơ khí cho FOUP (E47.1) và cassette (E1.9) được E84 tham chiếu." } }
+  ]
+}

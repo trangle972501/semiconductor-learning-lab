@@ -1,0 +1,21 @@
+{
+  "_readme": "Let the viewer know about each standard. id must match the file name (without .json) in content/standards/. label is shown on the switch buttons.",
+  "standards": [
+    {
+      "id": "e87",
+      "file": "e87.json",
+      "label": {
+        "en": "SEMI E87 · Carrier Management",
+        "vi": "SEMI E87 · Quản lý hộp chứa"
+      }
+    },
+    {
+      "id": "e84",
+      "file": "e84.json",
+      "label": {
+        "en": "SEMI E84 · Parallel I/O handoff",
+        "vi": "SEMI E84 · Bàn giao I/O song song"
+      }
+    }
+  ]
+}

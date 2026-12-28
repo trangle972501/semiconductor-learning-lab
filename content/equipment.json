@@ -1,0 +1,122 @@
+{
+  "_readme": "Nội dung mục Thiết bị (Equipment) và sơ đồ tương tác. parts khớp với các thành phần trong sơ đồ Equipment map (khóa: foup, loadport, efem, robot, loadlock, chamber). Văn bản có {en, vi}.",
+  "lessons": [
+    {
+      "id": "wafer-handling-system",
+      "title": {
+        "en": "Wafer Handling System",
+        "vi": "Hệ thống xử lý wafer (Wafer Handling System)"
+      },
+      "body": {
+        "en": "<p>The <b>Wafer Handling System</b> is the set of parts that move wafers inside and around a tool: load ports, FOUPs, the EFEM, transfer robots, aligners, and load locks.</p>\n<ul>\n<li>Goal: move wafers without particles, scratches or breakage, and keep their position known at all times.</li>\n<li>Typical flow: FOUP → load port → EFEM robot → aligner → load lock → process chamber → back to the FOUP.</li>\n</ul>",
+        "vi": "<p><b>Hệ thống xử lý wafer</b> là tập hợp các bộ phận đưa wafer vào, ra và di chuyển trong thiết bị: load port, FOUP, EFEM, robot truyền, bộ căn chỉnh (aligner) và load lock.</p>\n<ul>\n<li>Mục tiêu: di chuyển wafer không có hạt bụi, trầy xước hay vỡ, và luôn biết vị trí của wafer.</li>\n<li>Luồng điển hình: FOUP → load port → robot EFEM → aligner → load lock → buồng xử lý → trả về FOUP.</li>\n</ul>"
+      }
+    },
+    {
+      "id": "load-port",
+      "title": {
+        "en": "Load Port",
+        "vi": "Load Port"
+      },
+      "body": {
+        "en": "<p>The <b>Load Port</b> is the docking interface between a FOUP and the tool.</p>\n<ul>\n<li>Positions the FOUP on a kinematic coupling so it sits repeatably.</li>\n<li>Opens the FOUP door in a controlled way and moves the door into the EFEM.</li>\n<li>Uses sensors for wafer mapping (which slots hold a wafer) and carrier presence.</li>\n<li>Exchanges handshake signals with the tool (see <b>SEMI E84</b>) so loading and unloading stay in sync.</li>\n</ul>",
+        "vi": "<p><b>Load Port</b> là giao diện gắn kết giữa FOUP và thiết bị.</p>\n<ul>\n<li>Đặt FOUP lên khớp động học (kinematic coupling) để vị trí luôn lặp lại chính xác.</li>\n<li>Mở cửa FOUP một cách có kiểm soát và đưa cửa vào bên trong EFEM.</li>\n<li>Dùng cảm biến để đọc wafer mapping (khe nào có wafer) và phát hiện có hộp hay không.</li>\n<li>Trao đổi tín hiệu bắt tay với thiết bị (xem <b>SEMI E84</b>) để nạp và lấy wafer đồng bộ.</li>\n</ul>"
+      }
+    },
+    {
+      "id": "foup",
+      "title": {
+        "en": "FOUP",
+        "vi": "FOUP"
+      },
+      "body": {
+        "en": "<p><b>FOUP</b> (Front Opening Unified Pod) is a sealed plastic carrier for 300 mm wafers.</p>\n<ul>\n<li>Holds up to <b>25 wafers</b> in slots.</li>\n<li>Sealed door keeps out particles and moisture; some FOUPs are purged with dry nitrogen (N₂).</li>\n<li>Has an RFID tag or ID reader for the carrier ID, which the host system tracks.</li>\n<li>Opens only when docked at a load port, which protects the wafers during transport.</li>\n</ul>",
+        "vi": "<p><b>FOUP</b> (Front Opening Unified Pod) là hộp chứa kín bằng nhựa dành cho wafer 300 mm.</p>\n<ul>\n<li>Chứa tối đa <b>25 wafer</b> trong các khe.</li>\n<li>Cửa kín giữ bụi và hơi ẩm ra ngoài; một số FOUP được thổi khí nitơ khô (N₂).</li>\n<li>Có thẻ RFID hoặc bộ đọc để nhận diện mã hộp, hệ thống quản lý theo dõi mã này.</li>\n<li>Chỉ mở khi đã gắn vào load port, nhờ đó wafer được bảo vệ khi vận chuyển.</li>\n</ul>"
+      }
+    },
+    {
+      "id": "efem",
+      "title": {
+        "en": "EFEM",
+        "vi": "EFEM"
+      },
+      "body": {
+        "en": "<p><b>EFEM</b> (Equipment Front End Module) is the clean \"mini-environment\" at the front of a tool.</p>\n<ul>\n<li>Filtered, laminar air (fan filter units) keeps particles low around the wafers.</li>\n<li>Houses the transfer robot that moves wafers between load ports, aligners and load locks.</li>\n<li>Usually operates near atmospheric pressure, while the process chambers may run in vacuum.</li>\n</ul>",
+        "vi": "<p><b>EFEM</b> (Equipment Front End Module) là \"môi trường mini\" sạch ở phía trước thiết bị.</p>\n<ul>\n<li>Không khí được lọc, chảy tầng (fan filter unit) giữ mức bụi thấp quanh wafer.</li>\n<li>Chứa robot truyền wafer giữa load port, aligner và load lock.</li>\n<li>Thường hoạt động gần áp suất khí quyển, trong khi buồng xử lý có thể ở chân không.</li>\n</ul>"
+      }
+    },
+    {
+      "id": "robot-arm",
+      "title": {
+        "en": "Robot Arm",
+        "vi": "Cánh tay robot"
+      },
+      "body": {
+        "en": "<p>The <b>wafer transfer robot</b> picks up a wafer with an <i>end effector</i> (the \"hand\") and places it at the next station.</p>\n<ul>\n<li>Edge-grip or vacuum-grip end effectors; the back side is usually touched, never the front.</li>\n<li>Uses position teaching and sensors to hit each slot or station exactly.</li>\n<li>Can detect wafer presence, slip or mis-placement, and stops on error to avoid damage.</li>\n</ul>",
+        "vi": "<p><b>Robot truyền wafer</b> dùng <i>end effector</i> (bàn tay) để lấy wafer và đặt sang trạm tiếp theo.</p>\n<ul>\n<li>Bàn tay kẹp mép hoặc hút chân không; thường chỉ chạm mặt sau, không bao giờ chạm mặt trước.</li>\n<li>Dùng việc dạy vị trí (teaching) và cảm biến để đặt chính xác vào từng khe hoặc trạm.</li>\n<li>Phát hiện wafer có mặt hay không, trượt hoặc đặt lệch, và dừng khi có lỗi để tránh hư hại.</li>\n</ul>"
+      }
+    }
+  ],
+  "parts": {
+    "foup": {
+      "name": {
+        "en": "FOUP",
+        "vi": "FOUP"
+      },
+      "desc": {
+        "en": "Sealed carrier holding up to 25 × 300 mm wafers. Carries an RFID tag for its ID.",
+        "vi": "Hộp kín chứa tối đa 25 wafer 300 mm. Có thẻ RFID để nhận diện."
+      }
+    },
+    "loadport": {
+      "name": {
+        "en": "Load Port",
+        "vi": "Load Port"
+      },
+      "desc": {
+        "en": "Docks the FOUP, opens its door and maps wafer slots. Handshakes with the tool (E84).",
+        "vi": "Gắn FOUP, mở cửa và đo wafer mapping. Bắt tay với thiết bị (E84)."
+      }
+    },
+    "efem": {
+      "name": {
+        "en": "EFEM",
+        "vi": "EFEM"
+      },
+      "desc": {
+        "en": "Clean mini-environment (filtered air) with the transfer robot and aligner.",
+        "vi": "Môi trường mini sạch (khí đã lọc), chứa robot truyền và aligner."
+      }
+    },
+    "robot": {
+      "name": {
+        "en": "Transfer Robot",
+        "vi": "Robot truyền"
+      },
+      "desc": {
+        "en": "Picks wafers by the back side or edge with an end effector and places them at the next station.",
+        "vi": "Lấy wafer từ mặt sau hoặc mép bằng end effector và đặt vào trạm kế tiếp."
+      }
+    },
+    "loadlock": {
+      "name": {
+        "en": "Load Lock",
+        "vi": "Load Lock"
+      },
+      "desc": {
+        "en": "Small chamber that pumps down to vacuum so wafers can pass into the process without breaking vacuum.",
+        "vi": "Buồng nhỏ được hút chân không để wafer đi vào quy trình mà không phá chân không chính."
+      }
+    },
+    "chamber": {
+      "name": {
+        "en": "Process Chamber",
+        "vi": "Buồng xử lý"
+      },
+      "desc": {
+        "en": "Where the actual step happens: etch, deposition, implant, CMP, etc. Runs under vacuum or controlled gas.",
+        "vi": "Nơi diễn ra bước xử lý thực tế: etch, lắng đọng, cấy ion, CMP,… Chạy trong chân không hoặc khí kiểm soát."
+      }
+    }
+  }
+}

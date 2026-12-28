@@ -1,0 +1,107 @@
+/* Styles for the SEMI standards viewer (js/semi.js). */
+
+.semi-head { margin-bottom: 18px; }
+.semi-tabs { margin-bottom: 20px; }
+.section-title { margin: 34px 0 14px; font-size: 20px; }
+.gloss-group { margin-bottom: 18px; }
+.gloss-group > h3 { font-family: var(--mono); color: var(--amber); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; margin: 0 0 10px; }
+
+.card.mini { padding: 14px 16px; }
+.card.mini p { font-size: 14px; }
+.card.callout { border-color: rgba(251, 191, 36, .45); margin-bottom: 16px; }
+.card.callout p { color: var(--text); font-size: 15.5px; margin: 0; }
+.semi-visual { padding: 14px; margin-bottom: 16px; }
+.semi-visual svg, .stage-card svg { width: 100%; height: auto; display: block; }
+.lesson h2 { font-size: 19px; margin-bottom: 10px; }
+.lesson-body ul, .lesson-body ol { padding-left: 22px; }
+
+.semi-lab { display: grid; gap: 18px; grid-template-columns: minmax(0, 1.2fr) minmax(260px, 1fr); align-items: start; }
+@media (max-width: 860px) { .semi-lab { grid-template-columns: 1fr; } }
+.lab-card { padding: 20px; }
+.lab-card h2 { font-size: 22px; margin: 6px 0 10px; }
+.lab-card h3 { margin-top: 14px; }
+.lab-card h4 { margin: 0 0 8px; font-size: 14px; }
+.stage-card { padding: 14px; }
+.tag { font-family: var(--mono); color: var(--amber); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
+.breadcrumb { font-family: var(--mono); color: var(--muted); font-size: 12px; }
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.pill-row button {
+  background: var(--panel); color: var(--muted); border: 1px solid var(--line);
+  padding: 7px 12px; border-radius: 9px; cursor: pointer; font-size: 13px; font-family: var(--mono);
+}
+.pill-row button.on { color: var(--bg); background: var(--cyan); border-color: var(--cyan); font-weight: 700; }
+.pill-row button.past { color: var(--green); border-color: rgba(52, 211, 153, .4); }
+
+/* Lifecycle chips */
+.chips { display: grid; gap: 8px; margin: 14px 0 6px; }
+.chip-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.chip-key { color: var(--muted); font-size: 13px; }
+.chip { font-family: var(--mono); font-size: 12px; padding: 4px 9px; border-radius: 7px; border: 1px solid var(--line); color: var(--text); text-align: right; }
+.chip.ok { color: var(--green); border-color: rgba(52, 211, 153, .5); }
+.chip.warn { color: var(--amber); border-color: rgba(251, 191, 36, .5); }
+.chip.bad { color: var(--red); border-color: rgba(248, 113, 113, .5); }
+.chip.dim { color: var(--muted); }
+
+/* Lists */
+.plain { list-style: none; padding: 0; margin: 0 0 8px; }
+.plain li { color: var(--muted); font-size: 14.5px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+.plain li b { color: var(--text); }
+.two-col { display: grid; gap: 14px; grid-template-columns: 1fr 1fr; }
+@media (max-width: 560px) { .two-col { grid-template-columns: 1fr; } }
+.legend li { display: flex; gap: 8px; align-items: flex-start; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; flex: 0 0 12px; margin-top: 6px; }
+
+/* Access simulation */
+.sim-result { margin-top: 14px; padding: 12px 14px; border-radius: 10px; font-size: 15px; border: 1px solid var(--line); }
+.sim-result.ok { color: var(--green); border-color: rgba(52, 211, 153, .5); background: rgba(52, 211, 153, .08); }
+.sim-result.bad { color: var(--red); border-color: rgba(248, 113, 113, .5); background: rgba(248, 113, 113, .08); }
+
+/* FOUP slot map */
+.foup {
+  display: grid; gap: 4px; max-width: 360px; margin: 6px auto 4px;
+  padding: 12px; border: 2px solid var(--line); border-radius: 16px 16px 10px 10px;
+  background: #0b1424;
+}
+.slot-row {
+  display: flex; justify-content: space-between; align-items: center;
+  border: 0; border-radius: 6px; padding: 5px 10px; cursor: pointer;
+  font-family: var(--mono); font-size: 12px; color: #0a0f1a; font-weight: 700;
+}
+.slot-row:hover { filter: brightness(1.15); }
+.slot-n { min-width: 26px; }
+.slot-name { font-size: 11px; opacity: .9; }
+.stat-row { display: flex; gap: 24px; margin-bottom: 12px; }
+.stat-value.bad { color: var(--red); }
+
+/* Services */
+.svc-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.svc-name { font-family: var(--mono); color: var(--cyan); font-weight: 700; font-size: 15px; }
+.svc-head .badge { font-size: 10px; }
+
+/* Quiz option styling (reuses .opt from style.css) */
+.feedback { margin-top: 12px; font-size: 14.5px; }
+.feedback.ok { color: var(--green); }
+.feedback.bad { color: var(--red); }
+.big-score { font-family: var(--mono); font-size: 44px; color: var(--amber); font-weight: 700; margin: 12px 0; }
+
+/* ---------- E84: tables, signal grid, std switch ---------- */
+.std-switch { margin-bottom: 14px; }
+.mono { font-family: var(--mono); }
+.table-wrap { overflow-x: auto; padding: 8px 0; }
+.sem-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sem-table th, .sem-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.sem-table th { font-family: var(--mono); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--amber); }
+.sem-table td { color: var(--muted); }
+.sem-table td.sig-name { color: var(--cyan); font-weight: 700; white-space: nowrap; }
+.sig-grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); margin-top: 10px; }
+.sig-cell {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg);
+  font-family: var(--mono); font-size: 12px; color: var(--muted);
+}
+.sig-cell b { color: var(--muted); }
+.sig-cell.on { border-color: rgba(34, 211, 238, .55); background: rgba(34, 211, 238, .08); color: var(--text); }
+.sig-cell.on b { color: var(--cyan); }
+.sig-cell.changed { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(251, 191, 36, .35); }
+.semi-tabs button.active { color: var(--bg); background: var(--amber); border-color: var(--amber); font-weight: 700; }

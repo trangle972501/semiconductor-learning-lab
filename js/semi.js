@@ -193,32 +193,39 @@
     const e = index.standards.find((s) => s.id === id);
     return e && e.parent ? e.parent : id;
   };
-  const stdButton = (s, on) =>
-    `<button class="${on ? "on" : ""}" data-act="std" data-s="${s.id}">${L(s.label)}</button>`;
+  const navBtn = (s, on, child) =>
+    `<button class="std-btn${child ? " child" : ""}${on ? " on" : ""}" data-act="std" data-s="${s.id}">${L(s.label)}</button>`;
 
   function draw(root) {
+    // Side navigation: one group per standard family. Only the open family
+    // (the one containing the current standard) shows its sub-standards.
     const top = rootOf(st.std);
-    const switcher = index.standards.filter((s) => !s.parent)
-      .map((s) => stdButton(s, s.id === top)).join("");
-    const children = index.standards.filter((s) => s.parent === top);
-    const family = children.length ? children : [];
-    const sub = family.length
-      ? `<div class="pill-row std-switch sub">${family.map((s) => stdButton(s, s.id === st.std)).join("")}</div>`
-      : "";
+    const nav = index.standards.filter((s) => !s.parent).map((fam) => {
+      const kids = index.standards.filter((s) => s.parent === fam.id);
+      const open = fam.id === top;
+      const kidsHTML = open && kids.length
+        ? `<div class="std-kids">${kids.map((k) => navBtn(k, k.id === st.std, true)).join("")}</div>`
+        : "";
+      return `<div class="std-group${open ? " open" : ""}">${navBtn(fam, fam.id === st.std, false)}${kidsHTML}</div>`;
+    }).join("");
     const tabs = data.tabs.map((k) =>
       `<button class="${st.tab === k ? "active" : ""}" data-act="tab" data-tab="${k}">${L(T.tabs[k])}</button>`).join("");
     const body = RENDER[st.tab] ? RENDER[st.tab]() : "";
 
     root.innerHTML = `
-      <div class="pill-row std-switch">${switcher}</div>${sub}
-      <section class="semi-head">
-        <span class="eyebrow">${data.code} · ${data.revision}</span>
-        <h1>${L(data.name)}</h1>
-        <p class="lead">${L(data.overview)}</p>
-        <p class="breadcrumb">${L(data.verifyNote)}</p>
-      </section>
-      <div class="tabs semi-tabs">${tabs}</div>
-      <div class="semi-body">${body}</div>`;
+      <div class="std-layout">
+        <aside class="std-nav" aria-label="SEMI standards">${nav}</aside>
+        <div class="std-main">
+          <section class="semi-head">
+            <span class="eyebrow">${data.code} · ${data.revision}</span>
+            <h1>${L(data.name)}</h1>
+            <p class="lead">${L(data.overview)}</p>
+            <p class="breadcrumb">${L(data.verifyNote)}</p>
+          </section>
+          <div class="tabs semi-tabs">${tabs}</div>
+          <div class="semi-body">${body}</div>
+        </div>
+      </div>`;
 
     root.onclick = (e) => {
       const el = e.target.closest("[data-act]");

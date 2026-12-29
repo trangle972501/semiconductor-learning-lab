@@ -1,0 +1,414 @@
+{
+  "_readme": "Nội dung SEMI E5 (SECS-II: định nghĩa ý nghĩa và cấu trúc message giữa thiết bị và host). Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng, không chép nguyên văn. Bảng (tables) lập từ các mục của chuẩn: khung truyền, định dạng item, bản đồ stream, message chính, hội thoại và từ điển data item. E5 là nền cho E39.1 (OSS qua SECS-II) và nhiều chuẩn khác.",
+  "id": "e5",
+  "code": "SEMI E5",
+  "name": {
+    "en": "SECS-II · Message protocol",
+    "vi": "SECS-II · Giao thức message"
+  },
+  "revision": "E5-0224 (source file SEMI-E005-00-0224)",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. SECS-II is large: more than 300 pages of message definitions. Look up the exact structure of any message in the original E5 before implementing it.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. SECS-II rất lớn: hơn 300 trang định nghĩa message. Hãy tra cấu trúc chính xác của từng message trong bản E5 gốc trước khi triển khai."
+  },
+  "tabs": ["overview", "transport", "items", "streams", "msgdetail", "conversations", "dataitems", "quiz"],
+  "overview": {
+    "en": "SECS-II (SEMI E5) is the message language between semiconductor equipment and host. The transfer layer (SECS-I in E4, or HSMS in E37) carries the bytes. E5 says what the bytes mean: how each message is identified by a stream and a function, how a request and its reply form a transaction, how data is packed into items and lists, and which standard messages exist for status, control, alarms, data collection, process programs, errors, object services and recipes.",
+    "vi": "SECS-II (SEMI E5) là ngôn ngữ message giữa thiết bị bán dẫn và host. Lớp truyền tải (SECS-I trong E4, hoặc HSMS trong E37) mang các byte. E5 quy định ý nghĩa của các byte đó: mỗi message được nhận diện bằng stream và function thế nào, yêu cầu và phản hồi tạo thành giao dịch (transaction) ra sao, dữ liệu được đóng gói vào item và list thế nào, và có những message chuẩn nào cho trạng thái, điều khiển, cảnh báo, thu thập dữ liệu, chương trình quy trình, lỗi, dịch vụ đối tượng và công thức."
+  },
+  "analogy": {
+    "en": "Think of a postal service. E4 or E37 is the delivery truck that moves the parcel. SECS-II is the labelling and packing rule: the stream and function are the type of letter, the items and lists are the boxes and sub-boxes inside, and the transaction rules say who must answer and when.",
+    "vi": "Hãy hình dung dịch vụ bưu điện. E4 hoặc E37 là xe giao hàng vận chuyển kiện. SECS-II là quy tắc dán nhãn và đóng gói: stream và function là loại thư, item và list là hộp và hộp con bên trong, còn quy tắc giao dịch cho biết ai phải trả lời và khi nào."
+  },
+  "lessons": [
+    {
+      "id": "e5-scope",
+      "title": { "en": "1. Purpose and scope", "vi": "1. Mục đích và phạm vi" },
+      "body": {
+        "en": "<p>SECS-II gives form and meaning to the messages exchanged between equipment and host. It does not define the transport. Its scope has two parts: the structure of messages (items and lists), and the transaction protocol that governs how messages are sent and answered. It is designed to stay compatible with SECS-I (E4), and it can be carried over other protocols such as HSMS (E37).</p>",
+        "vi": "<p>SECS-II cho message trao đổi giữa thiết bị và host hình thức và ý nghĩa. Nó không định nghĩa lớp truyền tải. Phạm vi gồm hai phần: cấu trúc message (item và list), và giao thức giao dịch quy định cách gửi và trả lời message. Chuẩn được thiết kế để tương thích với SECS-I (E4), và có thể chạy trên các giao thức khác như HSMS (E37).</p>"
+      }
+    },
+    {
+      "id": "e5-transfer",
+      "title": { "en": "2. What the transfer layer must provide", "vi": "2. Lớp truyền tải phải cung cấp những gì" },
+      "body": {
+        "en": "<p>The transport must be able to send a primary message and say whether a reply is requested. If a reply is requested, it must tie the reply to the original. Every message carries a header with:</p><ul><li><b>Device ID</b> (0 to 32767): the source or destination equipment.</li><li><b>Stream</b> (0 to 127, 7 bits) and <b>function</b> (0 to 255, 8 bits): together they identify the message.</li><li><b>Reply requested</b> flag.</li></ul><p>Messages up to 244 bytes are single-block. Longer messages are multi-block. Some messages must always be single-block, so the transport must be able to send single blocks.</p>",
+        "vi": "<p>Lớp truyền tải phải gửi được một primary message và báo có cần phản hồi không. Nếu cần phản hồi, nó phải gắn phản hồi với message gốc. Mỗi message mang một header gồm:</p><ul><li><b>Device ID</b> (0 đến 32767): thiết bị nguồn hoặc đích.</li><li><b>Stream</b> (0 đến 127, 7 bit) và <b>function</b> (0 đến 255, 8 bit): cùng nhau nhận diện message.</li><li><b>Cờ yêu cầu phản hồi (reply requested)</b>.</li></ul><p>Message tối đa 244 byte là single-block. Message dài hơn là multi-block. Một số message luôn phải single-block, nên lớp truyền tải phải gửi được single-block.</p>"
+      }
+    },
+    {
+      "id": "e5-numbering",
+      "title": { "en": "3. Stream and function numbering", "vi": "3. Quy ước đánh số stream và function" },
+      "body": {
+        "en": "<p>Functions come in pairs. A <b>primary</b> message has an odd function number, and its <b>secondary</b> reply has the next even number. For example, S1,F1 is answered by S1,F2. An even number that follows a primary with no reply is not used.</p><p>Function 0 is reserved in every stream. It is the <b>abort transaction</b> message: it closes a transaction when the expected reply cannot be sent, so the originator does not wait for a timeout.</p><p>Some ranges are reserved for this standard and others for users. Stream 0 is not used. Streams 1 to 63 reserve functions 0 to 64. Functions 65 to 255 are for users. Streams 64 to 127 use function 0 as reserved and functions 1 to 255 for users.</p>",
+        "vi": "<p>Function đi theo cặp. <b>Primary</b> có số function lẻ, và <b>secondary</b> (phản hồi) có số chẵn ngay sau. Ví dụ S1,F1 được trả lời bằng S1,F2. Số chẵn đi sau một primary không có phản hồi thì không được dùng.</p><p>Function 0 được dành trong mọi stream. Đó là message <b>hủy giao dịch (abort transaction)</b>: nó đóng một giao dịch khi phản hồi mong đợi không gửi được, để bên khởi tạo không phải chờ timeout.</p><p>Một số dải được dành cho chuẩn này, số khác cho người dùng. Stream 0 không dùng. Stream 1 đến 63 dành function 0 đến 64. Function 65 đến 255 cho người dùng. Stream 64 đến 127 dành function 0, còn function 1 đến 255 cho người dùng.</p>"
+      }
+    },
+    {
+      "id": "e5-transaction",
+      "title": { "en": "4. Transactions and transaction rules", "vi": "4. Giao dịch và quy tắc giao dịch" },
+      "body": {
+        "en": "<p>A <b>transaction</b> is the basic unit of exchange: either one primary message with no reply, or a primary that asks for a reply plus its secondary. A secondary message can never ask for a reply.</p><p>The equipment must follow these basic rules:</p><ul><li>Answer S1,F1 with S1,F2.</li><li>If a received message cannot be processed, send an error on Stream 9 (for example S9,F1, F3, F5, F7 or F11).</li><li>Format other supported messages as defined in section 10.</li><li>If a transaction timer expires, send S9,F9 to the host.</li><li>On receiving function 0 as the reply, close the transaction and send no error.</li></ul>",
+        "vi": "<p><b>Giao dịch (transaction)</b> là đơn vị trao đổi cơ bản: hoặc một primary không cần phản hồi, hoặc một primary yêu cầu phản hồi cùng secondary tương ứng. Secondary không bao giờ được yêu cầu phản hồi.</p><p>Thiết bị phải tuân các quy tắc cơ bản sau:</p><ul><li>Trả lời S1,F1 bằng S1,F2.</li><li>Nếu nhận message không xử lý được, gửi lỗi trên Stream 9 (ví dụ S9,F1, F3, F5, F7 hoặc F11).</li><li>Định dạng các message được hỗ trợ khác theo mục 10.</li><li>Khi timer giao dịch hết hạn, gửi S9,F9 cho host.</li><li>Khi nhận function 0 làm phản hồi, đóng giao dịch và không gửi lỗi.</li></ul>"
+      }
+    },
+    {
+      "id": "e5-conversation",
+      "title": { "en": "5. Conversations and multi-block permission", "vi": "5. Hội thoại và xin phép gửi nhiều khối" },
+      "body": {
+        "en": "<p>A <b>conversation</b> is a series of related transactions that completes one task and leaves both sides free of committed resources. E5 names seven types (see the Conversations tab). The most important for multi-block data is <b>inquire / grant / send / acknowledge</b>: the sender first asks permission with an inquire, the receiver grants or refuses, and only then is the long message sent.</p><p>If the receiver committed resources for the coming data, a conversation timeout applies. The equipment then sends S9,F13 to the host.</p>",
+        "vi": "<p><b>Hội thoại (conversation)</b> là chuỗi các giao dịch liên quan để hoàn thành một việc, và kết thúc thì cả hai bên không còn giữ tài nguyên. E5 nêu bảy loại (xem tab Hội thoại). Loại quan trọng nhất cho dữ liệu nhiều khối là <b>inquire / grant / send / acknowledge</b>: bên gửi trước hết xin phép bằng inquire, bên nhận cấp hoặc từ chối phép, rồi mới gửi message dài.</p><p>Nếu bên nhận đã giữ tài nguyên cho dữ liệu sắp tới, áp dụng timeout hội thoại. Khi đó thiết bị gửi S9,F13 cho host.</p>"
+      }
+    },
+    {
+      "id": "e5-item",
+      "title": { "en": "6. Items: the basic data packet", "vi": "6. Item: gói dữ liệu cơ bản" },
+      "body": {
+        "en": "<p>An <b>item</b> is a packet with a header and a body. The header is 2, 3 or 4 bytes long:</p><ul><li>The <b>format byte</b> has two bits that say how many length bytes follow (1, 2 or 3), and six bits that give the data format.</li><li>The <b>length bytes</b> give the number of body bytes (or, for a list, the number of elements).</li></ul><p>A zero format byte is an error. A zero length can carry a special meaning, defined message by message. Short items save bytes because the header stays small, while long items still fit.</p>",
+        "vi": "<p><b>Item</b> là một gói có header và thân. Header dài 2, 3 hoặc 4 byte:</p><ul><li><b>Byte định dạng (format byte)</b> có hai bit cho biết có bao nhiêu byte độ dài theo sau (1, 2 hoặc 3), và sáu bit cho biết định dạng dữ liệu.</li><li><b>Byte độ dài (length bytes)</b> cho số byte thân (hoặc, với list, số phần tử).</li></ul><p>Byte định dạng bằng 0 là lỗi. Độ dài bằng 0 có thể mang ý nghĩa đặc biệt, được định nghĩa theo từng message. Item ngắn tiết kiệm byte vì header nhỏ, còn item dài vẫn chứa được.</p>"
+      }
+    },
+    {
+      "id": "e5-list",
+      "title": { "en": "7. Lists: grouping items", "vi": "7. List: nhóm các item" },
+      "body": {
+        "en": "<p>A <b>list</b> is an ordered set of elements, and each element can be an item or another list. A list header has the same form as an item header with format code 0. The length counts <b>elements</b>, not bytes. Lists let one message hold related values of different formats, such as an alarm code, an alarm number and a text.</p>",
+        "vi": "<p><b>List</b> là một tập có thứ tự các phần tử, mỗi phần tử là một item hoặc một list khác. Header list có dạng như header item với mã định dạng 0. Độ dài đếm <b>số phần tử</b>, không phải số byte. List cho phép một message chứa các giá trị liên quan khác định dạng, ví dụ mã cảnh báo, số cảnh báo và một văn bản.</p>"
+      }
+    },
+    {
+      "id": "e5-formats",
+      "title": { "en": "8. Format codes and number encoding", "vi": "8. Mã định dạng và cách mã hóa số" },
+      "body": {
+        "en": "<p>Each item states its format in octal (see the Items tab). Some rules apply to all of them:</p><ul><li>Multi-byte integers are sent most significant byte first.</li><li>Signed integers use two's complement.</li><li>Floating-point numbers follow IEEE 754, with the sign byte sent first.</li><li>A Boolean byte is zero for false and non-zero for true.</li><li>Format codes in the 3, 4 and 5 families mean any of their sizes may be used, where the message allows it.</li></ul>",
+        "vi": "<p>Mỗi item khai báo định dạng theo hệ bát phân (xem tab Item). Một số quy tắc áp dụng chung:</p><ul><li>Số nguyên nhiều byte gửi byte có trọng số lớn nhất trước.</li><li>Số nguyên có dấu dùng bù hai.</li><li>Số thực tuân IEEE 754, byte chứa bit dấu được gửi đầu tiên.</li><li>Byte Boolean bằng 0 là sai, khác 0 là đúng.</li><li>Các mã thuộc họ 3, 4 và 5 nghĩa là có thể dùng bất kỳ kích thước nào trong họ, nếu message cho phép.</li></ul>"
+      }
+    },
+    {
+      "id": "e5-localized",
+      "title": { "en": "9. Localized text strings", "vi": "9. Chuỗi văn bản địa phương hóa" },
+      "body": {
+        "en": "<p>Some text needs more than plain ASCII, for example several languages or multi-byte characters. Format code 22 (octal) is the <b>localized string</b>. It adds a 2-byte <b>localized string header</b> at the start of the body, which gives the encoding (for example UTF-8, ISO 8859-1, Shift JIS or Big5). The header length is counted in the item length, and the string length is the number of bytes it occupies, not the number of characters.</p>",
+        "vi": "<p>Một số văn bản cần hơn ASCII thuần, ví dụ nhiều ngôn ngữ hoặc ký tự nhiều byte. Mã định dạng 22 (bát phân) là <b>chuỗi địa phương hóa (localized string)</b>. Nó thêm một <b>header chuỗi địa phương hóa</b> 2 byte ở đầu thân, cho biết mã hóa (ví dụ UTF-8, ISO 8859-1, Shift JIS hoặc Big5). Độ dài header được tính trong độ dài item, còn độ dài chuỗi là số byte nó chiếm, không phải số ký tự.</p>"
+      }
+    },
+    {
+      "id": "e5-dictionary",
+      "title": { "en": "10. The data item dictionary", "vi": "10. Từ điển data item" },
+      "body": {
+        "en": "<p>Every standard data item has a unique upper-case name, such as SVID, CEID or OBJSPEC, and an allowed format list. The notation <b>3()</b>, <b>4()</b> and <b>5()</b> means any signed integer, float or unsigned integer format. A <b>0</b> means a list with a user-defined structure is allowed. The message definitions refer to items by these names, so a name in a message always has the meaning given in the dictionary.</p>",
+        "vi": "<p>Mỗi data item chuẩn có một tên viết hoa duy nhất, ví dụ SVID, CEID hoặc OBJSPEC, và danh sách định dạng được phép. Ký hiệu <b>3()</b>, <b>4()</b> và <b>5()</b> nghĩa là mọi định dạng số nguyên có dấu, số thực hoặc số nguyên không dấu. Ký hiệu <b>0</b> nghĩa là cho phép list có cấu trúc do người dùng định nghĩa. Định nghĩa message tham chiếu item theo các tên này, nên tên trong message luôn mang ý nghĩa trong từ điển.</p>"
+      }
+    },
+    {
+      "id": "e5-variables",
+      "title": { "en": "11. Variables: status, data and constants", "vi": "11. Biến: trạng thái, dữ liệu và hằng số thiết bị" },
+      "body": {
+        "en": "<p>E5 defines three classes of variable that the host can read or set:</p><ul><li><b>Status variable (SV, SVID):</b> read-only; always holds a valid value.</li><li><b>Data variable (DV, DVID):</b> read-only; it must be valid only when it is reported in an event for a collection event. One data variable can belong to several events.</li><li><b>Equipment constant (EC, ECID):</b> set by host or operator to configure the equipment's behaviour.</li></ul><p>All variables share the same attributes: a name, a format, a description and a value. Status variables are the ones read with S1,F3 and reported in S1,F4.</p>",
+        "vi": "<p>E5 định nghĩa ba lớp biến mà host có thể đọc hoặc đặt:</p><ul><li><b>Biến trạng thái (SV, SVID):</b> chỉ đọc; luôn chứa giá trị hợp lệ.</li><li><b>Biến dữ liệu (DV, DVID):</b> chỉ đọc; chỉ cần hợp lệ khi được báo trong một sự kiện thu thập. Một biến dữ liệu có thể thuộc nhiều sự kiện.</li><li><b>Hằng số thiết bị (EC, ECID):</b> host hoặc người vận hành đặt để cấu hình hành vi thiết bị.</li></ul><p>Mọi biến có chung thuộc tính: tên, định dạng, mô tả và giá trị. Biến trạng thái là loại đọc bằng S1,F3 và báo bằng S1,F4.</p>"
+      }
+    },
+    {
+      "id": "e5-usage",
+      "title": { "en": "12. Using zero-length items and checking compliance", "vi": "12. Dùng item độ dài 0 và kiểm tra tuân thủ" },
+      "body": {
+        "en": "<p>A zero-length item or list can mean different things, but only where the message definition says so:</p><ul><li>In a command or request, it can mean 'use default values'.</li><li>In a data report, it can mean 'not available or not applicable'.</li><li>In some definitions, it can mean 'the information is not supplied'.</li></ul><p>A compliant message contains every required list and item in the given order. It contains no extra item unless the definition allows it, and no zero-length item unless the definition gives it a meaning.</p>",
+        "vi": "<p>Item hoặc list có độ dài 0 có thể mang nhiều nghĩa, nhưng chỉ khi định nghĩa message nói như vậy:</p><ul><li>Trong lệnh hoặc yêu cầu, nó có thể nghĩa là 'dùng giá trị mặc định'.</li><li>Trong báo cáo dữ liệu, nó có thể nghĩa là 'không có hoặc không áp dụng'.</li><li>Trong một số định nghĩa, nó nghĩa là 'thông tin không được cung cấp'.</li></ul><p>Message tuân thủ chứa mọi list và item bắt buộc theo đúng thứ tự. Không chứa item thừa nếu định nghĩa không cho phép, và không chứa item độ dài 0 nếu định nghĩa không gán ý nghĩa cho nó.</p>"
+      }
+    },
+    {
+      "id": "e5-reporting",
+      "title": { "en": "13. Event reporting: define, link, enable, send", "vi": "13. Báo cáo sự kiện: định nghĩa, liên kết, bật và gửi" },
+      "body": {
+        "en": "<p>Collecting data follows four steps:</p><ol><li><b>Define a report</b> (S2,F33): group variables (VIDs) under a report ID (RPTID). A flag selects an ordinary event report (S6,F11) or an annotated one (S6,F13).</li><li><b>Link the report to an event</b> (S2,F35): attach report IDs to a collection event ID (CEID). Links start disabled.</li><li><b>Enable the event</b> (S2,F37): only enabled events send reports. Listed events change; unlisted ones keep their state.</li><li><b>Send when the event occurs</b> (S6,F11): the equipment sends the event ID, the linked reports and the current variable values.</li></ol>",
+        "vi": "<p>Thu thập dữ liệu gồm bốn bước:</p><ol><li><b>Định nghĩa báo cáo</b> (S2,F33): nhóm các biến (VID) dưới một mã báo cáo (RPTID). Một cờ chọn báo cáo sự kiện thường (S6,F11) hoặc báo cáo có chú thích (S6,F13).</li><li><b>Liên kết báo cáo với sự kiện</b> (S2,F35): gắn mã báo cáo vào mã sự kiện thu thập (CEID). Liên kết mặc định ở trạng thái tắt.</li><li><b>Bật sự kiện</b> (S2,F37): chỉ sự kiện đang bật mới gửi báo cáo. Sự kiện trong danh sách được đổi trạng thái; sự kiện ngoài danh sách giữ nguyên.</li><li><b>Gửi khi sự kiện xảy ra</b> (S6,F11): thiết bị gửi mã sự kiện, các báo cáo được liên kết và giá trị hiện tại của biến.</li></ol>"
+      }
+    },
+    {
+      "id": "e5-alarms",
+      "title": { "en": "14. Alarms and system errors", "vi": "14. Cảnh báo và lỗi hệ thống" },
+      "body": {
+        "en": "<p><b>Alarms</b> (Stream 5) report a change in an alarm condition. One message is sent when the alarm is set and one when it is cleared. The alarm code byte uses its top bit for set (1) or cleared (0). Irrecoverable errors may have no clear message.</p><p><b>System errors</b> (Stream 9) report that the equipment could not process a message. S9,F1 means an unknown device ID, S9,F3 an unknown stream, S9,F5 an unknown function, S9,F7 illegal data, S9,F9 a transaction timer timeout, and S9,F13 a conversation timeout. Stream 9 messages carry the header of the message in error.</p>",
+        "vi": "<p><b>Cảnh báo</b> (Stream 5) báo thay đổi trạng thái cảnh báo. Một message gửi khi cảnh báo bật và một message khi tắt. Byte mã cảnh báo dùng bit cao nhất: 1 là bật, 0 là tắt. Lỗi không phục hồi có thể không có message tắt.</p><p><b>Lỗi hệ thống</b> (Stream 9) báo thiết bị không xử lý được message. S9,F1 là device ID không biết, S9,F3 là stream không biết, S9,F5 là function không biết, S9,F7 là dữ liệu không hợp lệ, S9,F9 là hết timer giao dịch, và S9,F13 là hết timeout hội thoại. Message Stream 9 mang header của message bị lỗi.</p>"
+      }
+    },
+    {
+      "id": "e5-streams",
+      "title": { "en": "15. Map of the streams", "vi": "15. Bản đồ các stream" },
+      "body": {
+        "en": "<p>E5 groups functions into streams by topic: status (1), control and diagnostics (2 and 17), material status and control (3 and 4), alarms (5), data collection (6), process programs (7 and 8), system errors (9), terminal (10), wafer mapping (12), data sets (13), object services (14), recipes (15, 19), processing management (16), subsystems (18), SFORMS (20) and item transfer (21). Stream 11 has been deleted. Read the Streams tab for the list.</p>",
+        "vi": "<p>E5 nhóm các function thành stream theo chủ đề: trạng thái (1), điều khiển và chẩn đoán (2 và 17), trạng thái và điều khiển vật liệu (3 và 4), cảnh báo (5), thu thập dữ liệu (6), chương trình quy trình (7 và 8), lỗi hệ thống (9), đầu cuối (10), bản đồ wafer (12), tập dữ liệu (13), dịch vụ đối tượng (14), công thức (15, 19), quản lý xử lý (16), hệ thống con (18), SFORMS (20) và truyền item (21). Stream 11 đã bị xóa. Xem tab Stream để có danh sách.</p>"
+      }
+    },
+    {
+      "id": "e5-relation",
+      "title": { "en": "16. How E5 is used by other standards", "vi": "16. Các chuẩn khác dùng E5 như thế nào" },
+      "body": {
+        "en": "<p>Many SEMI standards are written as SECS-II messages. For example, E30 (GEM) uses the Stream 1, 2, 5, 6 and 7 messages to describe a standard equipment model. E39.1 maps the object services of E39 onto Stream 14. Any new message you add must use an unused function number, or a number from the user range, and must follow the same odd/even pairing.</p>",
+        "vi": "<p>Nhiều chuẩn SEMI được viết dưới dạng message SECS-II. Ví dụ E30 (GEM) dùng các message Stream 1, 2, 5, 6 và 7 để mô tả mô hình thiết bị chuẩn. E39.1 ánh xạ dịch vụ đối tượng của E39 lên Stream 14. Mọi message mới phải dùng số function chưa dùng hoặc thuộc dải người dùng, và tuân theo cặp lẻ/chẵn.</p>"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "tab": "transport",
+      "title": { "en": "Message header fields", "vi": "Các trường trong header message" },
+      "head": [{ "en": "Field", "vi": "Trường" }, { "en": "Range or rule", "vi": "Khoảng hoặc quy tắc" }, { "en": "Note", "vi": "Ghi chú" }],
+      "rows": [
+        ["Device ID", { "en": "0 to 32767", "vi": "0 đến 32767" }, { "en": "Source or destination equipment", "vi": "Thiết bị nguồn hoặc đích" }],
+        ["Stream", { "en": "0 to 127 (7 bits)", "vi": "0 đến 127 (7 bit)" }, { "en": "Category of related messages", "vi": "Nhóm message liên quan" }],
+        ["Function", { "en": "0 to 255 (8 bits)", "vi": "0 đến 255 (8 bit)" }, { "en": "Odd = primary, even = secondary", "vi": "Lẻ = primary, chẵn = secondary" }],
+        ["Reply requested", { "en": "Flag on every primary", "vi": "Cờ trên mọi primary" }, { "en": "Ties the secondary to the primary", "vi": "Gắn secondary với primary" }],
+        ["Single-block size", { "en": "Up to 244 bytes", "vi": "Tối đa 244 byte" }, { "en": "Longer messages are multi-block", "vi": "Message dài hơn là multi-block" }],
+        ["Transaction timeout", { "en": "Notified by the transport", "vi": "Lớp truyền tải báo" }, { "en": "Example in SECS-I: T3 reply timer, T4 inter-block timer", "vi": "Ví dụ SECS-I: timer phản hồi T3, timer giữa khối T4" }]
+      ]
+    },
+    {
+      "tab": "transport",
+      "title": { "en": "Stream and function allocation", "vi": "Phân bổ stream và function" },
+      "head": [{ "en": "Stream range", "vi": "Dải stream" }, { "en": "Functions reserved by E5", "vi": "Function dành cho E5" }, { "en": "Functions for users", "vi": "Function cho người dùng" }],
+      "rows": [
+        ["0", { "en": "None (not used)", "vi": "Không (không dùng)" }, { "en": "None", "vi": "Không" }],
+        ["1 to 63", { "en": "0 to 64", "vi": "0 đến 64" }, { "en": "65 to 255", "vi": "65 đến 255" }],
+        ["64 to 127", { "en": "0 only (abort)", "vi": "Chỉ 0 (hủy)" }, { "en": "1 to 255", "vi": "1 đến 255" }]
+      ]
+    },
+    {
+      "tab": "items",
+      "title": { "en": "Item format codes (octal)", "vi": "Mã định dạng item (bát phân)" },
+      "head": [{ "en": "Code", "vi": "Mã" }, { "en": "Meaning", "vi": "Ý nghĩa" }, { "en": "Bits", "vi": "Bit" }],
+      "rows": [
+        ["00", { "en": "List (length = number of elements)", "vi": "List (độ dài = số phần tử)" }, "000000"],
+        ["10", { "en": "Binary", "vi": "Nhị phân" }, "001000"],
+        ["11", { "en": "Boolean", "vi": "Boolean" }, "001001"],
+        ["20", { "en": "ASCII text (non-printing characters depend on equipment)", "vi": "Văn bản ASCII (ký tự không in phụ thuộc thiết bị)" }, "010000"],
+        ["21", { "en": "JIS-8 text", "vi": "Văn bản JIS-8" }, "010001"],
+        ["22", { "en": "Localized 2-byte character string (with header)", "vi": "Chuỗi ký tự 2 byte địa phương hóa (có header)" }, "010010"],
+        ["30", { "en": "Signed integer, 8 bytes", "vi": "Số nguyên có dấu, 8 byte" }, "011000"],
+        ["31", { "en": "Signed integer, 1 byte", "vi": "Số nguyên có dấu, 1 byte" }, "011001"],
+        ["32", { "en": "Signed integer, 2 bytes", "vi": "Số nguyên có dấu, 2 byte" }, "011010"],
+        ["34", { "en": "Signed integer, 4 bytes", "vi": "Số nguyên có dấu, 4 byte" }, "011100"],
+        ["40", { "en": "Floating point, 8 bytes (IEEE 754)", "vi": "Số thực, 8 byte (IEEE 754)" }, "100000"],
+        ["44", { "en": "Floating point, 4 bytes (IEEE 754)", "vi": "Số thực, 4 byte (IEEE 754)" }, "100100"],
+        ["50", { "en": "Unsigned integer, 8 bytes", "vi": "Số nguyên không dấu, 8 byte" }, "101000"],
+        ["51", { "en": "Unsigned integer, 1 byte", "vi": "Số nguyên không dấu, 1 byte" }, "101001"],
+        ["52", { "en": "Unsigned integer, 2 bytes", "vi": "Số nguyên không dấu, 2 byte" }, "101010"],
+        ["54", { "en": "Unsigned integer, 4 bytes", "vi": "Số nguyên không dấu, 4 byte" }, "101100"]
+      ]
+    },
+    {
+      "tab": "items",
+      "title": { "en": "Length bytes in the item header", "vi": "Byte độ dài trong header item" },
+      "head": [{ "en": "Value (bits 1–2)", "vi": "Giá trị (bit 1–2)" }, { "en": "Meaning", "vi": "Ý nghĩa" }, { "en": "Maximum length", "vi": "Độ dài tối đa" }],
+      "rows": [
+        ["0", { "en": "Illegal: data format error", "vi": "Không hợp lệ: lỗi định dạng dữ liệu" }, "—"],
+        ["1", { "en": "One length byte", "vi": "Một byte độ dài" }, "255"],
+        ["2", { "en": "Two length bytes", "vi": "Hai byte độ dài" }, "65,535"],
+        ["3", { "en": "Three length bytes", "vi": "Ba byte độ dài" }, "16,777,215"]
+      ]
+    },
+    {
+      "tab": "items",
+      "title": { "en": "Localized string encodings (selection)", "vi": "Mã hóa chuỗi địa phương hóa (chọn lọc)" },
+      "head": [{ "en": "Code", "vi": "Mã" }, { "en": "Encoding", "vi": "Mã hóa" }, { "en": "Use", "vi": "Dùng cho" }],
+      "rows": [
+        ["1", "ISO 10646 UCS-2 (Unicode 2.0)", { "en": "Unicode characters", "vi": "Ký tự Unicode" }],
+        ["2", "UTF-8", { "en": "Unicode, byte-oriented", "vi": "Unicode, theo byte" }],
+        ["3", "ISO 646 (ASCII, 7-bit)", { "en": "Plain ASCII", "vi": "ASCII thuần" }],
+        ["4", "ISO 8859-1 (Latin-1)", { "en": "Western European", "vi": "Châu Âu phía Tây" }],
+        ["8", "Shift JIS", { "en": "Japanese", "vi": "Tiếng Nhật" }],
+        ["9", "EUC-JP", { "en": "Japanese", "vi": "Tiếng Nhật" }],
+        ["10", "EUC-KR", { "en": "Korean", "vi": "Tiếng Hàn" }],
+        ["11", "GB (Simplified Chinese)", { "en": "Simplified Chinese", "vi": "Tiếng Trung giản thể" }],
+        ["13", "Big5 (Traditional Chinese)", { "en": "Traditional Chinese", "vi": "Tiếng Trung phồn thể" }]
+      ]
+    },
+    {
+      "tab": "streams",
+      "title": { "en": "Stream map", "vi": "Bản đồ stream" },
+      "head": [{ "en": "Stream", "vi": "Stream" }, { "en": "Topic", "vi": "Chủ đề" }, { "en": "Examples", "vi": "Ví dụ" }],
+      "rows": [
+        ["S0", { "en": "Not used", "vi": "Không dùng" }, "—"],
+        ["S1", { "en": "Equipment status and on-line control", "vi": "Trạng thái thiết bị và điều khiển trực tuyến" }, "S1,F1 Are You There; S1,F13/F14 Establish Communications; S1,F17/F18 Request ON-LINE"],
+        ["S2", { "en": "Equipment control and diagnostics", "vi": "Điều khiển và chẩn đoán thiết bị" }, "S2,F41 Host Command; S2,F33 Define Report; S2,F35 Link Event Report; S2,F37 Enable/Disable"],
+        ["S3", { "en": "Material status", "vi": "Trạng thái vật liệu" }, "S3,F17 Carrier Action Request; S3,F25 Port Action Request"],
+        ["S4", { "en": "Material control (transfer and handoff)", "vi": "Điều khiển vật liệu (truyền và bàn giao)" }, "S4,F19 Transfer Job Create; S4,F27 Handoff Ready"],
+        ["S5", { "en": "Exception handling (alarms)", "vi": "Xử lý ngoại lệ (cảnh báo)" }, "S5,F1 Alarm Report Send; S5,F3 Enable/Disable Alarm"],
+        ["S6", { "en": "Data collection", "vi": "Thu thập dữ liệu" }, "S6,F1 Trace Data; S6,F11 Event Report Send; S6,F25 Notification Report"],
+        ["S7", { "en": "Process program management", "vi": "Quản lý chương trình quy trình" }, "S7,F1/F2 Inquire/Grant; S7,F3 Process Program Send; S7,F5 Request"],
+        ["S8", { "en": "Control program transfer", "vi": "Truyền chương trình điều khiển" }, "S8,F1 Boot Program Request; S8,F3 Executive Program Request"],
+        ["S9", { "en": "System errors", "vi": "Lỗi hệ thống" }, "S9,F1 Unrecognized Device; S9,F7 Illegal Data; S9,F9 Transaction Timer Timeout; S9,F13 Conversation Timeout"],
+        ["S10", { "en": "Terminal services", "vi": "Dịch vụ đầu cuối" }, "S10,F1 Terminal Request; S10,F3 Terminal Display, Single"],
+        ["S12", { "en": "Wafer mapping", "vi": "Bản đồ wafer" }, "S12,F1 Map Set-Up Data Send; S12,F7 Map Data Send Type 1"],
+        ["S13", { "en": "Data set transfers (not a general file system)", "vi": "Truyền tập dữ liệu (không phải hệ thống tệp chung)" }, "S13,F1 Send Data Set; S13,F3 Open Data Set Request"],
+        ["S14", { "en": "Object services", "vi": "Dịch vụ đối tượng" }, "S14,F1 GetAttr; S14,F3 SetAttr; S14,F9 Create Object; S14,F13 Object Attach"],
+        ["S15", { "en": "Recipe management (namespaces, status, recipe transfer)", "vi": "Quản lý công thức (không gian tên, trạng thái, truyền công thức)" }, "S15,F13 Recipe Create; S15,F27 Recipe Download Request"],
+        ["S16", { "en": "Processing management (control and process jobs)", "vi": "Quản lý xử lý (job điều khiển và job quy trình)" }, "S16,F1 Multi-Block Process Job Data Inquire"],
+        ["S17", { "en": "Equipment control and diagnostics (continuation of S2)", "vi": "Điều khiển và chẩn đoán thiết bị (tiếp nối S2)" }, "S17,F1 Data Report Create Request"],
+        ["S18", { "en": "Subsystem control and data", "vi": "Điều khiển và dữ liệu hệ thống con" }, "S18,F1 Read Attribute Request"],
+        ["S19", { "en": "Recipe and parameter management (multi-part recipes)", "vi": "Quản lý công thức và tham số (công thức nhiều phần)" }, "Process Definition Elements (PDEs)"],
+        ["S20", { "en": "Secured recipe management (SEMI E170 SFORMS)", "vi": "Quản lý công thức bảo mật (SFORMS, SEMI E170)" }, "Refer to SEMI E170.1"],
+        ["S21", { "en": "Item transfer (large items such as process programs)", "vi": "Truyền item (item lớn như chương trình quy trình)" }, "ITEMTYPE data item"]
+      ]
+    },
+    {
+      "tab": "msgdetail",
+      "title": { "en": "Key messages: purpose and structure", "vi": "Các message chính: mục đích và cấu trúc" },
+      "head": [{ "en": "Message", "vi": "Message" }, { "en": "Name", "vi": "Tên" }, { "en": "Direction and reply", "vi": "Chiều và phản hồi" }, { "en": "Structure (short form)", "vi": "Cấu trúc (dạng tóm tắt)" }],
+      "rows": [
+        ["S1,F1", "Are You There Request", "Host ↔ Equipment, reply", { "en": "Header only", "vi": "Chỉ header" }],
+        ["S1,F2", "On Line Data", "Host ↔ Equipment", { "en": "L,2: MDLN, SOFTREV; host sends empty list", "vi": "L,2: MDLN, SOFTREV; host gửi list rỗng" }],
+        ["S1,F3", "Selected Equipment Status Request", "Host → Equipment, reply", { "en": "L,n of SVIDs; empty list = all SVIDs", "vi": "L,n các SVID; list rỗng = mọi SVID" }],
+        ["S1,F4", "Selected Equipment Status Data", "Host ← Equipment", { "en": "L,n of SV values; zero-length item = no value", "vi": "L,n giá trị SV; item rỗng = không có giá trị" }],
+        ["S1,F13", "Establish Communications Request", "Host ↔ Equipment, reply", { "en": "L,2: MDLN, SOFTREV; repeat until acknowledged", "vi": "L,2: MDLN, SOFTREV; lặp lại đến khi được xác nhận" }],
+        ["S1,F14", "Establish Communications Acknowledge", "Host ↔ Equipment", { "en": "L,2: COMMACK, then L,2 of MDLN and SOFTREV (valid if COMMACK = 0)", "vi": "L,2: COMMACK, rồi L,2 MDLN và SOFTREV (hợp lệ khi COMMACK = 0)" }],
+        ["S1,F17", "Request ON-LINE", "Host → Equipment, reply", { "en": "Header only", "vi": "Chỉ header" }],
+        ["S1,F18", "ON-LINE Acknowledge", "Host ← Equipment", { "en": "ONLACK", "vi": "ONLACK" }],
+        ["S2,F21", "Remote Command Send", "Host → Equipment, optional reply", { "en": "RCMD (single item)", "vi": "RCMD (một item)" }],
+        ["S2,F33", "Define Report", "Host → Equipment, reply", { "en": "L,2: DATAID, list of reports (RPTID and VIDs); flag picks S6,F11 or S6,F13", "vi": "L,2: DATAID, danh sách báo cáo (RPTID và VID); cờ chọn S6,F11 hoặc S6,F13" }],
+        ["S2,F35", "Link Event Report", "Host → Equipment, reply", { "en": "L,2: DATAID, list of events (CEID) with linked RPTIDs; links start disabled", "vi": "L,2: DATAID, danh sách sự kiện (CEID) với RPTID liên kết; liên kết bắt đầu ở trạng thái tắt" }],
+        ["S2,F37", "Enable/Disable Event Report", "Host → Equipment, reply", { "en": "L,2: CEED flag, list of CEIDs; empty list = all", "vi": "L,2: cờ CEED, danh sách CEID; list rỗng = tất cả" }],
+        ["S2,F41", "Host Command Send", "Host → Equipment, reply", { "en": "L,2: RCMD, then L,n of CPNAME and CPVAL pairs", "vi": "L,2: RCMD, rồi L,n cặp CPNAME và CPVAL" }],
+        ["S5,F1", "Alarm Report Send", "Host ← Equipment, optional reply", { "en": "L,3: ALCD (top bit = set), ALID, ALTX (max 120 characters)", "vi": "L,3: ALCD (bit cao = bật), ALID, ALTX (tối đa 120 ký tự)" }],
+        ["S5,F3", "Enable/Disable Alarm Send", "Host → Equipment, optional reply", { "en": "Alarm enable state for the given ALIDs", "vi": "Trạng thái bật cho các ALID đã cho" }],
+        ["S6,F1", "Trace Data Send", "Host ← Equipment, optional reply", { "en": "L,4: TRID, SMPLN, STIME, L,n of SV values; time-driven samples", "vi": "L,4: TRID, SMPLN, STIME, L,n giá trị SV; mẫu theo thời gian" }],
+        ["S6,F11", "Event Report Send", "Host ← Equipment, reply", { "en": "L,3: DATAID, CEID, list of linked reports and their variable values", "vi": "L,3: DATAID, CEID, danh sách báo cáo liên kết và giá trị biến" }],
+        ["S6,F25", "Notification Report Send", "Host ↔ Equipment, optional reply", { "en": "L,7: DATAID, OPID, LINKID, RCPSPEC, RMCHGSTAT, list of attribute pairs; confirms a delayed action", "vi": "L,7: DATAID, OPID, LINKID, RCPSPEC, RMCHGSTAT, danh sách cặp thuộc tính; xác nhận hành động trễ" }],
+        ["S7,F3", "Process Program Send", "Host ↔ Equipment, reply", { "en": "L,2: PPID, PPBODY; multi-block needs S7,F1/F2 first", "vi": "L,2: PPID, PPBODY; multi-block cần S7,F1/F2 trước" }],
+        ["S7,F5", "Process Program Request", "Host ↔ Equipment, reply", { "en": "PPID (single item)", "vi": "PPID (một item)" }],
+        ["S9,F1", "Unrecognized Device ID", "Host ← Equipment", { "en": "MHEAD of the message in error", "vi": "MHEAD của message lỗi" }],
+        ["S9,F7", "Illegal Data", "Host ← Equipment", { "en": "MHEAD; format or data type not as defined", "vi": "MHEAD; định dạng hoặc kiểu dữ liệu không đúng định nghĩa" }],
+        ["S9,F9", "Transaction Timer Timeout", "Host ← Equipment", { "en": "SHEAD (stored header of the aborted transaction)", "vi": "SHEAD (header lưu của giao dịch bị hủy)" }],
+        ["S9,F13", "Conversation Timeout", "Host ← Equipment", { "en": "Conversation ended without completing; sent by equipment only", "vi": "Hội thoại kết thúc mà chưa hoàn tất; chỉ thiết bị gửi" }],
+        ["S14,F1", "GetAttr Request", "Host ↔ Equipment, reply", { "en": "L,5: OBJSPEC, OBJTYPE, list of OBJIDs, filter, requested attribute names", "vi": "L,5: OBJSPEC, OBJTYPE, danh sách OBJID, bộ lọc, tên thuộc tính cần đọc" }],
+        ["S14,F3", "SetAttr Request", "Host ↔ Equipment, reply", { "en": "L,4: OBJSPEC, OBJTYPE, list of OBJIDs, list of ATTRID/ATTRDATA pairs", "vi": "L,4: OBJSPEC, OBJTYPE, danh sách OBJID, danh sách cặp ATTRID/ATTRDATA" }],
+        ["S14,F9", "Create Object Request", "Host ↔ Equipment, reply", { "en": "L,3: OBJSPEC, OBJTYPE, list of initial attribute pairs (zero = defaults)", "vi": "L,3: OBJSPEC, OBJTYPE, danh sách cặp thuộc tính ban đầu (0 = mặc định)" }],
+        ["S14,F13", "Object Attach Request", "Host ↔ Equipment, reply", { "en": "Attach request for an object (see E39)", "vi": "Yêu cầu gắn đối tượng (xem E39)" }],
+        ["S14,F19", "Generic Service Request", "Host ↔ Equipment, reply", { "en": "Perform a named action on an object (see E39 ObjectAction)", "vi": "Thực hiện một hành động có tên trên đối tượng (xem ObjectAction của E39)" }]
+      ]
+    },
+    {
+      "tab": "conversations",
+      "title": { "en": "The seven conversation types", "vi": "Bảy loại hội thoại" },
+      "head": [{ "en": "No.", "vi": "Số" }, { "en": "Type", "vi": "Loại" }, { "en": "Pattern", "vi": "Mẫu" }, { "en": "When it is used", "vi": "Khi nào dùng" }],
+      "rows": [
+        ["1", { "en": "Primary, no reply", "vi": "Primary, không phản hồi" }, "P", { "en": "Single-block; originator cannot act if rejected", "vi": "Single-block; bên gửi không làm gì được nếu bị từ chối" }],
+        ["2", { "en": "Request / data", "vi": "Yêu cầu / dữ liệu" }, "P → S (data)", { "en": "Ask for data the interpreter holds", "vi": "Hỏi dữ liệu mà bên nhận giữ" }],
+        ["3", { "en": "Send / acknowledge", "vi": "Gửi / xác nhận" }, "P → acknowledge", { "en": "Single-block data sent to the interpreter", "vi": "Dữ liệu single-block gửi cho bên nhận" }],
+        ["4", { "en": "Inquire / grant / send / acknowledge", "vi": "Hỏi / cấp phép / gửi / xác nhận" }, "Inquire → grant → send → ack", { "en": "Multi-block data; receiver may commit resources; S9,F13 on timeout", "vi": "Dữ liệu multi-block; bên nhận có thể giữ tài nguyên; S9,F13 khi hết timeout" }],
+        ["5", { "en": "Unformatted data sets", "vi": "Tập dữ liệu không định dạng" }, { "en": "Stream 13", "vi": "Stream 13" }, { "en": "Transfer data sets between systems", "vi": "Truyền tập dữ liệu giữa các hệ thống" }],
+        ["6", { "en": "Material handling between equipment", "vi": "Xử lý vật liệu giữa các thiết bị" }, { "en": "Stream 4", "vi": "Stream 4" }, { "en": "Material transfer and handoff", "vi": "Truyền và bàn giao vật liệu" }],
+        ["7", { "en": "Request / acknowledge / send / acknowledge", "vi": "Yêu cầu / xác nhận / gửi / xác nhận" }, "Request → ack → later send → ack", { "en": "Information that needs time (for example operator input)", "vi": "Thông tin cần thời gian (ví dụ người vận hành nhập)" }]
+      ]
+    },
+    {
+      "tab": "dataitems",
+      "title": { "en": "Selected data items (Table 3)", "vi": "Data item chọn lọc (Bảng 3)" },
+      "head": [{ "en": "Name", "vi": "Tên" }, { "en": "Format", "vi": "Định dạng" }, { "en": "Meaning", "vi": "Ý nghĩa" }],
+      "rows": [
+        ["MDLN", "20", { "en": "Equipment model type, up to 20 bytes", "vi": "Loại model thiết bị, tối đa 20 byte" }],
+        ["SOFTREV", "20", { "en": "Software revision code, up to 20 bytes", "vi": "Mã phiên bản phần mềm, tối đa 20 byte" }],
+        ["COMMACK", "10", { "en": "Establish communications acknowledge, 1 byte: 0 = accepted, 4 = denied", "vi": "Xác nhận thiết lập truyền thông, 1 byte: 0 = chấp nhận, 4 = từ chối" }],
+        ["ONLACK", "10", { "en": "Acknowledge for ON-LINE request: 0 = accepted", "vi": "Xác nhận yêu cầu ON-LINE: 0 = chấp nhận" }],
+        ["SVID", "20, 3(), 5()", { "en": "Status variable ID", "vi": "Mã biến trạng thái" }],
+        ["SV", "0, 10, 11, 20, 21, 3(), …", { "en": "Status variable value (format depends on the variable)", "vi": "Giá trị biến trạng thái (định dạng tùy biến)" }],
+        ["ECID", "3(), 20, 5()", { "en": "Equipment constant ID", "vi": "Mã hằng số thiết bị" }],
+        ["CEID", "20, 3(), 5()", { "en": "Collection event ID", "vi": "Mã sự kiện thu thập" }],
+        ["ALCD", "10", { "en": "Alarm code byte: top bit 1 = set, 0 = cleared", "vi": "Byte mã cảnh báo: bit cao 1 = bật, 0 = tắt" }],
+        ["ALID", "3(), 5()", { "en": "Alarm identifier (equipment-specific number)", "vi": "Mã cảnh báo (số riêng của thiết bị)" }],
+        ["ALTX", "20", { "en": "Alarm text, up to 120 characters", "vi": "Văn bản cảnh báo, tối đa 120 ký tự" }],
+        ["MHEAD", "10", { "en": "Header of the message block in error", "vi": "Header của khối message lỗi" }],
+        ["SHEAD", "10", { "en": "Stored header tied to the transaction timer", "vi": "Header lưu gắn với timer giao dịch" }],
+        ["PPID", "10, 20", { "en": "Process program ID, up to 120 bytes", "vi": "Mã chương trình quy trình, tối đa 120 byte" }],
+        ["PPBODY", "10, 20, 3(), 5()", { "en": "Process program body", "vi": "Nội dung chương trình quy trình" }],
+        ["TRID", "20, 3(), 5()", { "en": "Trace request ID", "vi": "Mã yêu cầu trace" }],
+        ["RCMD", "20, 31, 51", { "en": "Remote command code", "vi": "Mã lệnh từ xa" }],
+        ["CPVAL", "10, 11, 20, 21, 3(), 5()", { "en": "Command parameter value", "vi": "Giá trị tham số lệnh" }],
+        ["OBJSPEC", "20", { "en": "Object specifier: text with an internal format, points to an object", "vi": "Object specifier: văn bản có cấu trúc nội bộ, trỏ tới một đối tượng" }],
+        ["OBJTYPE", "20, 5()", { "en": "Object type: identifies a group of objects", "vi": "Loại đối tượng: nhận diện một nhóm đối tượng" }],
+        ["OBJID", "20, 5()", { "en": "Object identifier", "vi": "Mã định danh đối tượng" }],
+        ["ATTRID", "20, 5()", { "en": "Attribute identifier for a type of object", "vi": "Mã thuộc tính của một loại đối tượng" }],
+        ["ATTRDATA", "0, 10, 20, 3(), 4(), 5()", { "en": "Attribute value", "vi": "Giá trị thuộc tính" }],
+        ["DATAID", "20, 3(), 5()", { "en": "Data ID that links an inquire to the multi-block message", "vi": "Mã dữ liệu nối yêu cầu inquire với message multi-block" }],
+        ["DATALENGTH", "3(), 5()", { "en": "Total bytes to be sent in a multi-block transfer", "vi": "Tổng số byte sẽ gửi trong truyền multi-block" }],
+        ["TIME", "20", { "en": "Time of day: 12 or 16 characters, or extended format", "vi": "Thời gian: 12 hoặc 16 ký tự, hoặc định dạng mở rộng" }]
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": { "en": "A primary message uses function 5. Which function is its reply?", "vi": "Một primary dùng function 5. Phản hồi của nó là function nào?" },
+      "options": { "en": ["Function 4", "Function 5", "Function 6", "Function 0"], "vi": ["Function 4", "Function 5", "Function 6", "Function 0"] },
+      "answer": 2,
+      "exp": { "en": "Primary functions are odd, and the reply is the next number (6). Function 0 is only for aborting.", "vi": "Primary luôn là số lẻ, phản hồi là số kế tiếp (6). Function 0 chỉ dùng để hủy." }
+    },
+    {
+      "q": { "en": "What is the single-block size limit in SECS-II?", "vi": "Giới hạn kích thước single-block trong SECS-II là bao nhiêu?" },
+      "options": { "en": ["80 bytes", "244 bytes", "1024 bytes", "65,535 bytes"], "vi": ["80 byte", "244 byte", "1024 byte", "65.535 byte"] },
+      "answer": 1,
+      "exp": { "en": "Messages up to 244 bytes are single-block; longer ones are multi-block.", "vi": "Message tối đa 244 byte là single-block; dài hơn là multi-block." }
+    },
+    {
+      "q": { "en": "In an item header, what does the length count for a list?", "vi": "Trong header item, độ dài của list đếm cái gì?" },
+      "options": { "en": ["Bytes", "Elements", "Characters", "Blocks"], "vi": ["Byte", "Phần tử", "Ký tự", "Khối"] },
+      "answer": 1,
+      "exp": { "en": "For a list, the length counts elements (items or lists). For items, it counts bytes.", "vi": "Với list, độ dài đếm phần tử (item hoặc list). Với item, đếm byte." }
+    },
+    {
+      "q": { "en": "Which stream and function does a conversation timeout use?", "vi": "Hội thoại hết timeout thì dùng stream và function nào?" },
+      "options": { "en": ["S9,F13", "S9,F9", "S1,F13", "S2,F41"], "vi": ["S9,F13", "S9,F9", "S1,F13", "S2,F41"] },
+      "answer": 0,
+      "exp": { "en": "S9,F13 is the Conversation Timeout message. S9,F9 is the transaction timer timeout.", "vi": "S9,F13 là message Conversation Timeout. S9,F9 là timeout của timer giao dịch." }
+    },
+    {
+      "q": { "en": "Which variable class is read-only and reported only in an event?", "vi": "Lớp biến nào chỉ đọc và chỉ được báo trong một sự kiện?" },
+      "options": { "en": ["Status variable", "Data variable", "Equipment constant", "Alarm"], "vi": ["Biến trạng thái", "Biến dữ liệu", "Hằng số thiết bị", "Cảnh báo"] },
+      "answer": 1,
+      "exp": { "en": "A data variable is valid when reported for a collection event. Status variables are always valid, and equipment constants can be set.", "vi": "Biến dữ liệu hợp lệ khi được báo cho một sự kiện thu thập. Biến trạng thái luôn hợp lệ, còn hằng số thiết bị có thể được đặt." }
+    },
+    {
+      "q": { "en": "Why does the host send S2,F35 before enabling an event?", "vi": "Vì sao host gửi S2,F35 trước khi bật một sự kiện?" },
+      "options": {
+        "en": ["To link reports to the event; links start disabled", "To reset the equipment", "To send the alarm text", "To open a data set"],
+        "vi": ["Để liên kết báo cáo với sự kiện; liên kết bắt đầu ở trạng thái tắt", "Để reset thiết bị", "Để gửi văn bản cảnh báo", "Để mở tập dữ liệu"]
+      },
+      "answer": 0,
+      "exp": { "en": "S2,F35 links reports to a CEID. Those links default to disabled until S2,F37 enables them.", "vi": "S2,F35 liên kết báo cáo với CEID. Liên kết mặc định tắt cho đến khi S2,F37 bật." }
+    }
+  ],
+  "flashcards": [
+    { "term": { "en": "SECS-II", "vi": "SECS-II" }, "def": { "en": "Message language and transaction rules between equipment and host (SEMI E5).", "vi": "Ngôn ngữ message và quy tắc giao dịch giữa thiết bị và host (SEMI E5)." } },
+    { "term": { "en": "Stream and function", "vi": "Stream và function" }, "def": { "en": "The two codes that identify a message: a topic (stream) and a specific message in it (function).", "vi": "Hai mã nhận diện một message: chủ đề (stream) và message cụ thể trong đó (function)." } },
+    { "term": { "en": "Primary / secondary", "vi": "Primary / secondary" }, "def": { "en": "Odd function is the primary; the next even function is its reply.", "vi": "Function lẻ là primary; function chẵn kế tiếp là phản hồi." } },
+    { "term": { "en": "Function 0", "vi": "Function 0" }, "def": { "en": "Abort transaction message in every stream; closes a transaction without an error.", "vi": "Message hủy giao dịch trong mọi stream; đóng giao dịch mà không gửi lỗi." } },
+    { "term": { "en": "Item", "vi": "Item" }, "def": { "en": "A data packet with a format byte, length bytes and a body.", "vi": "Gói dữ liệu có byte định dạng, byte độ dài và thân." } },
+    { "term": { "en": "List", "vi": "List" }, "def": { "en": "An ordered group of items or lists; its length counts elements.", "vi": "Nhóm có thứ tự các item hoặc list; độ dài đếm phần tử." } },
+    { "term": { "en": "Inquire / grant", "vi": "Inquire / grant" }, "def": { "en": "Permission step before a multi-block message is sent.", "vi": "Bước xin và cấp phép trước khi gửi message multi-block." } },
+    { "term": { "en": "SVID / DVID / ECID", "vi": "SVID / DVID / ECID" }, "def": { "en": "Identifiers of status variables, data variables and equipment constants.", "vi": "Mã của biến trạng thái, biến dữ liệu và hằng số thiết bị." } },
+    { "term": { "en": "CEID and RPTID", "vi": "CEID và RPTID" }, "def": { "en": "Collection event ID and report ID; reports are linked to events and enabled before they send.", "vi": "Mã sự kiện thu thập và mã báo cáo; báo cáo được liên kết với sự kiện và bật trước khi gửi." } },
+    { "term": { "en": "S9 errors", "vi": "Lỗi S9" }, "def": { "en": "Stream 9 messages the equipment sends when it cannot process a message or a timer expires.", "vi": "Message Stream 9 thiết bị gửi khi không xử lý được message hoặc timer hết hạn." } }
+  ],
+  "related": [
+    {
+      "id": "related-e5-e4",
+      "name": { "en": "SEMI E4 (SECS-I)", "vi": "SEMI E4 (SECS-I)" },
+      "desc": { "en": "The original transfer protocol for SECS-II; blocks and 10-byte headers.", "vi": "Giao thức truyền tải gốc cho SECS-II; khối và header 10 byte." }
+    },
+    {
+      "id": "related-e5-e37",
+      "name": { "en": "SEMI E37 (HSMS)", "vi": "SEMI E37 (HSMS)" },
+      "desc": { "en": "A TCP/IP transfer protocol that carries SECS-II messages.", "vi": "Giao thức truyền TCP/IP mang message SECS-II." }
+    },
+    {
+      "id": "related-e5-e39-1",
+      "name": { "en": "SEMI E39.1 (OSS over SECS-II)", "vi": "SEMI E39.1 (OSS qua SECS-II)" },
+      "desc": { "en": "Maps object services onto Stream 14 of this standard.", "vi": "Ánh xạ dịch vụ đối tượng lên Stream 14 của chuẩn này." }
+    },
+    {
+      "id": "related-e5-e30",
+      "name": { "en": "SEMI E30 (GEM)", "vi": "SEMI E30 (GEM)" },
+      "desc": { "en": "Defines the standard equipment model built on SECS-II messages.", "vi": "Định nghĩa mô hình thiết bị chuẩn xây trên message SECS-II." }
+    }
+  ]
+}

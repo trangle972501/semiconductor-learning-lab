@@ -1,0 +1,1647 @@
+{
+  "_readme": "Nội dung SEMI E40 (Processing Management: quản lý xử lý vật liệu bằng process job). Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng. Các hình (Figure 1 phân cấp công thức, Figure 2 và 3 luồng message, Figure 4 mô hình trạng thái) được vẽ lại bằng SVG trong js/semi.js theo đúng cấu trúc của bản gốc. Chuẩn con E40.1 (ánh xạ SECS-II) có parent = e40 trong index.json.",
+  "id": "e40",
+  "code": "SEMI E40",
+  "name": {
+    "en": "Processing Management · Process job",
+    "vi": "Quản lý xử lý · Process job"
+  },
+  "revision": "E40-0324 (source file SEMI-E040-00-0324); subordinate E40.1-1218 (Reapproved 0324)",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. The figures are redrawn from the original; check the SEMI E40 document for the exact wording of each requirement before implementing.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Các hình được vẽ lại từ bản gốc; hãy kiểm tra tài liệu SEMI E40 để có nguyên văn yêu cầu trước khi triển khai."
+  },
+  "tabs": [
+    "overview",
+    "hier",
+    "flow",
+    "pjstates",
+    "transitions",
+    "svctables",
+    "dictionary",
+    "attributes",
+    "compliance",
+    "quiz"
+  ],
+  "overview": {
+    "en": "Processing Management (SEMI E40) controls how a processing resource (an equipment or one process module) handles a specific material. The central object is the process job: created by a supervisor, it names the material, the recipe and the start mode, and it tracks the job through setup, processing, completion and abnormal ends such as stop or abort. E40 defines the states, the message flow and the services. It does not move material, and it does not define how to create recipes.",
+    "vi": "Quản lý xử lý (SEMI E40) quy định cách một resource xử lý (một thiết bị hoặc một module xử lý) xử lý một vật liệu cụ thể. Đối tượng trung tâm là process job: do supervisor tạo ra, nó nêu vật liệu, công thức và chế độ khởi động, rồi theo dõi job qua thiết lập, xử lý, hoàn tất và các kết thúc bất thường như stop hoặc abort. E40 định nghĩa các trạng thái, luồng message và dịch vụ. E40 không di chuyển vật liệu, và không định nghĩa cách tạo công thức."
+  },
+  "analogy": {
+    "en": "Think of a restaurant kitchen. The supervisor is the waiter who writes one order (the process job) with the dish (the recipe) and the table (the material). The kitchen (processing agent) prepares the station, cooks, reports when the dish is ready, and can cancel, pause or stop the order if needed.",
+    "vi": "Hãy hình dung bếp nhà hàng. Supervisor là nhân viên phục vụ ghi một phiếu gọi món (process job) với món ăn (công thức) và bàn (vật liệu). Bếp (processing agent) chuẩn bị bàn làm việc, nấu, báo khi món xong, và có thể hủy, tạm dừng hoặc dừng phiếu nếu cần."
+  },
+  "lessons": [
+    {
+      "id": "e40-purpose",
+      "title": {
+        "en": "1. Purpose and scope",
+        "vi": "1. Mục đích và phạm vi"
+      },
+      "body": {
+        "en": "<p>E40 supports automated processing management by discrete processing jobs. Its aim is to make sure the right recipe is applied to the right material, so that material is not misprocessed. The services are defined in terms of the concepts first, then down to messages, so they can be mapped onto different protocols (SECS-II is one, see E40.1).</p><p>Out of scope: receiving material into the processing area, sending it away, creating recipes or process programs, and the details of low-level control.</p>",
+        "vi": "<p>E40 hỗ trợ quản lý xử lý tự động theo các job xử lý rời rạc. Mục tiêu là bảo đảm đúng công thức được áp dụng cho đúng vật liệu, để vật liệu không bị xử lý sai. Dịch vụ được định nghĩa từ khái niệm trước, rồi xuống tới message, nên có thể ánh xạ lên nhiều giao thức (SECS-II là một, xem E40.1).</p><p>Ngoài phạm vi: nhận vật liệu vào khu xử lý, gửi vật liệu đi, tạo công thức hoặc chương trình quy trình, và chi tiết điều khiển mức thấp.</p>"
+      }
+    },
+    {
+      "id": "e40-resource",
+      "title": {
+        "en": "6. Overview: processing resource and processing agent",
+        "vi": "6. Tổng quan: processing resource và processing agent"
+      },
+      "body": {
+        "en": "<p>The <b>processing resource</b> is the entity that adds value to the material. It may be the process element of a cluster-tool module, or the whole stand-alone equipment. The <b>processing agent</b> is the provider of the processing services. The <b>supervisor</b> is the service user that creates and controls jobs.</p><p>E40 does not dictate how a supervisor is built. It only defines what the agent must do when it receives requests.</p>",
+        "vi": "<p><b>Processing resource</b> là thực thể làm tăng giá trị cho vật liệu. Nó có thể là phần xử lý của một module cluster tool, hoặc cả thiết bị độc lập. <b>Processing agent</b> là bên cung cấp dịch vụ xử lý. <b>Supervisor</b> là bên sử dụng dịch vụ, tạo và điều khiển job.</p><p>E40 không quy định cách xây supervisor. Chuẩn chỉ định nghĩa agent phải làm gì khi nhận yêu cầu.</p>"
+      }
+    },
+    {
+      "id": "e40-s7-1",
+      "title": {
+        "en": "7.1 Material processing model",
+        "vi": "7.1 Mô hình xử lý vật liệu"
+      },
+      "body": {
+        "en": "<p>Processing management makes sure the right processing is applied to a given material by a processing resource, through a process job. The job is a general supervisory control for automated material processing, whatever the process.</p><ul><li>It is assumed that, given the material and the recipe, the resource can reach the processing goals on its own.</li><li>E40 has no services for moving material. The service provider must still coordinate receiving and sending material with the equipment, so the system stays intact.</li></ul>",
+        "vi": "<p>Quản lý xử lý bảo đảm đúng xử lý được áp dụng cho một vật liệu cụ thể bởi một processing resource, thông qua process job. Job là điều khiển giám sát chung cho xử lý vật liệu tự động, bất kể quy trình là gì.</p><ul><li>Giả định là với vật liệu và công thức, resource có thể tự đạt mục tiêu xử lý.</li><li>E40 không có dịch vụ di chuyển vật liệu. Bên cung cấp dịch vụ vẫn phải phối hợp việc nhận và gửi vật liệu với thiết bị để hệ thống toàn vẹn.</li></ul>"
+      }
+    },
+    {
+      "id": "e40-s7-2",
+      "title": {
+        "en": "7.2 Process job",
+        "vi": "7.2 Process job"
+      },
+      "body": {
+        "en": "<p>The process job is a dynamic object created by the supervisor. It carries everything the resource needs to process the material once it arrives, with no more input from the supervisor.</p><ul><li><b>Up to four sequential phases:</b> pre-conditioning before arrival; preparation of material and resource; material processing; post-conditioning after departure.</li><li><b>Only processing is required,</b> and it is the only phase that alters the material.</li><li>E40 defines the services to create, control (pause, abort and so on) and track the job. Low-level control stays application-specific.</li><li>The material may be single items, or a container such as a cassette of wafers.</li><li>The job lifetime can start before the material arrives and end after it leaves. Pre- and post-conditioning are optional.</li><li><b>Queuing</b> lets the resource accept several jobs in advance, kept in creation order. Execution order can matter, for example for consecutive jobs. Queuing is optional.</li></ul>",
+        "vi": "<p>Process job là đối tượng động do supervisor tạo ra. Nó chứa mọi thông tin resource cần để xử lý vật liệu khi vật liệu đến, mà không cần supervisor can thiệp thêm.</p><ul><li><b>Tối đa bốn giai đoạn tuần tự:</b> tiền xử lý resource trước khi vật liệu đến; chuẩn bị vật liệu và resource; xử lý vật liệu; hậu xử lý resource sau khi vật liệu rời đi.</li><li><b>Chỉ xử lý là bắt buộc,</b> và là giai đoạn duy nhất làm thay đổi vật liệu.</li><li>E40 định nghĩa dịch vụ để tạo, điều khiển (pause, abort...) và theo dõi job. Điều khiển mức thấp để cho ứng dụng quyết định.</li><li>Vật liệu có thể là từng phần tử, hoặc một container như cassette wafer.</li><li>Vòng đời job có thể bắt đầu trước khi vật liệu đến và kết thúc sau khi vật liệu rời đi. Tiền và hậu xử lý là tùy chọn.</li><li><b>Xếp hàng (queuing)</b> cho phép resource nhận trước nhiều job, xếp theo thứ tự tạo. Thứ tự thực hiện có thể quan trọng, ví dụ với job liên tiếp. Xếp hàng là tùy chọn.</li></ul>"
+      }
+    },
+    {
+      "id": "e40-s7-3",
+      "title": {
+        "en": "7.3 Relation to material movement",
+        "vi": "7.3 Quan hệ với di chuyển vật liệu"
+      },
+      "body": {
+        "en": "<p>Processing needs the material to be present, and the material can leave only after processing is complete. If pre- and post-conditioning are used, they must be synchronized with material movement. The equipment keeps material transfer and processing consistent. Moving material is handled by other SEMI standards.</p>",
+        "vi": "<p>Xử lý cần vật liệu có mặt, và vật liệu chỉ rời đi sau khi xử lý xong. Nếu dùng tiền và hậu xử lý, chúng phải đồng bộ với việc di chuyển vật liệu. Thiết bị giữ cho việc truyền vật liệu và xử lý nhất quán. Việc di chuyển vật liệu do các chuẩn SEMI khác đảm nhiệm.</p>"
+      }
+    },
+    {
+      "id": "e40-s7-4",
+      "title": {
+        "en": "7.4 Processing description",
+        "vi": "7.4 Mô tả xử lý"
+      },
+      "body": {
+        "en": "<p>The job points to a processing description, which is either a <b>process recipe</b> (SEMI E42) or a <b>process program</b> (SEMI E30). The identifier must be unique within the processing agent, and the content must suit both the resource and the material type. Creating and managing recipes is outside E40.</p>",
+        "vi": "<p>Job trỏ tới một mô tả xử lý, là <b>công thức xử lý (process recipe)</b> (SEMI E42) hoặc <b>chương trình xử lý (process program)</b> (SEMI E30). Mã phải duy nhất trong phạm vi processing agent, và nội dung phải phù hợp với resource và loại vật liệu. Việc tạo và quản lý công thức nằm ngoài E40.</p>"
+      }
+    },
+    {
+      "id": "e40-s7-5",
+      "title": {
+        "en": "7.5 Process tuning and recipe variables",
+        "vi": "7.5 Hiệu chỉnh xử lý và biến công thức"
+      },
+      "body": {
+        "en": "<p>Feedforward and feedback between steps helps keep processes stable. E40 offers only a simple tuning mechanism, which can be extended. Tuning is optional.</p><ul><li><b>RecipeID only:</b> accepts the recipe identifier and nothing else.</li><li><b>RecipeID and Variables (VariableTuning):</b> at job creation, sends a list of variable names and values that set variables in the recipe. Each name must be an exposed variable, and each value must lie inside that variable's range.</li><li>Parameter names (RecipeVarName) use the object specifier notation of E39. A parameter in a complex cluster-tool recipe is written like <code>Erma&gt;AB&gt;BB&gt;CB&gt;DB&gt;</code>, which is unambiguous. If a name is already unambiguous, the short name can be used.</li></ul>",
+        "vi": "<p>Phản hồi thuận (feedforward) và phản hồi ngược (feedback) giữa các bước giúp quy trình ổn định. E40 chỉ cung cấp cơ chế hiệu chỉnh đơn giản, có thể mở rộng. Hiệu chỉnh là tùy chọn.</p><ul><li><b>Chỉ RecipeID:</b> nhận mã công thức, không có gì khác.</li><li><b>RecipeID và biến (VariableTuning):</b> khi tạo job, gửi danh sách tên biến và giá trị để đặt biến trong công thức. Mỗi tên phải là biến được công khai, và mỗi giá trị phải nằm trong khoảng của biến đó.</li><li>Tên tham số (RecipeVarName) dùng ký hiệu object specifier của E39. Tham số trong công thức cluster tool phức tạp được viết như <code>Erma&gt;AB&gt;BB&gt;CB&gt;DB&gt;</code>, để không nhầm lẫn. Nếu tên đã rõ ràng, có thể dùng tên ngắn.</li></ul>"
+      }
+    },
+    {
+      "id": "e40-s7-5b",
+      "title": {
+        "en": "7.5 Figure 1: cluster-tool recipe hierarchy",
+        "vi": "7.5 Hình 1: phân cấp công thức cluster tool"
+      },
+      "body": {
+        "en": "<p>Figure 1 (in the Recipe hierarchy tab) shows a typical cluster-tool recipe hierarchy: Sequence, Sequence Step, Process Recipe, Process Step and Process Parameter. Each level can contain several items at the same level, such as SS AA and SS AC. The example parameter DB is reached through Erma &gt; AB &gt; BB &gt; CB &gt; DB.</p>",
+        "vi": "<p>Hình 1 (tab Phân cấp công thức) cho thấy phân cấp công thức cluster tool điển hình: Sequence, Sequence Step, Process Recipe, Process Step và Process Parameter. Mỗi cấp có thể có nhiều phần tử cùng cấp, như SS AA và SS AC. Tham số ví dụ DB được truy cập qua Erma &gt; AB &gt; BB &gt; CB &gt; DB.</p>"
+      }
+    },
+    {
+      "id": "e40-s7-6",
+      "title": {
+        "en": "7.6 Material groups",
+        "vi": "7.6 Nhóm vật liệu"
+      },
+      "body": {
+        "en": "<p>One job can control a group of material, if all of it is of one type and processed the same way. Rules for a group:</p><ul><li>The whole group must arrive before processing starts.</li><li>No material may leave until processing of the whole group is complete.</li></ul><p>Two common cases: a cassette of wafers that arrives together, where processing can start only after the cassette has arrived, and all wafers must finish before the cassette leaves; and a cluster-tool batch module that receives wafers one by one, starts when all the job's wafers are present, and sends them after processing.</p>",
+        "vi": "<p>Một job có thể điều khiển một nhóm vật liệu, nếu tất cả cùng loại và được xử lý giống nhau. Quy tắc cho nhóm:</p><ul><li>Cả nhóm phải đến trước khi xử lý bắt đầu.</li><li>Không vật liệu nào được rời đi cho tới khi xử lý xong cả nhóm.</li></ul><p>Hai trường hợp phổ biến: một cassette wafer đến cùng nhau, xử lý chỉ bắt đầu sau khi cassette đến, và mọi wafer phải xong trước khi cassette rời đi; và một module batch của cluster tool nhận từng wafer, bắt đầu khi đủ wafer của job, rồi gửi đi sau khi xử lý.</p>"
+      }
+    },
+    {
+      "id": "e40-s7-7",
+      "title": {
+        "en": "7.7 Concurrent process jobs",
+        "vi": "7.7 Job đồng thời"
+      },
+      "body": {
+        "en": "<p>Concurrent jobs are several jobs active at the same time, not queued. Some equipment, such as a carousel cluster-tool module, needs one job per wafer, even when the wafers are processed the same way, so each wafer can be controlled and tracked separately.</p><ul><li>Concurrent jobs are logically independent, and each has its own identifier.</li><li>One material cannot belong to two active jobs at once.</li><li>Hardware and resource availability can still link concurrent jobs.</li></ul>",
+        "vi": "<p>Job đồng thời là nhiều job cùng hoạt động, không xếp hàng. Một số thiết bị, như module cluster tool kiểu carousel, cần một job cho mỗi wafer dù các wafer được xử lý giống nhau, để mỗi wafer được điều khiển và theo dõi riêng.</p><ul><li>Job đồng thời độc lập về mặt logic, mỗi job có mã riêng.</li><li>Một vật liệu không thể thuộc hai job đang hoạt động cùng lúc.</li><li>Tài nguyên và phần cứng thiết bị vẫn có thể liên kết các job đồng thời.</li></ul>"
+      }
+    },
+    {
+      "id": "e40-s7-8",
+      "title": {
+        "en": "7.8 Consecutive process jobs",
+        "vi": "7.8 Job liên tiếp"
+      },
+      "body": {
+        "en": "<p>Consecutive jobs are several jobs applied to material while it stays in the resource. Jobs for the same material keep the order they arrived in. A job becomes active when the previous one finishes processing.</p><ul><li>A normal job covers all processing in one visit, for example every step of a cluster tool.</li><li>Sometimes further jobs must act on material without it leaving. A later job never interrupts an earlier one.</li><li>The earlier job ends as soon as its active processing is done, even though the material is still inside. The later job then supersedes it, so the material belongs to one active job at a time.</li></ul>",
+        "vi": "<p>Job liên tiếp là nhiều job được áp dụng cho vật liệu khi nó còn ở trong resource. Các job cho cùng vật liệu giữ thứ tự chúng đến. Một job trở nên hoạt động khi job trước xử lý xong.</p><ul><li>Một job bình thường bao gồm toàn bộ xử lý trong một lần vào, ví dụ mọi bước của cluster tool.</li><li>Đôi khi cần job tiếp theo tác động lên vật liệu mà không để nó rời đi. Job sau không bao giờ làm gián đoạn job trước.</li><li>Job trước kết thúc ngay khi xử lý chủ động xong, dù vật liệu vẫn còn bên trong. Job sau sau đó thay thế nó, nên vật liệu chỉ thuộc một job đang hoạt động tại một thời điểm.</li></ul>"
+      }
+    },
+    {
+      "id": "e40-s7-9",
+      "title": {
+        "en": "7.9 Process job without material",
+        "vi": "7.9 Job không có vật liệu"
+      },
+      "body": {
+        "en": "<p>E40 is mainly for material processing, but a job may also run on a resource that holds no material. This is used to condition the resource itself. Such a job has the usual control behaviour, except that it does not wait for material to arrive, and it ends when active processing ends. Support for this is optional.</p>",
+        "vi": "<p>E40 chủ yếu dành cho xử lý vật liệu, nhưng một job cũng có thể chạy trên resource không có vật liệu. Cách này dùng để điều kiện hóa chính resource. Job này có hành vi điều khiển thông thường, ngoại trừ việc không chờ vật liệu đến, và kết thúc khi xử lý chủ động xong. Hỗ trợ điều này là tùy chọn.</p>"
+      }
+    },
+    {
+      "id": "e40-s8-1",
+      "title": {
+        "en": "8.1 Behavior overview",
+        "vi": "8.1 Tổng quan hành vi"
+      },
+      "body": {
+        "en": "<p>Section 8 describes the communication between the supervisor and the processing resource at a high level, with a focus on concepts. Message details are in section 10 (Messaging Services), and the SECS-II mapping is in E40.1.</p>",
+        "vi": "<p>Mục 8 mô tả giao tiếp giữa supervisor và processing resource ở mức cao, tập trung vào khái niệm. Chi tiết message nằm ở mục 10 (Dịch vụ message), còn ánh xạ SECS-II nằm ở E40.1.</p>"
+      }
+    },
+    {
+      "id": "e40-s8-2",
+      "title": {
+        "en": "8.2.1 Normal control messages",
+        "vi": "8.2.1 Message điều khiển thông thường"
+      },
+      "body": {
+        "en": "<p>The normal flow (Figure 2, Message flow tab) has six messages:</p><ol><li><b>PR Job Create</b> (supervisor to agent): the request gives the material, the recipe, and optionally manual start. The agent checks it before it replies: parameters must be complete and legal, recipe variables must be in range, and, if queuing is supported, the agent may also check whether it can receive the material. The agent sets the start attribute if automatic start is requested. The request can be queued, or rejected if the agent is busy with no queue or the queue is full.</li><li><b>PR Job Create Acknowledge</b>: accepted or rejected, with error codes and text if rejected.</li><li><b>PR Job Setup</b>: the job is active and setting up. It may have been queued or just created. If material is not yet present, the agent does any pre-conditioning and waits. When all the material has arrived, the agent prepares it and starts processing automatically if the start attribute is set.</li><li><b>PR Job Processing</b>: material processing has started.</li><li><b>PR Job Processing Complete</b>: processing is done and the material can be removed.</li><li><b>PR Job Complete</b>: the job is complete once processing is done, the material has left and any post-conditioning is finished. It is also sent when a job ends abnormally, with the success or failure and any error codes.</li></ol>",
+        "vi": "<p>Luồng thông thường (Hình 2, tab Luồng message) có sáu message:</p><ol><li><b>PR Job Create</b> (supervisor gửi agent): yêu cầu gồm vật liệu, công thức và tùy chọn khởi động thủ công. Agent kiểm tra trước khi trả lời: tham số phải đầy đủ và hợp lệ, biến công thức phải nằm trong khoảng, và nếu hỗ trợ xếp hàng thì agent cũng có thể kiểm tra xem có nhận được vật liệu không. Agent đặt thuộc tính khởi động nếu yêu cầu khởi động tự động. Yêu cầu có thể được xếp hàng, hoặc bị từ chối nếu agent bận mà không có hàng đợi hoặc hàng đợi đầy.</li><li><b>PR Job Create Acknowledge</b>: chấp nhận hoặc từ chối, kèm mã lỗi và lý do nếu từ chối.</li><li><b>PR Job Setup</b>: job đã hoạt động và đang thiết lập. Job có thể đã nằm trong hàng đợi hoặc vừa được tạo. Nếu vật liệu chưa có mặt, agent thực hiện tiền xử lý và chờ. Khi đủ vật liệu, agent chuẩn bị và tự bắt đầu xử lý nếu thuộc tính khởi động được đặt.</li><li><b>PR Job Processing</b>: bắt đầu xử lý vật liệu.</li><li><b>PR Job Processing Complete</b>: xử lý xong và vật liệu có thể lấy ra.</li><li><b>PR Job Complete</b>: job hoàn tất khi xử lý xong, vật liệu đã rời đi và hậu xử lý (nếu có) đã xong. Message này cũng được gửi khi job kết thúc bất thường, kèm kết quả thành công hay thất bại và mã lỗi.</li></ol>"
+      }
+    },
+    {
+      "id": "e40-s8-3",
+      "title": {
+        "en": "8.2.2 Informational events",
+        "vi": "8.2.2 Sự kiện thông tin"
+      },
+      "body": {
+        "en": "<p>These are collection events, which the supervisor may use to follow the job. The supervisor chooses one style for them, either E30 or E40, and only one. Some are optional.</p><ul><li><b>Waiting for Material:</b> sent during setup, after pre-conditioning is done, when the job cannot proceed until material arrives. It is not sent if a control job is attached to the process job. Minimum data: the job ID and a timestamp.</li><li><b>State Change:</b> sent for every transition in the state model. Minimum data: the job ID, the job state and a timestamp.</li></ul><p>Event messages are useful but not essential. The supervisor may turn off the ones it does not need, using a method that depends on the style.</p>",
+        "vi": "<p>Đây là các collection event, supervisor có thể dùng để theo dõi job. Supervisor chọn một kiểu cho chúng, hoặc E30 hoặc E40, và chỉ một kiểu. Một số là tùy chọn.</p><ul><li><b>Waiting for Material:</b> gửi trong lúc thiết lập, sau khi tiền xử lý xong, khi job chưa thể tiếp tục cho tới khi vật liệu đến. Không gửi nếu có control job gắn với process job. Dữ liệu tối thiểu: mã job và thời gian.</li><li><b>State Change:</b> gửi cho mọi chuyển trạng thái trong mô hình. Dữ liệu tối thiểu: mã job, trạng thái job và thời gian.</li></ul><p>Sự kiện là hữu ích nhưng không bắt buộc. Supervisor có thể tắt các sự kiện không cần, theo cách tùy kiểu.</p>"
+      }
+    },
+    {
+      "id": "e40-s8-4",
+      "title": {
+        "en": "8.2.3 Extended commands",
+        "vi": "8.2.3 Lệnh mở rộng"
+      },
+      "body": {
+        "en": "<p>The extended messages add abort, stop, cancel, pause, resume and manual start. <b>Abort is the only extended command required.</b></p><ul><li><b>Abort:</b> end the job as fast as possible when serious trouble appears, even if material may be left in an unknown state. It takes precedence over stop, cancel and pause. On a queued job it acts like cancel. Recovery may be needed afterwards, and substrates may have to be removed.</li><li><b>Stop:</b> end the job in order, at the next safe point, so each material is either fully processed or not processed at all. Stop ends the job, so continuing needs a new job. If the same job must continue, use pause and resume instead. On a queued job it acts like cancel.</li><li><b>Cancel:</b> remove a job that has not become active (for example to reschedule it). It has no physical effect. An active job cannot be cancelled.</li><li><b>Pause:</b> move to the next safe point where activity can resume, then stop. Resume continues the paused activity. A paused job can also be aborted or stopped, and a stop may act like a resume so that material ends in a clean state.</li><li><b>Manual start:</b> if the job was created with automatic start off, the agent waits in WAITING FOR START until the supervisor sends Start Process. The agent then acknowledges and processing begins. The start can be sent any time after creation. WAITING FOR START is a safe state: if the job is stopped or aborted there, material has not been altered.</li></ul>",
+        "vi": "<p>Các message mở rộng bổ sung abort, stop, cancel, pause, resume và khởi động thủ công. <b>Abort là lệnh mở rộng duy nhất bắt buộc.</b></p><ul><li><b>Abort:</b> kết thúc job nhanh nhất khi có sự cố nghiêm trọng, dù vật liệu có thể rơi vào trạng thái không xác định. Abort có ưu tiên hơn stop, cancel và pause. Với job đang xếp hàng, abort hoạt động như cancel. Có thể cần khôi phục lỗi sau đó, và wafer có thể phải lấy ra.</li><li><b>Stop:</b> kết thúc job có trật tự, tại điểm an toàn kế tiếp, để mỗi vật liệu hoặc được xử lý đầy đủ hoặc không xử lý. Stop kết thúc job nên muốn tiếp tục cần job mới. Nếu cần tiếp tục chính job đó, dùng pause và resume. Với job đang xếp hàng, stop hoạt động như cancel.</li><li><b>Cancel:</b> gỡ một job chưa hoạt động (ví dụ để lên lịch lại). Không có tác động vật lý. Job đang hoạt động không thể cancel.</li><li><b>Pause:</b> dừng tại điểm an toàn kế tiếp, nơi có thể tiếp tục, rồi ngừng hoạt động. Resume tiếp tục hoạt động đã tạm dừng. Job đã tạm dừng cũng có thể abort hoặc stop, và stop có thể hoạt động như resume để vật liệu kết thúc ở trạng thái sạch.</li><li><b>Khởi động thủ công:</b> nếu job được tạo với khởi động tự động tắt, agent chờ ở WAITING FOR START cho tới khi supervisor gửi Start Process. Sau đó agent xác nhận và xử lý bắt đầu. Lệnh start có thể gửi bất cứ lúc nào sau khi tạo. WAITING FOR START là trạng thái an toàn: nếu job bị stop hoặc abort ở đó, vật liệu chưa bị thay đổi.</li></ul>"
+      }
+    },
+    {
+      "id": "e40-s8-5",
+      "title": {
+        "en": "8.3 State model summary",
+        "vi": "8.3 Tóm tắt mô hình trạng thái"
+      },
+      "body": {
+        "en": "<p>The job is transient: it is created on request, executes, and is then deleted. It usually spans the time from shortly before material arrives until shortly after it leaves. Key states (Figure 4, State model tab; transitions in the Transitions tab):</p><ul><li><b>QUEUED/POOLED:</b> accepted, waiting to run. Every job passes through here.</li><li><b>ACTIVE</b> is the parent of all states where the job is running. <b>EXECUTING</b> is the parent of setup and processing: <b>SETTING UP</b> (pre-conditioning, waiting for material), <b>WAITING FOR START</b> (ready, waiting for a manual start, a safe state), and <b>PROCESSING</b> (the actual material processing).</li><li><b>PAUSE</b> groups <b>PAUSING</b> (going to a safe point) and <b>PAUSED</b> (all activity has stopped, awaiting resume, stop or abort).</li><li><b>STOPPING</b> and <b>ABORTING</b> are the ends in progress.</li><li><b>POST ACTIVE</b> is the final group: <b>PROCESS COMPLETE</b> (all material processed, post-conditioning still to do), <b>STOPPED</b> (stop finished and material safe) and <b>ABORTED</b> (abort finished, with recovery as needed).</li></ul><p>Note: when a job is superseded on the same material, the first job's Process Complete ends at once if no post-conditioning is needed. Otherwise the second job waits in the queue.</p>",
+        "vi": "<p>Job là đối tượng tạm thời: được tạo theo yêu cầu, thực thi, rồi bị xóa. Nó thường kéo dài từ ngay trước khi vật liệu đến cho tới ngay sau khi vật liệu rời đi. Các trạng thái chính (Hình 4, tab Mô hình trạng thái; chuyển trạng thái trong tab Chuyển trạng thái):</p><ul><li><b>QUEUED/POOLED:</b> đã chấp nhận, chờ chạy. Mọi job đều đi qua đây.</li><li><b>ACTIVE</b> là nhóm cha của mọi trạng thái khi job đang chạy. <b>EXECUTING</b> là cha của thiết lập và xử lý: <b>SETTING UP</b> (tiền xử lý, chờ vật liệu), <b>WAITING FOR START</b> (sẵn sàng, chờ khởi động thủ công, một trạng thái an toàn), và <b>PROCESSING</b> (xử lý vật liệu thực sự).</li><li><b>PAUSE</b> gồm <b>PAUSING</b> (đang về điểm an toàn) và <b>PAUSED</b> (mọi hoạt động đã dừng, chờ resume, stop hoặc abort).</li><li><b>STOPPING</b> và <b>ABORTING</b> là các trạng thái kết thúc đang diễn ra.</li><li><b>POST ACTIVE</b> là nhóm cuối: <b>PROCESS COMPLETE</b> (đã xử lý hết vật liệu, còn hậu xử lý), <b>STOPPED</b> (stop xong và vật liệu an toàn) và <b>ABORTED</b> (abort xong, có khôi phục nếu cần).</li></ul><p>Lưu ý: khi một job bị thay thế trên cùng vật liệu, Process Complete của job trước kết thúc ngay nếu không cần hậu xử lý. Nếu cần hậu xử lý, job thứ hai phải chờ trong hàng đợi.</p>"
+      }
+    },
+    {
+      "id": "e40-objects",
+      "title": {
+        "en": "9. The process job object and its attributes",
+        "vi": "9. Đối tượng process job và thuộc tính"
+      },
+      "body": {
+        "en": "<p>The process job is the only standard object in E40. It is identified by PRJobID, which is also its ObjID. Its attributes are read with GetAttr and, where allowed, changed with SetAttr (Object Services, E39). Key attributes are the state (PRJobState), the material list, the material type, the start mode, the recipe method, the recipe ID and the recipe variables. The job is deleted automatically when it completes.</p>",
+        "vi": "<p>Process job là đối tượng chuẩn duy nhất của E40. Nó được nhận diện bằng PRJobID, cũng là ObjID. Các thuộc tính đọc bằng GetAttr và, khi được phép, đổi bằng SetAttr (Dịch vụ đối tượng, E39). Thuộc tính chính gồm trạng thái (PRJobState), danh sách vật liệu, loại vật liệu, chế độ khởi động, phương pháp công thức, mã công thức và biến công thức. Job tự động bị xóa khi hoàn tất.</p>"
+      }
+    },
+    {
+      "id": "e40-variables",
+      "title": {
+        "en": "11. Variables and well-known names",
+        "vi": "11. Biến và tên chuẩn"
+      },
+      "body": {
+        "en": "<p>All attributes of the process job can be included in event reports. The most useful are PRJobID, PRJobState, RecID, the recipe variables and the material list. Implementers may pick any names, but E40 defines well-known names that make equipment easier to compare. For attributes the form is <code>E40:ProcessJob:AttributeName</code>. For state transitions it is <code>E40:ProcessJob:NNN:FromState-ToState</code>, with NNN as the three-digit transition number.</p>",
+        "vi": "<p>Mọi thuộc tính của process job có thể đưa vào báo cáo sự kiện. Các thuộc tính hữu ích nhất là PRJobID, PRJobState, RecID, biến công thức và danh sách vật liệu. Nhà triển khai có thể đặt tên tùy ý, nhưng E40 định nghĩa tên chuẩn để thiết bị dễ so sánh. Với thuộc tính, dạng tên là <code>E40:ProcessJob:TenThuocTinh</code>. Với chuyển trạng thái, dạng tên là <code>E40:ProcessJob:NNN:TrangThaiDi-TrangThaiDen</code>, với NNN là số chuyển trạng thái ba chữ số.</p>"
+      }
+    },
+    {
+      "id": "e40-compliance",
+      "title": {
+        "en": "13. Compliance: fundamental and optional",
+        "vi": "13. Tuân thủ: bắt buộc và tùy chọn"
+      },
+      "body": {
+        "en": "<p>Every agent must support a fundamental set: create and run one job for one identified material and a unique recipe; report success or failure (complete, partial, or not processed); support Abort at all times; keep the required job attributes; and reject requests with missing or invalid parameters, or with capabilities it does not support. Queuing, stop, pause, manual start, tuning, material groups, concurrent and consecutive jobs, and the extra create services are optional.</p>",
+        "vi": "<p>Mọi agent phải hỗ trợ tập bắt buộc: tạo và chạy một job cho một vật liệu xác định và một công thức duy nhất; báo thành công hay thất bại (hoàn tất, một phần, hoặc không xử lý); hỗ trợ Abort mọi lúc; giữ các thuộc tính job bắt buộc; và từ chối yêu cầu thiếu hoặc sai tham số, hoặc yêu cầu khả năng không hỗ trợ. Xếp hàng, stop, pause, khởi động thủ công, hiệu chỉnh, nhóm vật liệu, job đồng thời và liên tiếp, và các dịch vụ tạo mở rộng đều là tùy chọn.</p>"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "tab": "transitions",
+      "title": {
+        "en": "Process job state transitions (Table 1)",
+        "vi": "Chuyển trạng thái process job (Bảng 1)"
+      },
+      "head": [
+        {
+          "en": "#",
+          "vi": "#"
+        },
+        {
+          "en": "From state",
+          "vi": "Từ trạng thái"
+        },
+        {
+          "en": "Trigger",
+          "vi": "Điều kiện kích hoạt"
+        },
+        {
+          "en": "To state",
+          "vi": "Đến trạng thái"
+        },
+        {
+          "en": "Action",
+          "vi": "Hành động"
+        }
+      ],
+      "rows": [
+        [
+          "1",
+          "(none)",
+          {
+            "en": "Agent accepts a create request",
+            "vi": "Agent nhận yêu cầu tạo"
+          },
+          "QUEUED/POOLED",
+          {
+            "en": "Place job in the queue/pool; acknowledge creation",
+            "vi": "Đặt job vào hàng đợi/pool; xác nhận tạo"
+          }
+        ],
+        [
+          "2",
+          "QUEUED/POOLED",
+          {
+            "en": "Resource allocated to the job",
+            "vi": "Resource được cấp cho job"
+          },
+          "SETTING UP",
+          {
+            "en": "Remove from queue; send PR Job Setup; do pre-conditioning; on material arrival do preparation",
+            "vi": "Gỡ khỏi hàng đợi; gửi PR Job Setup; tiền xử lý; khi vật liệu đến thì chuẩn bị"
+          }
+        ],
+        [
+          "3",
+          "SETTING UP",
+          {
+            "en": "Material present, resource ready, PRProcessStart not set",
+            "vi": "Có vật liệu, resource sẵn sàng, PRProcessStart chưa đặt"
+          },
+          "WAITING FOR START",
+          {
+            "en": "Send PR Job Waiting for Start",
+            "vi": "Gửi PR Job Waiting for Start"
+          }
+        ],
+        [
+          "4",
+          "SETTING UP",
+          {
+            "en": "Material present and ready, PRProcessStart set",
+            "vi": "Vật liệu có và sẵn sàng, PRProcessStart được đặt"
+          },
+          "PROCESSING",
+          {
+            "en": "Send PR Job Processing",
+            "vi": "Gửi PR Job Processing"
+          }
+        ],
+        [
+          "5",
+          "WAITING FOR START",
+          {
+            "en": "Start Process command received",
+            "vi": "Nhận lệnh Start Process"
+          },
+          "PROCESSING",
+          {
+            "en": "Send PR Job Processing",
+            "vi": "Gửi PR Job Processing"
+          }
+        ],
+        [
+          "6",
+          "PROCESSING",
+          {
+            "en": "Material processing completed",
+            "vi": "Hoàn tất xử lý vật liệu"
+          },
+          "PROCESS COMPLETE",
+          {
+            "en": "Send PR Job Processing Complete; do post-conditioning; wait for material departure",
+            "vi": "Gửi PR Job Processing Complete; hậu xử lý; chờ vật liệu rời đi"
+          }
+        ],
+        [
+          "7",
+          {
+            "en": "Any POST ACTIVE substate",
+            "vi": "Bất kỳ trạng thái POST ACTIVE"
+          },
+          {
+            "en": "Material departs, or job replaced by another job on the same material (no control job)",
+            "vi": "Vật liệu rời đi, hoặc job bị thay bởi job khác trên cùng vật liệu (không có control job)"
+          },
+          {
+            "en": "(extinction)",
+            "vi": "(bị hủy bỏ)"
+          },
+          {
+            "en": "Send PR Job Complete; delete the job",
+            "vi": "Gửi PR Job Complete; xóa job"
+          }
+        ],
+        [
+          "8",
+          "EXECUTING",
+          {
+            "en": "Pause command, or internal pause",
+            "vi": "Lệnh Pause, hoặc pause nội bộ"
+          },
+          "PAUSING",
+          {
+            "en": "Pause at the first convenient point",
+            "vi": "Tạm dừng tại điểm thuận tiện đầu tiên"
+          }
+        ],
+        [
+          "9",
+          "PAUSING",
+          {
+            "en": "Job is paused",
+            "vi": "Job đã tạm dừng"
+          },
+          "PAUSED",
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          "10",
+          "PAUSE",
+          {
+            "en": "Resume",
+            "vi": "Resume"
+          },
+          "EXECUTING",
+          {
+            "en": "Resume the paused activity (history H)",
+            "vi": "Tiếp tục hoạt động đã tạm dừng (lịch sử H)"
+          }
+        ],
+        [
+          "11",
+          "EXECUTING",
+          {
+            "en": "Stop command, or internal stop",
+            "vi": "Lệnh Stop, hoặc stop nội bộ"
+          },
+          "STOPPING",
+          {
+            "en": "Stop the current activity at the first convenient point",
+            "vi": "Dừng hoạt động hiện tại tại điểm thuận tiện đầu tiên"
+          }
+        ],
+        [
+          "12",
+          "PAUSE",
+          {
+            "en": "Stop command, or internal stop",
+            "vi": "Lệnh Stop, hoặc stop nội bộ"
+          },
+          "STOPPING",
+          {
+            "en": "Stop the current activity at the first convenient point",
+            "vi": "Dừng hoạt động hiện tại tại điểm thuận tiện đầu tiên"
+          }
+        ],
+        [
+          "13",
+          "EXECUTING",
+          {
+            "en": "Abort command, or internal abort",
+            "vi": "Lệnh Abort, hoặc abort nội bộ"
+          },
+          "ABORTING",
+          {
+            "en": "Terminate the current activity immediately",
+            "vi": "Kết thúc hoạt động hiện tại ngay lập tức"
+          }
+        ],
+        [
+          "14",
+          "STOPPING",
+          {
+            "en": "Abort command, or internal abort",
+            "vi": "Lệnh Abort, hoặc abort nội bộ"
+          },
+          "ABORTING",
+          {
+            "en": "Terminate the current activity immediately",
+            "vi": "Kết thúc hoạt động hiện tại ngay lập tức"
+          }
+        ],
+        [
+          "15",
+          "PAUSE",
+          {
+            "en": "Abort command, or internal abort",
+            "vi": "Lệnh Abort, hoặc abort nội bộ"
+          },
+          "ABORTING",
+          {
+            "en": "Terminate the current activity immediately",
+            "vi": "Kết thúc hoạt động hiện tại ngay lập tức"
+          }
+        ],
+        [
+          "16",
+          "ABORTING",
+          {
+            "en": "Abort procedure completed",
+            "vi": "Thủ tục abort hoàn tất"
+          },
+          "ABORTED",
+          {
+            "en": "Some equipment moves substrates to a safe place as part of recovery",
+            "vi": "Một số thiết bị chuyển wafer đến nơi an toàn như một phần khôi phục"
+          }
+        ],
+        [
+          "17",
+          "STOPPING",
+          {
+            "en": "Stop procedure completed, material safe",
+            "vi": "Thủ tục stop hoàn tất, vật liệu an toàn"
+          },
+          "STOPPED",
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          "18",
+          "QUEUED/POOLED",
+          {
+            "en": "Cancel, Abort or Stop command received",
+            "vi": "Nhận lệnh Cancel, Abort hoặc Stop"
+          },
+          {
+            "en": "(none)",
+            "vi": "(không có)"
+          },
+          {
+            "en": "Remove from queue/pool; send PR Job Complete; delete the job",
+            "vi": "Gỡ khỏi hàng đợi/pool; gửi PR Job Complete; xóa job"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "svctables",
+      "title": {
+        "en": "Service list (Table 4)",
+        "vi": "Danh sách dịch vụ (Bảng 4)"
+      },
+      "head": [
+        {
+          "en": "Service",
+          "vi": "Dịch vụ"
+        },
+        "Type",
+        {
+          "en": "Purpose",
+          "vi": "Mục đích"
+        }
+      ],
+      "rows": [
+        [
+          "PRGetAllJobs",
+          "R",
+          {
+            "en": "List the jobs and their states that have not completed",
+            "vi": "Liệt kê các job chưa hoàn tất cùng trạng thái"
+          }
+        ],
+        [
+          "PRGetSpace",
+          "R",
+          {
+            "en": "Number of jobs that can still be created",
+            "vi": "Số job còn có thể tạo"
+          }
+        ],
+        [
+          "PRJobAlert",
+          "N",
+          {
+            "en": "Milestones: setting up, processing, processing complete, job complete",
+            "vi": "Các mốc: thiết lập, xử lý, xử lý xong, job hoàn tất"
+          }
+        ],
+        [
+          "PRJobCommand",
+          "R",
+          {
+            "en": "Commands: Abort, Stop, Cancel, Pause, Resume, Start Process",
+            "vi": "Lệnh: Abort, Stop, Cancel, Pause, Resume, Start Process"
+          }
+        ],
+        [
+          "PRJobCreate",
+          "R",
+          {
+            "en": "Request that the job be performed",
+            "vi": "Yêu cầu thực hiện job"
+          }
+        ],
+        [
+          "PRJobCreateEnh",
+          "R",
+          {
+            "en": "Create with a user-assigned unique job ID",
+            "vi": "Tạo với mã job do người dùng gán, phải duy nhất"
+          }
+        ],
+        [
+          "PRJobDequeue",
+          "R",
+          {
+            "en": "Remove one or more jobs from the queue",
+            "vi": "Gỡ một hoặc nhiều job khỏi hàng đợi"
+          }
+        ],
+        [
+          "PRJobEvent",
+          "N",
+          {
+            "en": "Informational events: waiting for material, state change",
+            "vi": "Sự kiện thông tin: chờ vật liệu, đổi trạng thái"
+          }
+        ],
+        [
+          "PRJobMultiCreate",
+          "R",
+          {
+            "en": "Create several (possibly dissimilar) jobs in one request",
+            "vi": "Tạo nhiều job (có thể khác nhau) trong một yêu cầu"
+          }
+        ],
+        [
+          "PRJobSetRecipeVariable",
+          "R",
+          {
+            "en": "Set new values for recipe variables (optional)",
+            "vi": "Đặt giá trị mới cho biến công thức (tùy chọn)"
+          }
+        ],
+        [
+          "PRJobSetStartMethod",
+          "R",
+          {
+            "en": "Change the start method of queued jobs (optional)",
+            "vi": "Đổi chế độ khởi động của job đang xếp hàng (tùy chọn)"
+          }
+        ],
+        [
+          "PRSetMtrlOrder",
+          "R",
+          {
+            "en": "Choose the processing order of material",
+            "vi": "Chọn thứ tự xử lý vật liệu"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "svctables",
+      "title": {
+        "en": "PRJobCreate parameters (Table 7)",
+        "vi": "Tham số PRJobCreate (Bảng 7)"
+      },
+      "head": [
+        {
+          "en": "Parameter",
+          "vi": "Tham số"
+        },
+        "Req/Ind",
+        "Rsp/Cnf",
+        {
+          "en": "Comment",
+          "vi": "Ghi chú"
+        }
+      ],
+      "rows": [
+        [
+          "PRJobID",
+          "-",
+          "M",
+          {
+            "en": "Assigned by the agent; used in all later messages",
+            "vi": "Do agent gán; dùng trong mọi message sau"
+          }
+        ],
+        [
+          "PRMtlType",
+          "M",
+          "-",
+          {
+            "en": "All material must be of the same type",
+            "vi": "Mọi vật liệu phải cùng loại"
+          }
+        ],
+        [
+          "(list of) PRMtlName",
+          "M",
+          "-",
+          {
+            "en": "Ordered; the processing order for single-wafer equipment",
+            "vi": "Có thứ tự; là thứ tự xử lý cho thiết bị đơn wafer"
+          }
+        ],
+        [
+          "PRRecipe",
+          "M",
+          "-",
+          {
+            "en": "Structure: method, RecID, variables (if the method uses them)",
+            "vi": "Cấu trúc: phương pháp, RecID, biến (nếu phương pháp có dùng)"
+          }
+        ],
+        [
+          "PRProcessStart",
+          "M",
+          "-",
+          {
+            "en": "Automatic or manual start",
+            "vi": "Khởi động tự động hoặc thủ công"
+          }
+        ],
+        [
+          "PRStatus",
+          "-",
+          "M",
+          {
+            "en": "Accepted or rejected, with error list if rejected",
+            "vi": "Chấp nhận hoặc từ chối, kèm danh sách lỗi nếu từ chối"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "svctables",
+      "title": {
+        "en": "PRJobCommand parameters (Table 11)",
+        "vi": "Tham số PRJobCommand (Bảng 11)"
+      },
+      "head": [
+        {
+          "en": "Parameter",
+          "vi": "Tham số"
+        },
+        "Req/Ind",
+        "Rsp/Cnf",
+        {
+          "en": "Comment",
+          "vi": "Ghi chú"
+        }
+      ],
+      "rows": [
+        [
+          "PRJobID",
+          "M",
+          "-",
+          {
+            "en": "Job the command applies to",
+            "vi": "Job mà lệnh áp dụng"
+          }
+        ],
+        [
+          "PRCmdName",
+          "M",
+          "-",
+          {
+            "en": "ABORT, STOP, CANCEL, PAUSE, RESUME or STARTPROCESS",
+            "vi": "ABORT, STOP, CANCEL, PAUSE, RESUME hoặc STARTPROCESS"
+          }
+        ],
+        [
+          "(list of) CmdParameter",
+          "C",
+          "-",
+          {
+            "en": "Depends on the command",
+            "vi": "Tùy lệnh"
+          }
+        ],
+        [
+          "PRStatus",
+          "-",
+          "M",
+          {
+            "en": "Success or failure",
+            "vi": "Thành công hoặc thất bại"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "svctables",
+      "title": {
+        "en": "PRJobAlert parameters (Table 12)",
+        "vi": "Tham số PRJobAlert (Bảng 12)"
+      },
+      "head": [
+        {
+          "en": "Parameter",
+          "vi": "Tham số"
+        },
+        "Req/Ind",
+        {
+          "en": "Comment",
+          "vi": "Ghi chú"
+        }
+      ],
+      "rows": [
+        [
+          "Timestamp",
+          "M",
+          {
+            "en": "When the milestone happened",
+            "vi": "Thời điểm mốc xảy ra"
+          }
+        ],
+        [
+          "PRJobID",
+          "M",
+          {
+            "en": "Job that reached the milestone",
+            "vi": "Job đã đạt mốc"
+          }
+        ],
+        [
+          "PRJobMilestone",
+          "M",
+          {
+            "en": "Setup, Processing, Processing Complete, Job Complete (and Waiting for Start in manual mode)",
+            "vi": "Setup, Processing, Processing Complete, Job Complete (và Waiting for Start khi thủ công)"
+          }
+        ],
+        [
+          "PRStatus",
+          "M",
+          {
+            "en": "Success or failure of the job",
+            "vi": "Thành công hoặc thất bại của job"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "dictionary",
+      "title": {
+        "en": "Key parameter values (Tables 5 and 6)",
+        "vi": "Giá trị tham số chính (Bảng 5 và 6)"
+      },
+      "head": [
+        {
+          "en": "Parameter",
+          "vi": "Tham số"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        },
+        {
+          "en": "Values",
+          "vi": "Giá trị"
+        }
+      ],
+      "rows": [
+        [
+          "PRJobID",
+          {
+            "en": "Unique job identifier (the ObjID); host may supply it if it is unique",
+            "vi": "Mã job duy nhất (là ObjID); host có thể cấp nếu đảm bảo duy nhất"
+          },
+          "Text"
+        ],
+        [
+          "PRJobState",
+          {
+            "en": "State of the job in the state model",
+            "vi": "Trạng thái của job trong mô hình"
+          },
+          "QUEUED/POOLED, SETTING UP, WAITING FOR START, PROCESSING, PROCESS COMPLETE, PAUSING, PAUSED, STOPPING, ABORTING, STOPPED, ABORTED"
+        ],
+        [
+          "PRMtlName / PRMtlNameList",
+          {
+            "en": "Identifier of each material; or carrier and slot IDs",
+            "vi": "Mã từng vật liệu; hoặc mã carrier và slot"
+          },
+          "Text, or structure"
+        ],
+        [
+          "PRMtlType",
+          {
+            "en": "Type of material",
+            "vi": "Loại vật liệu"
+          },
+          "Enumerated"
+        ],
+        [
+          "PRMtrlOrder",
+          {
+            "en": "How materials are ordered for processing",
+            "vi": "Cách sắp xếp vật liệu để xử lý"
+          },
+          "ARRIVAL, OPTIMIZE, LIST"
+        ],
+        [
+          "PRProcessStart",
+          {
+            "en": "Start mode",
+            "vi": "Chế độ khởi động"
+          },
+          "TRUE = automatic, FALSE = manual"
+        ],
+        [
+          "PRRecipeMethod",
+          {
+            "en": "Recipe method used",
+            "vi": "Phương pháp công thức dùng"
+          },
+          "Recipe only, Recipe with Variable Tuning"
+        ],
+        [
+          "RecID",
+          {
+            "en": "Recipe identifier, unique inside the agent",
+            "vi": "Mã công thức, duy nhất trong agent"
+          },
+          "Text"
+        ],
+        [
+          "PRCmdName",
+          {
+            "en": "Command to perform",
+            "vi": "Lệnh cần thực hiện"
+          },
+          "ABORT, STOP, CANCEL, PAUSE, RESUME, STARTPROCESS"
+        ],
+        [
+          "PREventID",
+          {
+            "en": "Identifier of an event",
+            "vi": "Mã của sự kiện"
+          },
+          "Collection event ID for Waiting for Material and State Change"
+        ],
+        [
+          "PRAck",
+          {
+            "en": "Success of the requested activity",
+            "vi": "Yêu cầu có thành công không"
+          },
+          "TRUE = successful, FALSE = unsuccessful"
+        ],
+        [
+          "ErrorCode (create)",
+          {
+            "en": "Why a create was refused",
+            "vi": "Lý do yêu cầu tạo bị từ chối"
+          },
+          "Parameters improperly specified; insufficient parameters; unsupported option; busy (no queue or queue full); object identifier in use"
+        ],
+        [
+          "ErrorCode (complete)",
+          {
+            "en": "How a job ended",
+            "vi": "Cách job kết thúc"
+          },
+          "No material altered; material partially processed; all material processed; recipe error; failed during processing; failed while not processing; lack of material; aborted; stopped; cancelled"
+        ]
+      ]
+    },
+    {
+      "tab": "attributes",
+      "title": {
+        "en": "Process job attributes (Table 2)",
+        "vi": "Thuộc tính process job (Bảng 2)"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "Definition",
+          "vi": "Định nghĩa"
+        },
+        "Rqmt",
+        "Access",
+        "Form"
+      ],
+      "rows": [
+        [
+          "ObjID",
+          {
+            "en": "Identifier for the service user; set at creation",
+            "vi": "Mã định danh cho bên sử dụng; đặt khi tạo"
+          },
+          "Y",
+          "RO",
+          "Text"
+        ],
+        [
+          "ObjType",
+          {
+            "en": "Object type",
+            "vi": "Loại đối tượng"
+          },
+          "Y",
+          "RO",
+          {
+            "en": "Text: 'PROCESSJOB'",
+            "vi": "Văn bản: 'PROCESSJOB'"
+          }
+        ],
+        [
+          "PauseEvent",
+          {
+            "en": "Events that cause automatic pause",
+            "vi": "Sự kiện làm tự động tạm dừng"
+          },
+          "N",
+          "RO",
+          {
+            "en": "List of event IDs",
+            "vi": "Danh sách mã sự kiện"
+          }
+        ],
+        [
+          "PRJobState",
+          {
+            "en": "Current substate in the model",
+            "vi": "Trạng thái con hiện tại trong mô hình"
+          },
+          "Y",
+          "RO",
+          {
+            "en": "Enumerated (see Dictionary tab)",
+            "vi": "Liệt kê (xem tab Từ điển)"
+          }
+        ],
+        [
+          "PRMtlNameList",
+          {
+            "en": "Materials being processed",
+            "vi": "Vật liệu đang xử lý"
+          },
+          "Y",
+          "RO",
+          {
+            "en": "List of PRMtlName, or carrier and slot structure",
+            "vi": "Danh sách PRMtlName, hoặc cấu trúc carrier và slot"
+          }
+        ],
+        [
+          "PRMtlType",
+          {
+            "en": "Type of material",
+            "vi": "Loại vật liệu"
+          },
+          "Y",
+          "RO",
+          "Enumerated"
+        ],
+        [
+          "PRProcessStart",
+          {
+            "en": "Start automatically when ready",
+            "vi": "Tự động bắt đầu khi sẵn sàng"
+          },
+          "N",
+          "RO",
+          "Boolean"
+        ],
+        [
+          "PRRecipeMethod",
+          {
+            "en": "Recipe specification method",
+            "vi": "Phương pháp chỉ định công thức"
+          },
+          "Y",
+          "RO",
+          "Enumerated"
+        ],
+        [
+          "RecID",
+          {
+            "en": "Identifier of the recipe applied",
+            "vi": "Mã công thức đang dùng"
+          },
+          "Y",
+          "RO",
+          "Text"
+        ],
+        [
+          "RecVariableList",
+          {
+            "en": "Variables supporting the recipe method",
+            "vi": "Biến hỗ trợ phương pháp công thức"
+          },
+          "N",
+          "RO",
+          {
+            "en": "List of RecipeVariable",
+            "vi": "Danh sách RecipeVariable"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "compliance",
+      "title": {
+        "en": "Compliance checklist (Table 23)",
+        "vi": "Danh sách kiểm tra tuân thủ (Bảng 23)"
+      },
+      "head": [
+        {
+          "en": "Requirement",
+          "vi": "Yêu cầu"
+        },
+        {
+          "en": "Level",
+          "vi": "Mức"
+        },
+        {
+          "en": "Section",
+          "vi": "Mục"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Process job failure indication",
+            "vi": "Báo hiệu thất bại của job"
+          },
+          {
+            "en": "Fundamental",
+            "vi": "Bắt buộc"
+          },
+          "8.2.1.7"
+        ],
+        [
+          {
+            "en": "Abort command",
+            "vi": "Lệnh Abort"
+          },
+          {
+            "en": "Fundamental",
+            "vi": "Bắt buộc"
+          },
+          "8.2.3.2"
+        ],
+        [
+          {
+            "en": "Process job object implementation",
+            "vi": "Triển khai đối tượng process job"
+          },
+          {
+            "en": "Fundamental",
+            "vi": "Bắt buộc"
+          },
+          "8.3, 9"
+        ],
+        [
+          {
+            "en": "Reject invalid or incomplete parameters",
+            "vi": "Từ chối tham số sai hoặc thiếu"
+          },
+          {
+            "en": "Fundamental",
+            "vi": "Bắt buộc"
+          },
+          "8.2.1.2.1"
+        ],
+        [
+          {
+            "en": "Reject unsupported capabilities",
+            "vi": "Từ chối khả năng không hỗ trợ"
+          },
+          {
+            "en": "Fundamental",
+            "vi": "Bắt buộc"
+          },
+          "11.2"
+        ],
+        [
+          {
+            "en": "Services implementation (except optional)",
+            "vi": "Triển khai dịch vụ (trừ phần tùy chọn)"
+          },
+          {
+            "en": "Fundamental",
+            "vi": "Bắt buộc"
+          },
+          "10"
+        ],
+        [
+          {
+            "en": "Process job milestones",
+            "vi": "Các mốc tiến độ job"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "8.2.1"
+        ],
+        [
+          {
+            "en": "Resource pre- and post-conditioning",
+            "vi": "Tiền và hậu xử lý resource"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "7.2"
+        ],
+        [
+          {
+            "en": "Stop, Pause and Resume commands",
+            "vi": "Lệnh Stop, Pause và Resume"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "8.2.3.3, 4, 5"
+        ],
+        [
+          {
+            "en": "Manual process start",
+            "vi": "Khởi động xử lý thủ công"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "8.2.3.9"
+        ],
+        [
+          {
+            "en": "Process job queuing",
+            "vi": "Xếp hàng job"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "8.3"
+        ],
+        [
+          {
+            "en": "Process tuning",
+            "vi": "Hiệu chỉnh xử lý"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "7.5, 10.4.9"
+        ],
+        [
+          {
+            "en": "Processing of material groups",
+            "vi": "Xử lý nhóm vật liệu"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "7.6"
+        ],
+        [
+          {
+            "en": "Multiple concurrent process jobs",
+            "vi": "Nhiều job đồng thời"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "7.7"
+        ],
+        [
+          {
+            "en": "Multiple consecutive process jobs",
+            "vi": "Nhiều job liên tiếp"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "7.8"
+        ],
+        [
+          {
+            "en": "Process job with no material",
+            "vi": "Job không có vật liệu"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "7.9"
+        ],
+        [
+          {
+            "en": "Event notification",
+            "vi": "Thông báo sự kiện"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "8.2.2"
+        ],
+        [
+          {
+            "en": "Enhanced job creation",
+            "vi": "Tạo job nâng cao"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "10.4.2"
+        ],
+        [
+          {
+            "en": "Multiple job creation",
+            "vi": "Tạo nhiều job"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "10.4.3"
+        ]
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": {
+        "en": "Which phase of a process job is the only required one?",
+        "vi": "Giai đoạn nào của process job là giai đoạn bắt buộc duy nhất?"
+      },
+      "options": {
+        "en": [
+          "Pre-conditioning",
+          "Material processing",
+          "Setup",
+          "Post-conditioning"
+        ],
+        "vi": [
+          "Tiền xử lý",
+          "Xử lý vật liệu",
+          "Thiết lập",
+          "Hậu xử lý"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "Material processing is the only required phase, and the only one where the material is altered.",
+        "vi": "Xử lý vật liệu là giai đoạn bắt buộc duy nhất, và là giai đoạn duy nhất làm thay đổi vật liệu."
+      }
+    },
+    {
+      "q": {
+        "en": "Which command must every processing agent support?",
+        "vi": "Lệnh nào mọi processing agent phải hỗ trợ?"
+      },
+      "options": {
+        "en": [
+          "Abort",
+          "Stop",
+          "Pause",
+          "Resume"
+        ],
+        "vi": [
+          "Abort",
+          "Stop",
+          "Pause",
+          "Resume"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Abort is the only command required. It takes priority over stop, cancel and pause.",
+        "vi": "Abort là lệnh bắt buộc duy nhất. Nó có ưu tiên hơn stop, cancel và pause."
+      }
+    },
+    {
+      "q": {
+        "en": "A job is in QUEUED/POOLED. What does that mean?",
+        "vi": "Một job đang ở QUEUED/POOLED. Điều đó nghĩa là gì?"
+      },
+      "options": {
+        "en": [
+          "Accepted, but not yet active",
+          "Material is being processed",
+          "Material has left",
+          "Job was aborted"
+        ],
+        "vi": [
+          "Đã chấp nhận nhưng chưa hoạt động",
+          "Vật liệu đang được xử lý",
+          "Vật liệu đã rời đi",
+          "Job đã bị abort"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "QUEUED/POOLED is the state after a create is accepted, while the job waits to become active.",
+        "vi": "QUEUED/POOLED là trạng thái sau khi yêu cầu tạo được chấp nhận, trong lúc job chờ để hoạt động."
+      }
+    },
+    {
+      "q": {
+        "en": "A Cancel command arrives for a queued job. Which transition applies?",
+        "vi": "Lệnh Cancel đến cho một job đang xếp hàng. Chuyển trạng thái nào áp dụng?"
+      },
+      "options": {
+        "en": [
+          "Transition 18: removed from queue and deleted",
+          "Transition 6: moves to PROCESS COMPLETE",
+          "Transition 8: moves to PAUSING",
+          "Transition 2: moves to SETTING UP"
+        ],
+        "vi": [
+          "Chuyển 18: gỡ khỏi hàng đợi và xóa",
+          "Chuyển 6: sang PROCESS COMPLETE",
+          "Chuyển 8: sang PAUSING",
+          "Chuyển 2: sang SETTING UP"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Transition 18 handles Cancel, Abort or Stop on a queued job: it is removed from the queue and deleted.",
+        "vi": "Chuyển 18 xử lý Cancel, Abort hoặc Stop trên job đang xếp hàng: job bị gỡ khỏi hàng đợi và xóa."
+      }
+    },
+    {
+      "q": {
+        "en": "What does a later job on the same material do to an earlier active job?",
+        "vi": "Job sau trên cùng vật liệu làm gì với job trước đang hoạt động?"
+      },
+      "options": {
+        "en": [
+          "Interrupts it at once",
+          "Waits: it does not interrupt the earlier job's processing",
+          "Aborts the earlier job",
+          "Is always rejected"
+        ],
+        "vi": [
+          "Ngắt ngay",
+          "Chờ: không làm gián đoạn xử lý của job trước",
+          "Abort job trước",
+          "Luôn bị từ chối"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "A subsequent job never interrupts the previous one. The previous job ends when its active processing finishes, and the material then belongs to the later job.",
+        "vi": "Job sau không bao giờ làm gián đoạn job trước. Job trước kết thúc khi xử lý chủ động xong, rồi vật liệu thuộc về job sau."
+      }
+    },
+    {
+      "q": {
+        "en": "Which of these is NOT a fundamental requirement?",
+        "vi": "Yêu cầu nào KHÔNG phải là bắt buộc?"
+      },
+      "options": {
+        "en": [
+          "Support Abort at all times",
+          "Support process job queuing",
+          "Reject requests with invalid parameters",
+          "Maintain the required job attributes"
+        ],
+        "vi": [
+          "Hỗ trợ Abort mọi lúc",
+          "Hỗ trợ xếp hàng job",
+          "Từ chối yêu cầu tham số sai",
+          "Giữ các thuộc tính job bắt buộc"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "Queuing is an optional capability. The fundamental set covers creating a single job, reporting its result, Abort, required attributes and rejection of invalid requests.",
+        "vi": "Xếp hàng là khả năng tùy chọn. Tập bắt buộc gồm tạo một job, báo kết quả, Abort, thuộc tính bắt buộc và từ chối yêu cầu sai."
+      }
+    },
+    {
+      "q": {
+        "en": "A consecutive job arrives on the same material while the earlier job is still processing. What happens?",
+        "vi": "Một job liên tiếp đến trên cùng vật liệu khi job trước đang xử lý. Điều gì xảy ra?"
+      },
+      "options": {
+        "en": [
+          "It interrupts the earlier job at once",
+          "It waits until the earlier job finishes its active processing",
+          "It aborts the earlier job",
+          "It is rejected at all times"
+        ],
+        "vi": [
+          "Ngắt job trước ngay",
+          "Chờ tới khi job trước xử lý chủ động xong",
+          "Abort job trước",
+          "Luôn bị từ chối"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "A subsequent job never interrupts the earlier one. The earlier job ends when its active processing finishes, and the material then belongs to the later job.",
+        "vi": "Job sau không bao giờ làm gián đoạn job trước. Job trước kết thúc khi xử lý chủ động xong, rồi vật liệu thuộc về job sau."
+      }
+    },
+    {
+      "q": {
+        "en": "During a manual start job, the agent is waiting for the start command. Which state is it in?",
+        "vi": "Trong job khởi động thủ công, agent đang chờ lệnh start. Nó ở trạng thái nào?"
+      },
+      "options": {
+        "en": [
+          "WAITING FOR START",
+          "PROCESSING",
+          "PAUSED",
+          "QUEUED/POOLED"
+        ],
+        "vi": [
+          "WAITING FOR START",
+          "PROCESSING",
+          "PAUSED",
+          "QUEUED/POOLED"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "WAITING FOR START is the safe state for a manual start job. Material has not been altered there.",
+        "vi": "WAITING FOR START là trạng thái an toàn cho job khởi động thủ công. Vật liệu chưa bị thay đổi ở đó."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "Process job",
+        "vi": "Process job"
+      },
+      "def": {
+        "en": "A dynamic object that tells the resource how to process one material, created by the supervisor and deleted when done.",
+        "vi": "Đối tượng động cho resource biết cách xử lý một vật liệu, do supervisor tạo và xóa khi xong."
+      }
+    },
+    {
+      "term": {
+        "en": "Processing agent",
+        "vi": "Processing agent"
+      },
+      "def": {
+        "en": "The provider of processing services; it runs the job.",
+        "vi": "Bên cung cấp dịch vụ xử lý; nó chạy job."
+      }
+    },
+    {
+      "term": {
+        "en": "Recipe method",
+        "vi": "Phương pháp công thức"
+      },
+      "def": {
+        "en": "Either RecipeID only, or RecipeID with Variables for simple tuning.",
+        "vi": "Hoặc chỉ RecipeID, hoặc RecipeID kèm biến để hiệu chỉnh đơn giản."
+      }
+    },
+    {
+      "term": {
+        "en": "Milestone",
+        "vi": "Mốc tiến độ"
+      },
+      "def": {
+        "en": "A job event that marks progress: Setup, Processing, Processing Complete, Job Complete.",
+        "vi": "Sự kiện đánh dấu tiến độ job: Setup, Processing, Processing Complete, Job Complete."
+      }
+    },
+    {
+      "term": {
+        "en": "Abort",
+        "vi": "Abort"
+      },
+      "def": {
+        "en": "Stop the job immediately; the only required command; may leave material in an unknown state.",
+        "vi": "Dừng job ngay lập tức; là lệnh bắt buộc duy nhất; có thể để vật liệu ở trạng thái không xác định."
+      }
+    },
+    {
+      "term": {
+        "en": "Stop",
+        "vi": "Stop"
+      },
+      "def": {
+        "en": "End the job in an orderly way at the next safe point; a new job is needed to continue.",
+        "vi": "Kết thúc job có trật tự tại điểm an toàn kế tiếp; cần job mới để tiếp tục."
+      }
+    },
+    {
+      "term": {
+        "en": "History H",
+        "vi": "Lịch sử H"
+      },
+      "def": {
+        "en": "In the state model, returns the job to the substate it had before PAUSE.",
+        "vi": "Trong mô hình trạng thái, đưa job về trạng thái con trước khi PAUSE."
+      }
+    },
+    {
+      "term": {
+        "en": "Consecutive jobs",
+        "vi": "Job liên tiếp"
+      },
+      "def": {
+        "en": "Several jobs on the same material in one visit; each waits for the previous to finish processing.",
+        "vi": "Nhiều job trên cùng vật liệu trong một lần vào; mỗi job chờ job trước xử lý xong."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e40-e39",
+      "name": {
+        "en": "SEMI E39 (OSS)",
+        "vi": "SEMI E39 (OSS)"
+      },
+      "desc": {
+        "en": "The object services used to read and set the process job attributes.",
+        "vi": "Dịch vụ đối tượng dùng để đọc và đặt thuộc tính process job."
+      }
+    },
+    {
+      "id": "related-e40-e40-1",
+      "name": {
+        "en": "SEMI E40.1 (SECS-II mapping)",
+        "vi": "SEMI E40.1 (ánh xạ SECS-II)"
+      },
+      "desc": {
+        "en": "Maps these services to Stream 16 and the SECS-II data items.",
+        "vi": "Ánh xạ các dịch vụ này sang Stream 16 và các data item SECS-II."
+      }
+    },
+    {
+      "id": "related-e40-e30",
+      "name": {
+        "en": "SEMI E30 (GEM)",
+        "vi": "SEMI E30 (GEM)"
+      },
+      "desc": {
+        "en": "Defines the E30-style collection events that can carry job events.",
+        "vi": "Định nghĩa sự kiện thu thập kiểu E30 có thể mang sự kiện job."
+      }
+    }
+  ]
+}

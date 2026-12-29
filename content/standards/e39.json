@@ -1,0 +1,462 @@
+{
+  "_readme": "Nội dung SEMI E39 (OSS - Object Services Standard). Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng, không chép nguyên văn. Các bảng (tables) lập từ các bảng tham số của chuẩn, chỉ giữ tên và mã kỹ thuật. Chuẩn con E39.1 có parent = e39 trong index.json.",
+  "id": "e39",
+  "code": "SEMI E39",
+  "name": {
+    "en": "OSS · Object Services Standard",
+    "vi": "OSS · Chuẩn dịch vụ đối tượng"
+  },
+  "revision": "E39-1218 (Reapproved 0124) · subordinate: E39.1-1218 (Reapproved 0124, SECS-II mapping)",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. The full definitions and examples are in the SEMI E39 document. Check the original before relying on any detail in a real project.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Định nghĩa đầy đủ và ví dụ nằm trong tài liệu SEMI E39. Hãy kiểm tra bản gốc trước khi dùng chi tiết nào trong dự án thật."
+  },
+  "tabs": ["overview", "oss", "dictionary", "svctables", "scenarios", "compliance", "quiz"],
+  "overview": {
+    "en": "The Object Services Standard (OSS) defines one shared vocabulary for objects that many SEMI standards use. It explains what an object, an attribute and a service are, how objects are grouped into owners and owned objects, how a client names an object with a text path (the object specifier), and which generic services read, write, create, delete, attach and act on objects. OSS does not define the wire format. That is done by the subordinate standard E39.1 for SECS-II, and by the other standards that build their own objects on top of OSS.",
+    "vi": "Chuẩn dịch vụ đối tượng (OSS) định nghĩa một bộ thuật ngữ chung cho các đối tượng mà nhiều chuẩn SEMI cùng dùng. Chuẩn giải thích đối tượng, thuộc tính và dịch vụ là gì; đối tượng được nhóm thành đối tượng sở hữu và đối tượng bị sở hữu thế nào; client gọi tên một đối tượng bằng chuỗi văn bản (object specifier) ra sao; và các dịch vụ chung để đọc, ghi, tạo, xóa, gắn kết và yêu cầu hành động trên đối tượng. OSS không định nghĩa định dạng trên đường truyền. Việc đó do chuẩn con E39.1 cho SECS-II đảm nhiệm, và các chuẩn khác xây đối tượng của riêng mình trên nền OSS."
+  },
+  "analogy": {
+    "en": "Think of a folder tree on a computer. A folder (owner) holds files (owned objects). To open a file you give the path from the top folder down, such as Factory, then Line, then Tool. Services are the commands you can run on those files: read the properties, change them, create a new one, or delete one. OSS gives every factory object the same path format and the same commands.",
+    "vi": "Hãy hình dung cây thư mục trên máy tính. Một thư mục (đối tượng sở hữu) chứa các tệp (đối tượng bị sở hữu). Để mở một tệp, bạn đưa đường dẫn từ thư mục gốc xuống, ví dụ Nhà máy, rồi Dây chuyền, rồi Thiết bị. Dịch vụ giống các lệnh bạn chạy trên tệp: xem thuộc tính, đổi thuộc tính, tạo mới hoặc xóa. OSS cho mọi đối tượng trong nhà máy cùng một định dạng đường dẫn và cùng một bộ lệnh."
+  },
+  "lessons": [
+    {
+      "id": "e39-why",
+      "title": { "en": "1. Why one shared object model", "vi": "1. Vì sao cần một mô hình đối tượng chung" },
+      "body": {
+        "en": "<p>While several service standards were being written, their authors kept defining the same basic ideas: what an attribute is, how a request differs from a notification, how a supervisor controls another object. OSS removes that duplication. It defines the common terms, rules and services once, and other standards refer to it. A standard that says 'this object supports GetAttr and SetAttr' then means the same thing everywhere.</p>",
+        "vi": "<p>Khi nhiều chuẩn dịch vụ đang được soạn, các tác giả liên tục định nghĩa lại những ý cơ bản: thuộc tính là gì, yêu cầu khác thông báo thế nào, đối tượng giám sát điều khiển đối tượng khác ra sao. OSS loại bỏ sự trùng lặp đó. Nó định nghĩa thuật ngữ, quy tắc và dịch vụ chung một lần, rồi các chuẩn khác tham chiếu tới. Khi một chuẩn nói 'đối tượng này hỗ trợ GetAttr và SetAttr', điều đó có cùng nghĩa ở mọi nơi.</p>"
+      }
+    },
+    {
+      "id": "e39-object",
+      "title": { "en": "2. Objects, attributes and the top object", "vi": "2. Đối tượng, thuộc tính và đối tượng gốc" },
+      "body": {
+        "en": "<p>An <b>object</b> is something the factory can refer to, such as a tool, a carrier or a recipe. An <b>object type</b> groups objects with the same properties and behavior. A specific instance, such as one particular tool, is an <b>instance</b> of that type.</p><p>Every public object is a subtype of the <b>top object</b>, so it inherits two attributes:</p><ul><li><b>ObjType:</b> the object's type. Objects always know their own type.</li><li><b>ObjID:</b> a text identifier. Every public object has one, so it can be found by name.</li></ul><p>Attributes are data values an object holds. A <b>public</b> attribute can be requested through a formal service. A <b>fundamental</b> attribute must be supported by every object of its type.</p>",
+        "vi": "<p><b>Đối tượng</b> là thứ nhà máy có thể nhắc tới, như thiết bị, hộp chứa hay công thức. <b>Loại đối tượng (object type)</b> nhóm các đối tượng có cùng thuộc tính và hành vi. Một thực thể cụ thể, ví dụ một thiết bị nhất định, là một <b>instance</b> của loại đó.</p><p>Mọi đối tượng công khai là một kiểu con của <b>đối tượng gốc (top object)</b>, nên thừa hưởng hai thuộc tính:</p><ul><li><b>ObjType:</b> loại của đối tượng. Đối tượng luôn biết loại của chính mình.</li><li><b>ObjID:</b> mã định danh dạng văn bản. Mọi đối tượng công khai đều có, nên tìm được theo tên.</li></ul><p>Thuộc tính là các giá trị dữ liệu đối tượng giữ. Thuộc tính <b>công khai (public)</b> có thể được yêu cầu qua dịch vụ chính thức. Thuộc tính <b>cơ bản (fundamental)</b> phải được mọi đối tượng cùng loại hỗ trợ.</p>"
+      }
+    },
+    {
+      "id": "e39-attrtable",
+      "title": { "en": "3. Reading an attribute table", "vi": "3. Cách đọc bảng thuộc tính" },
+      "body": {
+        "en": "<p>Every standard that defines an object must give an <b>Object Attribute Definition</b> table. Its columns are:</p><ul><li><b>Access:</b> RO (read-only) or RW (read and write). A SetAttr on an RO attribute is rejected.</li><li><b>Reqt (Y/N):</b> whether the attribute must be supported to meet the standard.</li><li><b>Form:</b> the data type, such as text, unsigned integer or enumerated.</li></ul><p>The top object's attributes are listed in the same way, so the rules for ObjType and ObjID apply to every object.</p>",
+        "vi": "<p>Mọi chuẩn định nghĩa một đối tượng phải đưa ra bảng <b>Object Attribute Definition</b>. Các cột gồm:</p><ul><li><b>Access:</b> RO (chỉ đọc) hoặc RW (đọc và ghi). SetAttr lên thuộc tính RO sẽ bị từ chối.</li><li><b>Reqt (Y/N):</b> thuộc tính có bắt buộc phải hỗ trợ để đạt chuẩn không.</li><li><b>Form:</b> kiểu dữ liệu, ví dụ văn bản, số nguyên không dấu hoặc liệt kê.</li></ul><p>Thuộc tính của đối tượng gốc cũng được liệt kê theo cùng cách, nên quy tắc cho ObjType và ObjID áp dụng cho mọi đối tượng.</p>"
+      }
+    },
+    {
+      "id": "e39-owner",
+      "title": { "en": "4. Owners: aggregation, container and supervisor", "vi": "4. Đối tượng sở hữu: tổng hợp, chứa và giám sát" },
+      "body": {
+        "en": "<p>Objects form a hierarchy. Three kinds of owner are defined:</p><ul><li><b>Aggregation:</b> the owner is made of its components. If some components are missing, the whole loses some integrity.</li><li><b>Container:</b> the owner holds other objects that are not part of it. It keeps working when some contents are missing.</li><li><b>Supervisor:</b> the owner controls objects attached to it and may restrict what they do.</li></ul><p>The owner is the <b>superior</b> object and the owned object is <b>subordinate</b>. One object may have several owners when it is a shared resource.</p>",
+        "vi": "<p>Các đối tượng tạo thành cấu trúc phân cấp. Có ba loại đối tượng sở hữu:</p><ul><li><b>Tổng hợp (aggregation):</b> đối tượng sở hữu được tạo từ các thành phần. Thiếu một số thành phần thì toàn bộ mất một phần tính toàn vẹn.</li><li><b>Chứa (container):</b> đối tượng sở hữu giữ các đối tượng không phải một phần của nó. Vẫn hoạt động khi thiếu một số nội dung.</li><li><b>Giám sát (supervisor):</b> đối tượng sở hữu kiểm soát các đối tượng được gắn vào và có thể hạn chế hành vi của chúng.</li></ul><p>Đối tượng sở hữu là đối tượng <b>cấp trên (superior)</b>, đối tượng bị sở hữu là <b>cấp dưới (subordinate)</b>. Một đối tượng có thể có nhiều chủ sở hữu khi nó là tài nguyên dùng chung.</p>"
+      }
+    },
+    {
+      "id": "e39-scope",
+      "title": { "en": "5. Scope and the object specifier", "vi": "5. Phạm vi (scope) và object specifier" },
+      "body": {
+        "en": "<p><b>Scope</b> is how you point to one object: start at an owner and walk down its 'owns' links. The path is written as one text string, the <b>object specifier</b>, in the form <code>type1:id1&gt;type2:id2&gt;…&gt;typen:idn&gt;</code>. Each object in the string is owned by the one before it and owns the one after it.</p><p>Some rules make paths shorter:</p><ul><li>You do not always start at the root. Any owned object can be the starting point.</li><li>The type can be left out when it is clear without it.</li><li>The closing '&gt;' is optional when you only need a single identifier.</li></ul><p>Owners that use scope must also support attribute filters in GetAttr and SetAttr.</p>",
+        "vi": "<p><b>Phạm vi (scope)</b> là cách chỉ tới một đối tượng: bắt đầu từ một đối tượng sở hữu và đi xuống theo các liên kết 'sở hữu'. Đường dẫn được viết thành một chuỗi văn bản, gọi là <b>object specifier</b>, theo dạng <code>loại1:id1&gt;loại2:id2&gt;…&gt;loạin:idn&gt;</code>. Mỗi đối tượng trong chuỗi do đối tượng đứng trước sở hữu và sở hữu đối tượng đứng sau.</p><p>Một số quy tắc giúp đường dẫn ngắn hơn:</p><ul><li>Không nhất thiết bắt đầu từ gốc. Bất kỳ đối tượng bị sở hữu nào cũng có thể là điểm bắt đầu.</li><li>Có thể bỏ loại khi nó rõ ràng nếu không có.</li><li>Dấu '&gt;' cuối là tùy chọn khi chỉ cần một mã định danh.</li></ul><p>Đối tượng sở hữu dùng phạm vi cũng phải hỗ trợ bộ lọc thuộc tính trong GetAttr và SetAttr.</p>"
+      }
+    },
+    {
+      "id": "e39-svctype",
+      "title": { "en": "6. Notifications, requests and their primitives", "vi": "6. Thông báo, yêu cầu và các nguyên thủy dịch vụ" },
+      "body": {
+        "en": "<p>A <b>service</b> is a function offered by a provider to a user. It is made of service primitives with parameters. Two types matter:</p><ul><li><b>Notification (N):</b> sent by the provider to a subscriber. No reply is expected. It has two primitives: the request side and the indication side.</li><li><b>Request (R):</b> sent by a consumer. It asks for data or an action and expects a specific reply. It adds a response and a confirmation.</li></ul><p>In the tables, <b>Req/Ind</b> is the message sent by the requester and what the receiver gets. <b>Rsp/Conf</b> is the reply and its confirmation. A parameter marked M is mandatory, C is conditional and '-' means it is not used in that direction.</p>",
+        "vi": "<p><b>Dịch vụ (service)</b> là một chức năng nhà cung cấp dành cho người dùng. Nó gồm các nguyên thủy dịch vụ (service primitive) có tham số. Có hai loại cần nhớ:</p><ul><li><b>Thông báo (N):</b> nhà cung cấp gửi cho người đăng ký. Không cần phản hồi. Có hai nguyên thủy: phía gửi và phía nhận.</li><li><b>Yêu cầu (R):</b> client gửi, hỏi dữ liệu hoặc nhờ hành động và cần phản hồi cụ thể. Có thêm phần phản hồi (response) và xác nhận (confirmation).</li></ul><p>Trong các bảng, cột <b>Req/Ind</b> là phía gửi yêu cầu và phía nhận. <b>Rsp/Conf</b> là phản hồi và xác nhận. Tham số ghi M là bắt buộc, C là có điều kiện, '-' là không dùng theo chiều đó.</p>"
+      }
+    },
+    {
+      "id": "e39-getset",
+      "title": { "en": "7. GetAttr and SetAttr in practice", "vi": "7. GetAttr và SetAttr trong thực tế" },
+      "body": {
+        "en": "<p>These two services read and write attribute values. They can be used in several useful ways:</p><ul><li><b>Get directory:</b> ask for only the ObjID of all instances of a type. This lists what exists.</li><li><b>Complex identifier:</b> a recipe may need a name and a version together, so a request can address both attributes.</li><li><b>Filtered search:</b> a filter returns only the instances that satisfy the conditions. For example, all files with a date later than a given date.</li></ul><p>Filters combine with logical AND. Text comparison ignores case, and '*' matches any string.</p><p>Results on failure: if ObjStatus shows an error, the values returned by GetAttr may be unknown or unavailable, and SetAttr may leave the value unchanged. The supplier must document when this can happen. SetAttr also rejects any attempt to set a read-only attribute and names the attribute that failed.</p>",
+        "vi": "<p>Hai dịch vụ này đọc và ghi giá trị thuộc tính. Chúng có thể dùng theo nhiều cách hữu ích:</p><ul><li><b>Lấy thư mục:</b> chỉ hỏi ObjID của mọi thực thể thuộc một loại. Cách này liệt kê những gì đang tồn tại.</li><li><b>Mã định danh phức tạp:</b> công thức có thể cần tên và phiên bản cùng lúc, nên yêu cầu có thể nêu cả hai thuộc tính.</li><li><b>Tìm có lọc:</b> bộ lọc chỉ trả về các thực thể thỏa điều kiện. Ví dụ, mọi tệp có ngày sau một ngày cho trước.</li></ul><p>Các điều kiện lọc kết hợp theo AND logic. So sánh văn bản không phân biệt hoa thường, và '*' khớp với mọi chuỗi.</p><p>Khi thất bại: nếu ObjStatus báo lỗi, giá trị GetAttr trả về có thể không xác định hoặc không khả dụng, còn SetAttr có thể để giá trị không đổi. Nhà cung cấp phải ghi rõ khi nào điều này xảy ra. SetAttr cũng từ chối mọi nỗ lực đặt thuộc tính chỉ đọc và nêu tên thuộc tính lỗi.</p>"
+      }
+    },
+    {
+      "id": "e39-filter",
+      "title": { "en": "8. Filters and wild characters", "vi": "8. Bộ lọc và ký tự đại diện" },
+      "body": {
+        "en": "<p>A <b>filter</b> is a list of attribute conditions. Each condition has an attribute name, a value and a relationship. Only objects that satisfy every condition are returned. The relationships are: equal, not equal, less than, less or equal, greater, greater or equal, present, absent, contained in a set, and not contained.</p><p>The character '*' stands for any string, including an empty string. Text in ASCII is limited to printable characters, and '?', '*' and '~' are reserved for wildcards and cannot be used in names. Case is not significant for comparison, but it can be kept to make names readable.</p>",
+        "vi": "<p><b>Bộ lọc (filter)</b> là danh sách điều kiện trên thuộc tính. Mỗi điều kiện có tên thuộc tính, một giá trị và một quan hệ. Chỉ đối tượng thỏa mọi điều kiện mới được trả về. Các quan hệ gồm: bằng, khác, nhỏ hơn, nhỏ hơn hoặc bằng, lớn hơn, lớn hơn hoặc bằng, có mặt, vắng mặt, thuộc một tập, và không thuộc tập.</p><p>Ký tự '*' đại diện cho mọi chuỗi, kể cả chuỗi rỗng. Văn bản ASCII chỉ gồm ký tự in được, và '?', '*', '~' dành cho ký tự đại diện nên không dùng trong tên. So sánh không phân biệt hoa thường, nhưng vẫn có thể giữ hoa thường để tên dễ đọc.</p>"
+      }
+    },
+    {
+      "id": "e39-attach",
+      "title": { "en": "9. Attachment: a supervisor takes control", "vi": "9. Gắn kết: đối tượng giám sát nhận quyền điều khiển" },
+      "body": {
+        "en": "<p>When an object gets a remote request it may not know who is asking. <b>Attach</b> creates a logical link between an unattached object and a supervisor. The attached object is then owned by that supervisor, and it holds an <b>attach token</b> that identifies the active link.</p><ul><li><b>Attach:</b> the object links to a supervisor. A token of zero means the attach was denied.</li><li><b>AttachSetAttr:</b> the supervisor sets some attributes of an attached object at any time.</li><li><b>Detach:</b> the supervisor breaks the link. The token must match the current one.</li><li><b>Reattach:</b> the object links to a new supervisor with a new, unused token. A zero token means the reattach was denied.</li></ul><p>A new object starts unattached, with a default token. Attaching a new object cannot set attributes that the object type does not allow.</p>",
+        "vi": "<p>Khi một đối tượng nhận yêu cầu từ xa, nó có thể không biết ai đang hỏi. <b>Attach</b> tạo một liên kết logic giữa đối tượng chưa gắn và một đối tượng giám sát. Đối tượng được gắn khi đó do giám sát sở hữu, và nó giữ một <b>attach token</b> để xác định liên kết đang hoạt động.</p><ul><li><b>Attach:</b> đối tượng gắn vào giám sát. Token bằng 0 nghĩa là yêu cầu gắn bị từ chối.</li><li><b>AttachSetAttr:</b> giám sát đặt một số thuộc tính của đối tượng đang gắn vào bất cứ lúc nào.</li><li><b>Detach:</b> giám sát phá liên kết. Token phải khớp với token hiện tại.</li><li><b>Reattach:</b> đối tượng gắn vào giám sát mới bằng một token mới, chưa dùng. Token bằng 0 nghĩa là yêu cầu gắn lại bị từ chối.</li></ul><p>Đối tượng mới bắt đầu ở trạng thái chưa gắn, với token mặc định. Khi gắn, không thể đặt thuộc tính mà loại đối tượng không cho phép.</p>"
+      }
+    },
+    {
+      "id": "e39-createdelete",
+      "title": { "en": "10. Create and Delete rules", "vi": "10. Quy tắc Create và Delete" },
+      "body": {
+        "en": "<p><b>Create</b> makes a new instance under an owner. The request is invalid if it does not give every required attribute, or if it tries to set an attribute the type does not allow. The owner can also return some attributes of the new instance in the response.</p><p><b>Delete</b> removes an instance. Some types limit who may delete them, and some require the authority of the user who created them. A delete is invalid if it lacks required settings. An owner must not delete an object while another agent still requires it.</p>",
+        "vi": "<p><b>Create</b> tạo một thực thể mới dưới một đối tượng sở hữu. Yêu cầu không hợp lệ nếu thiếu thuộc tính bắt buộc, hoặc cố đặt thuộc tính mà loại không cho phép. Đối tượng sở hữu cũng có thể trả về một số thuộc tính của thực thể mới trong phản hồi.</p><p><b>Delete</b> xóa một thực thể. Một số loại giới hạn ai được xóa, và một số yêu cầu quyền của người đã tạo. Yêu cầu xóa không hợp lệ nếu thiếu thiết lập bắt buộc. Đối tượng sở hữu không được xóa một đối tượng khi nó vẫn đang được tác nhân khác cần.</p>"
+      }
+    },
+    {
+      "id": "e39-action",
+      "title": { "en": "11. Actions and delayed completion", "vi": "11. Hành động và hoàn tất trễ" },
+      "body": {
+        "en": "<p>An <b>ObjectAction</b> request asks an object to perform an action. Actions are named per object type, and each action defines its required and optional arguments.</p><ul><li><b>Quick action:</b> finished before the response is sent. The response carries the result.</li><li><b>Delayed action:</b> takes longer, or waits for conditions. The response says the action will run later, and the owner sends <b>ObjectActionCompletion</b> when it ends.</li></ul><p>Every request should carry a unique, non-zero <b>OperationID</b> so the completion can be matched to it. If the OperationID is zero, the host should send no new request until it knows the outcome of the open one. Otherwise it is unclear which request the completion belongs to.</p>",
+        "vi": "<p>Yêu cầu <b>ObjectAction</b> nhờ một đối tượng thực hiện một hành động. Hành động được đặt tên theo từng loại đối tượng, và mỗi hành động định nghĩa đối số bắt buộc và tùy chọn.</p><ul><li><b>Hành động nhanh:</b> xong trước khi gửi phản hồi. Phản hồi mang kết quả.</li><li><b>Hành động trễ:</b> lâu hơn, hoặc phải chờ điều kiện. Phản hồi cho biết hành động sẽ chạy sau, và đối tượng sở hữu gửi <b>ObjectActionCompletion</b> khi kết thúc.</li></ul><p>Mỗi yêu cầu nên mang một <b>OperationID</b> khác 0 và duy nhất để có thể ghép thông báo hoàn tất với yêu cầu. Nếu OperationID bằng 0, host không nên gửi yêu cầu mới cho tới khi biết kết quả yêu cầu đang mở. Nếu không, không rõ thông báo hoàn tất thuộc yêu cầu nào.</p>"
+      }
+    },
+    {
+      "id": "e39-discovery",
+      "title": { "en": "12. Discovering services and types", "vi": "12. Khám phá dịch vụ và loại đối tượng" },
+      "body": {
+        "en": "<p>Some services ask the system what it can do, instead of reading data:</p><ul><li><b>GetType:</b> asks an owner which object types it holds. The owner returns an error if it owns no types.</li><li><b>GetAttrName:</b> asks for the attribute names of objects of given types. Wildcards may be used in the types.</li><li><b>GetServiceNames:</b> asks an owner for the services that its owned objects support.</li><li><b>GetServiceParameters:</b> asks an object for the parameter names that each of its services uses.</li></ul>",
+        "vi": "<p>Một số dịch vụ hỏi hệ thống làm được gì, thay vì đọc dữ liệu:</p><ul><li><b>GetType:</b> hỏi đối tượng sở hữu nó giữ những loại đối tượng nào. Nếu không sở hữu loại nào, nó trả về lỗi.</li><li><b>GetAttrName:</b> hỏi tên thuộc tính của các đối tượng thuộc loại cho trước. Có thể dùng ký tự đại diện trong loại.</li><li><b>GetServiceNames:</b> hỏi đối tượng sở hữu các dịch vụ mà đối tượng con của nó hỗ trợ.</li><li><b>GetServiceParameters:</b> hỏi một đối tượng tham số mà từng dịch vụ của nó dùng.</li></ul>"
+      }
+    },
+    {
+      "id": "e39-text",
+      "title": { "en": "13. Text rules and identifiers", "vi": "13. Quy tắc văn bản và mã định danh" },
+      "body": {
+        "en": "<p>Text values are the most common source of interoperability problems. OSS limits ASCII text to printable characters and reserves the question mark, asterisk and tilde for wildcards. Object type strings are reserved by each standard, while OSS itself reserves none. The lengths of identifiers are fixed in the E39.1 mapping. Check the length rules before you build a name scheme.</p>",
+        "vi": "<p>Giá trị văn bản là nguồn gây lỗi tương thích phổ biến nhất. OSS giới hạn văn bản ASCII ở ký tự in được và dành dấu hỏi, dấu sao và dấu ngã cho ký tự đại diện. Tên loại đối tượng do từng chuẩn dành riêng, còn bản thân OSS không dành loại nào. Độ dài mã định danh được cố định trong E39.1. Hãy kiểm tra quy tắc độ dài trước khi đặt quy ước tên.</p>"
+      }
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "e39-getattr",
+      "name": { "en": "GetAttr and SetAttr", "vi": "GetAttr và SetAttr" },
+      "purpose": { "en": "Read or write attribute values of objects owned by another object, optionally selected by a filter. GetAttr can also act as a directory request.", "vi": "Đọc hoặc ghi giá trị thuộc tính của các đối tượng do đối tượng khác sở hữu, có thể chọn bằng bộ lọc. GetAttr cũng có thể dùng như yêu cầu thư mục." },
+      "messages": ["GetAttr (R)", "SetAttr (R)", "Object Specifier", "Filter"]
+    },
+    {
+      "id": "e39-getattrname",
+      "name": { "en": "GetType and GetAttrName", "vi": "GetType và GetAttrName" },
+      "purpose": { "en": "Directed at object types, not instances. GetType asks which types an owner holds. GetAttrName asks which attributes those objects have.", "vi": "Nhắm tới loại đối tượng, không phải từng thực thể. GetType hỏi đối tượng sở hữu giữ những loại nào. GetAttrName hỏi các thuộc tính của những đối tượng đó." },
+      "messages": ["GetType (R)", "GetAttrName (R)"]
+    },
+    {
+      "id": "e39-create",
+      "name": { "en": "Create and Delete (optional)", "vi": "Create và Delete (tùy chọn)" },
+      "purpose": { "en": "Create makes a new instance of a type with some initial attributes. Delete removes it, and some types restrict who may delete them.", "vi": "Create tạo một thực thể mới của một loại với một số thuộc tính ban đầu. Delete xóa nó, và một số loại giới hạn ai được xóa." },
+      "messages": ["Create (R)", "Delete (R)"]
+    },
+    {
+      "id": "e39-attach-cap",
+      "name": { "en": "Attach, Detach and Reattach", "vi": "Attach, Detach và Reattach" },
+      "purpose": { "en": "Link an object to a supervisor, break the link, or re-link with a new token. An attached object is owned by its supervisor.", "vi": "Gắn một đối tượng vào giám sát, phá liên kết, hoặc gắn lại bằng token mới. Đối tượng được gắn do giám sát sở hữu." },
+      "messages": ["Attach (R)", "Detach (R)", "Reattach (R)", "Attach token"]
+    },
+    {
+      "id": "e39-attachset",
+      "name": { "en": "AttachSetAttr and supervised-object requests", "vi": "AttachSetAttr và yêu cầu đối tượng được giám sát" },
+      "purpose": { "en": "A supervisor sets attributes of an attached object. AttachSupervisedObject and DetachSupervisedObject let a client ask a supervisor to attach or detach another object.", "vi": "Giám sát đặt thuộc tính của đối tượng đang gắn. AttachSupervisedObject và DetachSupervisedObject cho phép client nhờ giám sát gắn hoặc tháo một đối tượng khác." },
+      "messages": ["AttachSetAttr (R)", "AttachSupervisedObject (R)", "DetachSupervisedObject (R)"]
+    },
+    {
+      "id": "e39-objectaction",
+      "name": { "en": "ObjectAction and completion", "vi": "ObjectAction và thông báo hoàn tất" },
+      "purpose": { "en": "Ask an object to perform a named action. A delayed action ends with an ObjectActionCompletion notification.", "vi": "Nhờ đối tượng thực hiện một hành động có tên. Hành động trễ kết thúc bằng thông báo ObjectActionCompletion." },
+      "messages": ["ObjectAction (R)", "ObjectActionCompletion (N)", "OperationID"]
+    },
+    {
+      "id": "e39-discovery",
+      "name": { "en": "GetServiceNames and GetServiceParameters", "vi": "GetServiceNames và GetServiceParameters" },
+      "purpose": { "en": "Discover what an object can do: the services it supports, and the parameters each service uses.", "vi": "Khám phá một đối tượng làm được gì: các dịch vụ nó hỗ trợ và tham số mỗi dịch vụ dùng." },
+      "messages": ["GetServiceNames (R)", "GetServiceParameters (R)"]
+    }
+  ],
+  "tables": [
+    {
+      "tab": "dictionary",
+      "title": { "en": "Parameter dictionary: main names", "vi": "Từ điển tham số: các tên chính" },
+      "head": [{ "en": "Parameter", "vi": "Tham số" }, { "en": "Meaning", "vi": "Ý nghĩa" }, { "en": "Form", "vi": "Kiểu dữ liệu" }],
+      "rows": [
+        ["ObjSpec", { "en": "Object specifier: names the owner of the target object", "vi": "Object specifier: chỉ đối tượng sở hữu của đối tượng đích" }, "Formatted text"],
+        ["ObjType", { "en": "Object type. Reserved by each standard; OSS reserves none", "vi": "Loại đối tượng. Do từng chuẩn dành riêng; OSS không dành loại nào" }, "Text"],
+        ["ObjID", { "en": "Object identifier", "vi": "Mã định danh đối tượng" }, { "en": "Varies by type", "vi": "Tùy loại" }],
+        ["AttrName", { "en": "Attribute name", "vi": "Tên thuộc tính" }, "Text"],
+        ["AttrData", { "en": "Attribute value. Its form is set in the object type's definition", "vi": "Giá trị thuộc tính. Kiểu được đặt trong định nghĩa loại đối tượng" }, { "en": "Varies", "vi": "Thay đổi" }],
+        ["AttrReln", { "en": "Relationship used by a filter (default: Equal To)", "vi": "Quan hệ dùng trong bộ lọc (mặc định: Bằng)" }, "Enumerated"],
+        ["AttrFilter", { "en": "One filter condition: name, value and relationship", "vi": "Một điều kiện lọc: tên, giá trị và quan hệ" }, "Structure"],
+        ["AttrSetting", { "en": "Name and value of one attribute", "vi": "Tên và giá trị của một thuộc tính" }, "Structure"],
+        ["ObjSetting", { "en": "Attribute values for one object instance", "vi": "Giá trị thuộc tính của một thực thể" }, "Structure"],
+        ["ObjStatus", { "en": "Success or failure of an operation: ObjAck plus status list", "vi": "Thành công hay thất bại: ObjAck cộng danh sách trạng thái" }, "Structure"],
+        ["ObjAck", { "en": "Acknowledgement code for the whole response", "vi": "Mã xác nhận cho cả phản hồi" }, "Unsigned integer"],
+        ["ErrorCode", { "en": "Code for one specific error", "vi": "Mã của một lỗi cụ thể" }, "Enumerated"],
+        ["ErrorText", { "en": "Text that explains the error code", "vi": "Văn bản giải thích mã lỗi" }, "Text"],
+        ["ObjectAction", { "en": "Name of an action performed on or by an object", "vi": "Tên hành động thực hiện trên hoặc bởi đối tượng" }, "Text"],
+        ["ObjectActionAcknowledgement", { "en": "Status of an action request", "vi": "Trạng thái của yêu cầu hành động" }, "Enumerated"],
+        ["ObjectActionParameterRequest / Result", { "en": "Name and value pairs for extra action information", "vi": "Cặp tên và giá trị cho thông tin thêm của hành động" }, "Structure"],
+        ["ObjectActionReportStatus", { "en": "Whether a completion notice was received without error", "vi": "Thông báo hoàn tất đã nhận đúng hay chưa" }, "Binary"],
+        ["ObjectLinkID", { "en": "Non-zero only if more completion reports will follow", "vi": "Khác 0 chỉ khi còn báo hoàn tất nữa sẽ gửi" }, "Unsigned integer"],
+        ["OperationID", { "en": "Identifies one request so later events can be linked to it", "vi": "Nhận diện một yêu cầu để gắn các sự kiện sau với nó" }, "Unsigned integer"],
+        ["ServiceName", { "en": "Name of a service or action", "vi": "Tên dịch vụ hoặc hành động" }, "Text"],
+        ["AttachToken", { "en": "Token given when an object is attached or reattached", "vi": "Token cấp khi đối tượng được gắn hoặc gắn lại" }, "Unsigned integer"],
+        ["TargetSpec", { "en": "Object specifier of the object to attach or detach", "vi": "Object specifier của đối tượng cần gắn hoặc tháo" }, "Formatted text"]
+      ]
+    },
+    {
+      "tab": "dictionary",
+      "title": { "en": "Relationship codes for filters (AttrReln)", "vi": "Mã quan hệ trong bộ lọc (AttrReln)" },
+      "head": [{ "en": "Relationship", "vi": "Quan hệ" }, { "en": "Used for", "vi": "Dùng để" }],
+      "rows": [
+        ["Equal To", { "en": "Value matches exactly (default if omitted)", "vi": "Giá trị khớp đúng (mặc định nếu bỏ qua)" }],
+        ["Not Equal To", { "en": "Value differs", "vi": "Giá trị khác" }],
+        ["Less Than / Less Than or Equal To", { "en": "Value is smaller (or equal)", "vi": "Giá trị nhỏ hơn (hoặc bằng)" }],
+        ["Greater Than / Greater Than or Equal To", { "en": "Value is larger (or equal)", "vi": "Giá trị lớn hơn (hoặc bằng)" }],
+        ["Present", { "en": "The attribute exists on the object", "vi": "Thuộc tính tồn tại trên đối tượng" }],
+        ["Absent", { "en": "The attribute does not exist on the object", "vi": "Thuộc tính không tồn tại trên đối tượng" }],
+        ["Contained / Not Contained", { "en": "The value is (or is not) one of the attribute's set of values", "vi": "Giá trị là (hoặc không là) một trong các giá trị của thuộc tính" }]
+      ]
+    },
+    {
+      "tab": "dictionary",
+      "title": { "en": "Error codes (ErrorCode)", "vi": "Mã lỗi (ErrorCode)" },
+      "head": [{ "en": "Error", "vi": "Lỗi" }, { "en": "When it happens", "vi": "Khi nào xảy ra" }],
+      "rows": [
+        ["Unknown Object in Object Specifier", { "en": "A name in the object path does not exist", "vi": "Một tên trong đường dẫn đối tượng không tồn tại" }],
+        ["Unknown Target Object Type", { "en": "The requested object type is not known", "vi": "Loại đối tượng được yêu cầu không được biết" }],
+        ["Unknown Object Instance", { "en": "The ObjID does not match an instance", "vi": "ObjID không khớp với thực thể nào" }],
+        ["Unknown Attribute Name", { "en": "The attribute name is not defined for this type", "vi": "Tên thuộc tính không được định nghĩa cho loại này" }],
+        ["Read-Only Attribute – Access Denied", { "en": "SetAttr tried to change an RO attribute", "vi": "SetAttr cố đổi một thuộc tính RO" }]
+      ]
+    },
+    {
+      "tab": "dictionary",
+      "title": { "en": "Action acknowledgements (ObjectActionAcknowledgement)", "vi": "Xác nhận hành động (ObjectActionAcknowledgement)" },
+      "head": [{ "en": "Acknowledgement", "vi": "Xác nhận" }, { "en": "Meaning", "vi": "Ý nghĩa" }],
+      "rows": [
+        ["Performed successfully", { "en": "The action was done", "vi": "Hành động đã thực hiện thành công" }],
+        ["Action does not exist", { "en": "No action with that name", "vi": "Không có hành động tên đó" }],
+        ["Cannot perform now – try later", { "en": "Temporary refusal; retry later", "vi": "Tạm thời không làm được; thử lại sau" }],
+        ["Action will be performed and notification sent later", { "en": "Accepted; the completion notice follows", "vi": "Đã nhận; thông báo hoàn tất sẽ gửi sau" }],
+        ["Action is prohibited", { "en": "Not allowed for this requester", "vi": "Không được phép với bên yêu cầu này" }],
+        ["Target object unknown", { "en": "The target does not exist", "vi": "Đối tượng đích không tồn tại" }]
+      ]
+    },
+    {
+      "tab": "svctables",
+      "title": { "en": "GetAttr", "vi": "GetAttr" },
+      "head": [{ "en": "Parameter", "vi": "Tham số" }, "Req/Ind", "Rsp/Conf", { "en": "Note", "vi": "Ghi chú" }],
+      "rows": [
+        ["ObjSpec", "C", "-", { "en": "Owner of the target; optional", "vi": "Đối tượng sở hữu đích; tùy chọn" }],
+        ["ObjType", "M", "-", { "en": "Type of target object", "vi": "Loại đối tượng đích" }],
+        ["ObjID (list)", "C", "-", { "en": "Pre-filter 'ObjID = x'; joined with OR", "vi": "Lọc trước 'ObjID = x'; nối bằng OR" }],
+        ["AttrFilter (list)", "C", "-", { "en": "If ObjID and filter are both omitted, all instances", "vi": "Nếu bỏ cả ObjID và bộ lọc thì lấy mọi thực thể" }],
+        ["AttrName (list)", "C", "-", { "en": "'ObjType' here requests subordinate types; if omitted, all public attributes", "vi": "'ObjType' ở đây yêu cầu các loại con; bỏ qua thì lấy mọi thuộc tính công khai" }],
+        ["ObjSetting (list)", "-", "M", { "en": "Matching attribute values per instance; may be invalid if status shows failure", "vi": "Giá trị thuộc tính khớp theo từng thực thể; có thể không hợp lệ nếu trạng thái báo lỗi" }],
+        ["ObjStatus", "-", "M", { "en": "Success or failure", "vi": "Thành công hoặc thất bại" }]
+      ]
+    },
+    {
+      "tab": "svctables",
+      "title": { "en": "SetAttr", "vi": "SetAttr" },
+      "head": [{ "en": "Parameter", "vi": "Tham số" }, "Req/Ind", "Rsp/Conf", { "en": "Note", "vi": "Ghi chú" }],
+      "rows": [
+        ["ObjSpec", "C", "-", { "en": "Owner of the target; optional", "vi": "Đối tượng sở hữu đích; tùy chọn" }],
+        ["ObjType", "M", "-", { "en": "Type of target object", "vi": "Loại đối tượng đích" }],
+        ["ObjID (list)", "C", "-", { "en": "Primary filter 'ObjID = x'", "vi": "Bộ lọc chính 'ObjID = x'" }],
+        ["AttrSetting (list)", "M", "-", { "en": "Attribute name and desired value", "vi": "Tên thuộc tính và giá trị mong muốn" }],
+        ["ObjSetting (list)", "-", "M", { "en": "Resulting values; unchanged if status shows failure", "vi": "Giá trị sau khi ghi; không đổi nếu trạng thái báo lỗi" }],
+        ["ObjStatus", "-", "M", { "en": "Success or failure", "vi": "Thành công hoặc thất bại" }]
+      ]
+    },
+    {
+      "tab": "svctables",
+      "title": { "en": "GetType and GetAttrName", "vi": "GetType và GetAttrName" },
+      "head": [{ "en": "Service / parameter", "vi": "Dịch vụ / tham số" }, "Req/Ind", "Rsp/Conf", { "en": "Note", "vi": "Ghi chú" }],
+      "rows": [
+        ["GetType: ObjSpec", "C", "-", { "en": "Owner object", "vi": "Đối tượng sở hữu" }],
+        ["GetType: ObjType (list)", "-", "M", { "en": "Types owned by the provider", "vi": "Các loại do nhà cung cấp sở hữu" }],
+        ["GetType: ObjStatus", "-", "M", { "en": "Success or failure", "vi": "Thành công hoặc thất bại" }],
+        ["GetAttrName: ObjSpec", "C", "-", { "en": "Owner object", "vi": "Đối tượng sở hữu" }],
+        ["GetAttrName: ObjType (list)", "M", "-", { "en": "Target types; wildcards allowed", "vi": "Loại đích; cho phép ký tự đại diện" }],
+        ["GetAttrName: AttrName (list)", "-", "M", { "en": "Attribute names of each target", "vi": "Tên thuộc tính của từng đích" }],
+        ["GetAttrName: ObjStatus", "-", "M", { "en": "Success or failure", "vi": "Thành công hoặc thất bại" }]
+      ]
+    },
+    {
+      "tab": "svctables",
+      "title": { "en": "Create and Delete", "vi": "Create và Delete" },
+      "head": [{ "en": "Service / parameter", "vi": "Dịch vụ / tham số" }, "Req/Ind", "Rsp/Conf", { "en": "Note", "vi": "Ghi chú" }],
+      "rows": [
+        ["Create: ObjSpec", "M", "M", { "en": "Request: provider's owner path (may be empty). Response: path of new instance", "vi": "Yêu cầu: đường dẫn chủ của nhà cung cấp (có thể rỗng). Phản hồi: đường dẫn thực thể mới" }],
+        ["Create: ObjType", "M", "-", { "en": "Type to create", "vi": "Loại cần tạo" }],
+        ["Create: AttrSetting (list)", "C", "C", { "en": "Initial values; rules are type-specific", "vi": "Giá trị ban đầu; quy tắc theo từng loại" }],
+        ["Create: ObjStatus", "-", "M", { "en": "Result", "vi": "Kết quả" }],
+        ["Delete: ObjSpec", "M", "-", { "en": "Path of the object to delete", "vi": "Đường dẫn đối tượng cần xóa" }],
+        ["Delete: AttrSetting (list)", "C", "C", { "en": "Type-specific conditions", "vi": "Điều kiện theo loại" }],
+        ["Delete: ObjStatus", "-", "M", { "en": "Result", "vi": "Kết quả" }]
+      ]
+    },
+    {
+      "tab": "svctables",
+      "title": { "en": "Attach, AttachSetAttr, Detach and Reattach", "vi": "Attach, AttachSetAttr, Detach và Reattach" },
+      "head": [{ "en": "Service / parameter", "vi": "Dịch vụ / tham số" }, "Req/Ind", "Rsp/Conf", { "en": "Note", "vi": "Ghi chú" }],
+      "rows": [
+        ["Attach: ObjSpec", "M", "-", { "en": "Server object to attach", "vi": "Đối tượng máy chủ cần gắn" }],
+        ["Attach: AttachToken", "-", "M", { "en": "Zero only if denied", "vi": "Chỉ bằng 0 khi bị từ chối" }],
+        ["AttachSetAttr: ObjSpec, AttachToken", "M", "-", { "en": "Target and the current token", "vi": "Đích và token hiện tại" }],
+        ["AttachSetAttr: AttrSetting (list)", "C", "C", { "en": "Object-dependent", "vi": "Tùy đối tượng" }],
+        ["Detach: ObjSpec, AttachToken", "M", "-", { "en": "Attached object and its token", "vi": "Đối tượng đang gắn và token" }],
+        ["Reattach: ObjSpec", "M", "-", { "en": "Object to reattach to the new supervisor", "vi": "Đối tượng cần gắn lại với giám sát mới" }],
+        ["Reattach: AttachToken", "-", "M", { "en": "New token; zero only if denied", "vi": "Token mới; chỉ bằng 0 khi bị từ chối" }]
+      ]
+    },
+    {
+      "tab": "svctables",
+      "title": { "en": "AttachSupervisedObject and DetachSupervisedObject", "vi": "AttachSupervisedObject và DetachSupervisedObject" },
+      "head": [{ "en": "Parameter", "vi": "Tham số" }, "Req/Ind", "Rsp/Conf", { "en": "Note", "vi": "Ghi chú" }],
+      "rows": [
+        ["ObjSpec (supervisor)", "M", "-", { "en": "The supervisor object", "vi": "Đối tượng giám sát" }],
+        ["TargetSpec", "M", "-", { "en": "Object to attach or detach", "vi": "Đối tượng cần gắn hoặc tháo" }],
+        ["AttrSetting (list)", "C", "C", { "en": "Optional", "vi": "Tùy chọn" }],
+        ["ObjStatus (Detach)", "-", "reserved", { "en": "Reserved in the detach variant", "vi": "Dành riêng trong biến thể tháo" }],
+        ["ObjStatus", "-", "M", { "en": "Result", "vi": "Kết quả" }]
+      ]
+    },
+    {
+      "tab": "svctables",
+      "title": { "en": "ObjectAction and ObjectActionCompletion", "vi": "ObjectAction và ObjectActionCompletion" },
+      "head": [{ "en": "Parameter", "vi": "Tham số" }, "Req/Ind", "Rsp/Conf", { "en": "Note", "vi": "Ghi chú" }],
+      "rows": [
+        ["OperationID", "M", "M (same)", { "en": "Identifies the request; may be zero", "vi": "Nhận diện yêu cầu; có thể bằng 0" }],
+        ["ObjSpec", "C", "-", { "en": "Target or its owner", "vi": "Đích hoặc chủ của đích" }],
+        ["ObjectAction", "M", "-", { "en": "Action requested", "vi": "Hành động được yêu cầu" }],
+        ["ObjectActionParameter (request)", "C", "-", { "en": "Extra arguments", "vi": "Đối số thêm" }],
+        ["ObjectActionParameter (result)", "-", "C", { "en": "Extra result data", "vi": "Dữ liệu kết quả thêm" }],
+        ["ObjectActionStatus", "-", "M", { "en": "Acknowledgement and status", "vi": "Xác nhận và trạng thái" }],
+        ["ObjectLinkID", "-", "M", { "en": "Non-zero only if more completion reports follow", "vi": "Khác 0 chỉ khi còn báo hoàn tất nữa" }],
+        ["Completion: OperationID", "M", "-", { "en": "Same value as the original request", "vi": "Cùng giá trị với yêu cầu gốc" }],
+        ["Completion: ObjectActionReportStatus", "-", "M", { "en": "Whether the report arrived without error", "vi": "Báo cáo đến không lỗi hay không" }]
+      ]
+    },
+    {
+      "tab": "svctables",
+      "title": { "en": "GetServiceNames and GetServiceParameters", "vi": "GetServiceNames và GetServiceParameters" },
+      "head": [{ "en": "Service / parameter", "vi": "Dịch vụ / tham số" }, "Req/Ind", "Rsp/Conf", { "en": "Note", "vi": "Ghi chú" }],
+      "rows": [
+        ["GetServiceNames: ObjSpec", "C", "-", { "en": "Owner object", "vi": "Đối tượng sở hữu" }],
+        ["GetServiceNames: ObjType (list)", "M", "M", { "en": "Object types asked about", "vi": "Các loại đối tượng được hỏi" }],
+        ["GetServiceNames: ObjServiceList (list)", "-", "M", { "en": "Type and its service names", "vi": "Loại và tên các dịch vụ của loại đó" }],
+        ["GetServiceParameters: ObjSpec", "C", "-", { "en": "Owner object", "vi": "Đối tượng sở hữu" }],
+        ["GetServiceParameters: ObjType", "M", "-", { "en": "Type referenced", "vi": "Loại được tham chiếu" }],
+        ["GetServiceParameters: ServiceName (list)", "M", "-", { "en": "Services asked about", "vi": "Các dịch vụ được hỏi" }],
+        ["GetServiceParameters: ServiceParameterDef (list)", "-", "C", { "en": "Service name with its parameter names", "vi": "Tên dịch vụ cùng danh sách tên tham số" }]
+      ]
+    },
+    {
+      "tab": "scenarios",
+      "title": { "en": "Common applications", "vi": "Ứng dụng thường gặp" },
+      "head": [{ "en": "Need", "vi": "Nhu cầu" }, { "en": "Service", "vi": "Dịch vụ" }, { "en": "How to build the request", "vi": "Cách dựng yêu cầu" }],
+      "rows": [
+        [{ "en": "All attributes of one known object", "vi": "Mọi thuộc tính của một đối tượng đã biết" }, "GetAttr", { "en": "Omit ObjSpec, set ObjType to the object's type, omit filter and attribute names", "vi": "Bỏ ObjSpec, đặt ObjType là loại của đối tượng, bỏ bộ lọc và tên thuộc tính" }],
+        [{ "en": "All objects of a type matching a name pattern", "vi": "Mọi đối tượng cùng loại khớp mẫu tên" }, "GetAttr", { "en": "Set ObjType to the type; filter ObjID with 'ABC*' and relation Equal To (or omit it)", "vi": "Đặt ObjType là loại; lọc ObjID bằng 'ABC*' với quan hệ Bằng (hoặc bỏ)" }],
+        [{ "en": "Some attributes of one instance", "vi": "Một số thuộc tính của một thực thể" }, "GetAttr", { "en": "Give the single ObjID in the ObjID list, or filter ObjID equal to it", "vi": "Đưa đúng một ObjID vào danh sách, hoặc lọc ObjID bằng giá trị đó" }],
+        [{ "en": "Types owned by a container", "vi": "Các loại do một container sở hữu" }, "GetType", { "en": "Send only the owner's object specifier. An error means no owned types", "vi": "Chỉ gửi object specifier của chủ. Lỗi nghĩa là không có loại con" }],
+        [{ "en": "Attribute names of some owned types", "vi": "Tên thuộc tính của một số loại con" }, "GetAttrName", { "en": "Send the owner's object specifier and the list of types (wildcards allowed)", "vi": "Gửi object specifier của chủ và danh sách loại (cho phép ký tự đại diện)" }]
+      ]
+    },
+    {
+      "tab": "compliance",
+      "title": { "en": "Compliance requirements", "vi": "Yêu cầu tuân thủ" },
+      "head": [{ "en": "Requirement", "vi": "Yêu cầu" }, { "en": "Level", "vi": "Mức" }, { "en": "Note", "vi": "Ghi chú" }],
+      "rows": [
+        [{ "en": "Object is a subtype of the top object (ObjType, ObjID)", "vi": "Đối tượng là kiểu con của đối tượng gốc (ObjType, ObjID)" }, { "en": "Required", "vi": "Bắt buộc" }, { "en": "Inherited attributes", "vi": "Thuộc tính thừa kế" }],
+        [{ "en": "Public attributes documented in an Object Attribute Definition table", "vi": "Thuộc tính công khai được ghi trong bảng Object Attribute Definition" }, { "en": "Required", "vi": "Bắt buộc" }, { "en": "Access, Reqt and Form columns", "vi": "Các cột Access, Reqt và Form" }],
+        [{ "en": "Support GetAttr and SetAttr", "vi": "Hỗ trợ GetAttr và SetAttr" }, { "en": "Required", "vi": "Bắt buộc" }, { "en": "Basic read and write", "vi": "Đọc và ghi cơ bản" }],
+        [{ "en": "Accept scope or filter in requests without error", "vi": "Chấp nhận phạm vi hoặc bộ lọc trong yêu cầu mà không báo lỗi" }, { "en": "Required", "vi": "Bắt buộc" }, { "en": "May be ignored, but must not cause an error", "vi": "Có thể bỏ qua, nhưng không được gây lỗi" }],
+        [{ "en": "Attribute filters in GetAttr and SetAttr", "vi": "Bộ lọc thuộc tính trong GetAttr và SetAttr" }, { "en": "Optional", "vi": "Tùy chọn" }, { "en": "Additional capability", "vi": "Khả năng bổ sung" }],
+        [{ "en": "Owner objects (aggregate, container, supervisor) support scope and filters", "vi": "Đối tượng sở hữu (tổng hợp, chứa, giám sát) hỗ trợ phạm vi và bộ lọc" }, { "en": "Required for owners", "vi": "Bắt buộc với đối tượng sở hữu" }, { "en": "For GetAttr and SetAttr", "vi": "Cho GetAttr và SetAttr" }],
+        [{ "en": "Owner objects support GetType with wildcards", "vi": "Đối tượng sở hữu hỗ trợ GetType với ký tự đại diện" }, { "en": "Required for owners", "vi": "Bắt buộc với đối tượng sở hữu" }, { "en": "Lists owned types", "vi": "Liệt kê loại con" }],
+        [{ "en": "Inheriting from several parents: identify the inherited object in the object specifier", "vi": "Kế thừa từ nhiều cha: nêu đối tượng được kế thừa trong object specifier" }, { "en": "When used", "vi": "Khi áp dụng" }, { "en": "Inheritance expression", "vi": "Biểu thức kế thừa" }]
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": { "en": "What is the main purpose of the Object Services Standard?", "vi": "Mục đích chính của chuẩn dịch vụ đối tượng là gì?" },
+      "options": {
+        "en": ["To define one shared object model and its services for other standards", "To replace SECS-II messages", "To define a serial cable", "To set equipment recipes"],
+        "vi": ["Định nghĩa một mô hình đối tượng và dịch vụ chung cho các chuẩn khác", "Thay thế message SECS-II", "Định nghĩa cáp nối tiếp", "Đặt công thức thiết bị"]
+      },
+      "answer": 0,
+      "exp": { "en": "OSS gives all object-based standards one common vocabulary, rules and services, so they do not repeat the same definitions.", "vi": "OSS cho mọi chuẩn dựa trên đối tượng một bộ thuật ngữ, quy tắc và dịch vụ chung, nên không phải lặp lại định nghĩa." }
+    },
+    {
+      "q": { "en": "What is the object specifier?", "vi": "Object specifier là gì?" },
+      "options": {
+        "en": ["A text path that points to an object through its owners", "A numeric handle", "A message stream number", "An alarm code"],
+        "vi": ["Một đường dẫn văn bản chỉ tới đối tượng qua các đối tượng sở hữu", "Một handle số", "Số stream của message", "Mã cảnh báo"]
+      },
+      "answer": 0,
+      "exp": { "en": "The object specifier is written as type:id>type:id>…, walking down the owner chain.", "vi": "Object specifier được viết dạng loại:id>loại:id>…, đi xuống chuỗi sở hữu." }
+    },
+    {
+      "q": { "en": "A SetAttr request targets a read-only attribute. What happens?", "vi": "Một yêu cầu SetAttr nhắm vào thuộc tính chỉ đọc. Điều gì xảy ra?" },
+      "options": {
+        "en": ["The value is changed silently", "The request is rejected and the status names the attribute", "The object is deleted", "A completion notice is sent later"],
+        "vi": ["Giá trị bị đổi âm thầm", "Yêu cầu bị từ chối và trạng thái nêu tên thuộc tính", "Đối tượng bị xóa", "Thông báo hoàn tất được gửi sau"]
+      },
+      "answer": 1,
+      "exp": { "en": "SetAttr rejects writes to read-only attributes and returns an error status that identifies the attribute.", "vi": "SetAttr từ chối ghi vào thuộc tính chỉ đọc và trả về trạng thái lỗi nêu tên thuộc tính." }
+    },
+    {
+      "q": { "en": "A Detach or Reattach response returns a zero attach token. What does it mean?", "vi": "Phản hồi Detach hoặc Reattach trả về token bằng 0. Nghĩa là gì?" },
+      "options": {
+        "en": ["The request was denied", "The object is now the owner", "The token has expired and nothing else changed", "The request is a notification"],
+        "vi": ["Yêu cầu bị từ chối", "Đối tượng nay là chủ sở hữu", "Token hết hạn và không có gì thay đổi khác", "Yêu cầu này là thông báo"]
+      },
+      "answer": 0,
+      "exp": { "en": "A zero attach token is used only when the attach or reattach request is denied.", "vi": "Token attach bằng 0 chỉ dùng khi yêu cầu attach hoặc reattach bị từ chối." }
+    },
+    {
+      "q": { "en": "In a filter, what does * mean?", "vi": "Trong bộ lọc, * có nghĩa là gì?" },
+      "options": {
+        "en": ["Exactly one character", "Any string, including an empty one", "The end of the message", "Case-sensitive match only"],
+        "vi": ["Đúng một ký tự", "Một chuỗi bất kỳ, kể cả chuỗi rỗng", "Kết thúc message", "Chỉ khớp phân biệt hoa thường"]
+      },
+      "answer": 1,
+      "exp": { "en": "* matches any string, including a null string. Text comparison ignores case.", "vi": "* khớp với mọi chuỗi, kể cả chuỗi rỗng. So sánh văn bản không phân biệt hoa thường." }
+    },
+    {
+      "q": { "en": "Why must the host avoid sending a new ObjectAction when OperationID is zero?", "vi": "Vì sao host phải tránh gửi ObjectAction mới khi OperationID bằng 0?" },
+      "options": {
+        "en": ["Zero is an invalid stream number", "The later ObjectActionCompletion could not be matched to its request", "Actions with zero ID are always denied", "The equipment reboots"],
+        "vi": ["Số 0 là stream không hợp lệ", "Thông báo ObjectActionCompletion sau đó không ghép được với yêu cầu của nó", "Hành động có ID bằng 0 luôn bị từ chối", "Thiết bị khởi động lại"]
+      },
+      "answer": 1,
+      "exp": { "en": "Without a unique non-zero OperationID, it is ambiguous which request a completion notice belongs to.", "vi": "Không có OperationID khác 0 và duy nhất, không rõ thông báo hoàn tất thuộc yêu cầu nào." }
+    }
+  ],
+  "flashcards": [
+    { "term": { "en": "OSS", "vi": "OSS" }, "def": { "en": "Object Services Standard: shared object concepts, behavior and services (SEMI E39).", "vi": "Object Services Standard: khái niệm, hành vi và dịch vụ đối tượng chung (SEMI E39)." } },
+    { "term": { "en": "Top object", "vi": "Đối tượng gốc" }, "def": { "en": "The supertype of all public objects; every public object inherits ObjType and ObjID from it.", "vi": "Kiểu cha của mọi đối tượng công khai; mọi đối tượng công khai thừa hưởng ObjType và ObjID từ nó." } },
+    { "term": { "en": "ObjID", "vi": "ObjID" }, "def": { "en": "Text identifier that every public object has, used to find it by name.", "vi": "Mã định danh dạng văn bản mà mọi đối tượng công khai đều có, dùng để tìm theo tên." } },
+    { "term": { "en": "Scope", "vi": "Scope" }, "def": { "en": "Pointing to one object by walking down a chain of owners from a starting owner.", "vi": "Chỉ tới một đối tượng bằng cách đi xuống chuỗi sở hữu từ một đối tượng bắt đầu." } },
+    { "term": { "en": "Object specifier", "vi": "Object specifier" }, "def": { "en": "The text path type:id>type:id>… that names an object through its owners.", "vi": "Đường dẫn văn bản loại:id>loại:id>… đặt tên một đối tượng qua các đối tượng sở hữu." } },
+    { "term": { "en": "Aggregation / container / supervisor", "vi": "Tổng hợp / chứa / giám sát" }, "def": { "en": "Three owner types: made of components, holding separate objects, or controlling attached objects.", "vi": "Ba loại đối tượng sở hữu: được tạo từ thành phần, giữ các đối tượng riêng, hoặc kiểm soát đối tượng được gắn." } },
+    { "term": { "en": "Attach token", "vi": "Attach token" }, "def": { "en": "A value that identifies the current attach link. Zero means the request was denied.", "vi": "Giá trị xác định liên kết attach hiện tại. Bằng 0 nghĩa là yêu cầu bị từ chối." } },
+    { "term": { "en": "Filter (AttrFilter)", "vi": "Bộ lọc (AttrFilter)" }, "def": { "en": "Attribute conditions combined with AND; only objects that satisfy all of them are returned.", "vi": "Các điều kiện thuộc tính kết hợp bằng AND; chỉ trả về đối tượng thỏa mọi điều kiện." } },
+    { "term": { "en": "Notification vs Request", "vi": "Thông báo và yêu cầu" }, "def": { "en": "N: provider sends, no reply. R: consumer asks and expects a reply.", "vi": "N: nhà cung cấp gửi, không cần phản hồi. R: client hỏi và cần phản hồi." } },
+    { "term": { "en": "OperationID", "vi": "OperationID" }, "def": { "en": "Unique non-zero number that links an ObjectActionCompletion to its request.", "vi": "Số khác 0, duy nhất, liên kết ObjectActionCompletion với yêu cầu của nó." } },
+    { "term": { "en": "ObjectActionCompletion", "vi": "ObjectActionCompletion" }, "def": { "en": "Notice sent later to report that a delayed action has ended.", "vi": "Thông báo gửi sau để báo một hành động trễ đã kết thúc." } }
+  ],
+  "related": [
+    {
+      "id": "related-e39-e39-1",
+      "name": { "en": "SEMI E39.1 (SECS-II mapping)", "vi": "SEMI E39.1 (ánh xạ SECS-II)" },
+      "desc": { "en": "Maps each OSS service to a SECS-II stream and function, and each parameter to a data item.", "vi": "Ánh xạ từng dịch vụ OSS sang stream và function SECS-II, và từng tham số sang data item." }
+    },
+    {
+      "id": "related-e39-e5",
+      "name": { "en": "SEMI E5 (SECS-II)", "vi": "SEMI E5 (SECS-II)" },
+      "desc": { "en": "The message format that carries the OSS services on the wire.", "vi": "Định dạng message mang các dịch vụ OSS trên đường truyền." }
+    }
+  ]
+}

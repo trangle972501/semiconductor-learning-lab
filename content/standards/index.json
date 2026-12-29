@@ -68,6 +68,65 @@
         "en": "E37.2 · HSMS-GS (withdrawn)",
         "vi": "E37.2 · HSMS-GS (đã rút)"
       }
+    },
+    {
+      "id": "e39",
+      "file": "e39.json",
+      "label": {
+        "en": "SEMI E39 · Object Services (OSS)",
+        "vi": "SEMI E39 · Dịch vụ đối tượng (OSS)"
+      }
+    },
+    {
+      "id": "e39-1",
+      "parent": "e39",
+      "file": "e39-1.json",
+      "label": {
+        "en": "E39.1 · OSS over SECS-II",
+        "vi": "E39.1 · OSS qua SECS-II"
+      }
+    },
+    {
+      "id": "e40",
+      "file": "e40.json",
+      "label": {
+        "en": "SEMI E40 · Processing Management",
+        "vi": "SEMI E40 · Quản lý xử lý"
+      }
+    },
+    {
+      "id": "e40-1",
+      "parent": "e40",
+      "file": "e40-1.json",
+      "label": {
+        "en": "E40.1 · SECS-II mapping",
+        "vi": "E40.1 · Ánh xạ SECS-II"
+      }
+    },
+    {
+      "id": "e90",
+      "file": "e90.json",
+      "label": {
+        "en": "SEMI E90 · Substrate Tracking",
+        "vi": "SEMI E90 · Theo dõi substrate"
+      }
+    },
+    {
+      "id": "e90-1",
+      "parent": "e90",
+      "file": "e90-1.json",
+      "label": {
+        "en": "E90.1 · SECS-II mapping",
+        "vi": "E90.1 · Ánh xạ SECS-II"
+      }
+    },
+    {
+      "id": "e5",
+      "file": "e5.json",
+      "label": {
+        "en": "SEMI E5 · SECS-II messages",
+        "vi": "SEMI E5 · Message SECS-II"
+      }
     }
   ]
 }

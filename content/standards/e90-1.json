@@ -1,0 +1,937 @@
+{
+  "_readme": "Nội dung SEMI E90.1 (ánh xạ SECS-II cho theo dõi substrate). Tóm tắt giải thích để học, diễn đạt bằng lời riêng. Bảng ánh xạ lấy từ các bảng của chuẩn gốc; hãy đối chiếu bản gốc trước khi triển khai. Chuẩn cha là E90 (parent = e90).",
+  "id": "e90-1",
+  "code": "SEMI E90.1",
+  "name": {
+    "en": "Substrate Tracking · SECS-II protocol",
+    "vi": "Theo dõi substrate · Giao thức SECS-II"
+  },
+  "revision": "E90.1-1224 (source file SEMI-E090-01-1224)",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. Stream/function pairs and data items come from the mapping tables of the original; check SEMI E90.1 before implementing.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Cặp stream/function và data item lấy từ các bảng ánh xạ của bản gốc; hãy kiểm tra SEMI E90.1 trước khi triển khai."
+  },
+  "tabs": [
+    "overview",
+    "mapping",
+    "dataitems",
+    "varmap",
+    "attributes",
+    "quiz"
+  ],
+  "overview": {
+    "en": "E90.1 says how the E90 services and data are carried over SECS-II. Object creation and deletion reuse E39.1, the three substrate services share the Generic Service message in Stream 14, and every state transition is reported as an E30 event in Stream 6.",
+    "vi": "E90.1 quy định cách dịch vụ và dữ liệu E90 được chuyển qua SECS-II. Tạo và xóa đối tượng dùng lại E39.1, ba dịch vụ substrate dùng chung message Generic Service trong Stream 14, và mọi chuyển trạng thái được báo như sự kiện E30 trong Stream 6."
+  },
+  "analogy": {
+    "en": "E90 is the list of things a tracking desk can do. E90.1 is the form the desk uses to write each request, so both sides read it the same way.",
+    "vi": "E90 là danh sách việc quầy theo dõi có thể làm. E90.1 là mẫu phiếu quầy dùng để viết mỗi yêu cầu, để hai bên đọc giống nhau."
+  },
+  "lessons": [
+    {
+      "id": "e901-purpose",
+      "title": {
+        "en": "1–2. Purpose and scope",
+        "vi": "1–2. Mục đích và phạm vi"
+      },
+      "body": {
+        "en": "<p>This standard maps the services and data of SEMI E90 to SECS-II (SEMI E5) streams, functions and data items. Compliance with E90.1 requires compliance with <b>both</b> E90 and E5. It applies to every E90 implementation that uses the SECS-II protocol.</p>",
+        "vi": "<p>Chuẩn này ánh xạ dịch vụ và dữ liệu của E90 sang stream, function và data item SECS-II (SEMI E5). Tuân thủ E90.1 đòi hỏi tuân thủ <b>cả</b> E90 và E5. Chuẩn áp dụng cho mọi triển khai E90 dùng giao thức SECS-II.</p>"
+      }
+    },
+    {
+      "id": "e901-services",
+      "title": {
+        "en": "4.2 Which stream and function carry each service",
+        "vi": "4.2 Stream và function cho từng dịch vụ"
+      },
+      "body": {
+        "en": "<ul><li><b>Register and remove substrate</b> reuse the object services of E39.1: Create Object (S14F9/F10) and Delete Object (S14F11/F12).</li><li><b>UpdateSubstrateObject, ProceedWithSubstrate and CancelSubstrate</b> all use the same Generic Service message, S14F19/F20. The service is named in the ObjectAction field.</li><li><b>Events:</b> every state model transition is sent as an Event Report (S6F11/F12) of E30.</li></ul>",
+        "vi": "<ul><li><b>Đăng ký và gỡ substrate</b> dùng lại dịch vụ đối tượng của E39.1: Create Object (S14F9/F10) và Delete Object (S14F11/F12).</li><li><b>UpdateSubstrateObject, ProceedWithSubstrate và CancelSubstrate</b> đều dùng cùng một message dịch vụ tổng quát, S14F19/F20. Tên dịch vụ nằm trong trường ObjectAction.</li><li><b>Sự kiện:</b> mọi chuyển trạng thái của mô hình được gửi dưới dạng Event Report (S6F11/F12) của E30.</li></ul>"
+      }
+    },
+    {
+      "id": "e901-params",
+      "title": {
+        "en": "4.3 Parameters and data items",
+        "vi": "4.3 Tham số và data item"
+      },
+      "body": {
+        "en": "<p>Each E90 parameter has a SECS-II data item. The important ones:</p><ul><li><b>SubstID and SubstLocID</b> are text of 1 to 80 characters, following the ObjID rules of E39.1, and both use the OBJID item.</li><li><b>SubstProcState and SubstState</b> are U1 enumerations.</li><li><b>STAcknowledge</b> is 0 for success and 1 for error.</li><li><b>AdditionalInfo</b> is a list of name-value pairs. Each name is text of 1 to 256 characters, and each value uses one of several format codes.</li><li><b>TimeIn and TimeOut</b> are timestamps. TimeOut is an empty item <code>A[0]</code> while the substrate is still in the location.</li></ul>",
+        "vi": "<p>Mỗi tham số E90 có một data item SECS-II. Các tham số quan trọng:</p><ul><li><b>SubstID và SubstLocID</b> là văn bản từ 1 đến 80 ký tự, theo quy tắc ObjID của E39.1, và đều dùng data item OBJID.</li><li><b>SubstProcState và SubstState</b> là liệt kê U1.</li><li><b>STAcknowledge</b> là 0 khi thành công và 1 khi lỗi.</li><li><b>AdditionalInfo</b> là danh sách cặp tên-giá trị. Mỗi tên là văn bản 1 đến 256 ký tự, mỗi giá trị dùng một trong nhiều mã định dạng.</li><li><b>TimeIn và TimeOut</b> là dấu thời gian. TimeOut là item rỗng <code>A[0]</code> khi substrate còn ở vị trí.</li></ul>"
+      }
+    },
+    {
+      "id": "e901-vars",
+      "title": {
+        "en": "5. Variable data item formats",
+        "vi": "5. Định dạng data item cho biến"
+      },
+      "body": {
+        "en": "<p>Every variable of E90 is a DVVAL data item in the event report. Where the event covers a group of substrates, the variable is a list named with a <b>List</b> suffix, such as SubstIDList, with one entry per substrate. Enumerated variables are U1 with fixed numbers: for example SubstState is 0 AT SOURCE, 1 AT WORK, 2 AT DESTINATION, and SubstProcState runs from 0 NEEDS PROCESSING to 7 SKIPPED.</p>",
+        "vi": "<p>Mọi biến của E90 là data item DVVAL trong báo cáo sự kiện. Khi sự kiện bao phủ một nhóm substrate, biến là danh sách có hậu tố <b>List</b>, như SubstIDList, với một mục cho mỗi substrate. Biến liệt kê là U1 với số cố định: ví dụ SubstState là 0 AT SOURCE, 1 AT WORK, 2 AT DESTINATION, còn SubstProcState chạy từ 0 NEEDS PROCESSING đến 7 SKIPPED.</p>"
+      }
+    },
+    {
+      "id": "e901-attrs",
+      "title": {
+        "en": "6. SECS-II attribute structures",
+        "vi": "6. Cấu trúc SECS-II của thuộc tính"
+      },
+      "body": {
+        "en": "<p>Substrate object attributes, read with GetAttr, use these SECS-II forms:</p><ul><li><b>ObjID</b> uses OBJID. <b>ObjType</b> is the text 'Substrate'.</li><li><b>SubstHistory</b> is a list of three-item records: the location (OBJID), TimeIn and TimeOut.</li><li><b>AdditionalInfo</b> is a list of name-value pairs.</li><li>Substrate location attributes use <b>ObjType 'SubstLoc'</b>, and batch location attributes use <b>ObjType 'BatchLoc'</b>. The batch's <b>BatchSubstIDMap</b> is a list of SubstIDs in position order.</li></ul>",
+        "vi": "<p>Thuộc tính đối tượng substrate, đọc bằng GetAttr, dùng các dạng SECS-II sau:</p><ul><li><b>ObjID</b> dùng OBJID. <b>ObjType</b> là văn bản 'Substrate'.</li><li><b>SubstHistory</b> là danh sách bản ghi ba mục: vị trí (OBJID), TimeIn và TimeOut.</li><li><b>AdditionalInfo</b> là danh sách cặp tên-giá trị.</li><li>Thuộc tính vị trí substrate dùng <b>ObjType 'SubstLoc'</b>, thuộc tính vị trí batch dùng <b>ObjType 'BatchLoc'</b>. <b>BatchSubstIDMap</b> của batch là danh sách SubstID theo thứ tự vị trí.</li></ul>"
+      }
+    },
+    {
+      "id": "e901-check",
+      "title": {
+        "en": "7. Practical checks",
+        "vi": "7. Kiểm tra thực tế"
+      },
+      "body": {
+        "en": "<ul><li>Check the stream and function pair first: a request with odd function, reply with even function (for example S14F19 and F20).</li><li>Make sure the location is always given in Create, as E90 requires: SubstLocID for a substrate location, or BatchLocID with SubstPosInBatch for a batch.</li><li>A numeric ID that is written as text, such as a substrate ID of '05', must be sent as text. Mixing formats is a common cause of rejected messages.</li></ul>",
+        "vi": "<ul><li>Kiểm tra cặp stream và function trước: request có function lẻ, reply có function chẵn (ví dụ S14F19 và F20).</li><li>Luôn đưa vị trí khi Create, như E90 yêu cầu: SubstLocID cho vị trí substrate, hoặc BatchLocID cùng SubstPosInBatch cho batch.</li><li>Mã có số như '05' phải gửi dưới dạng văn bản. Trộn lẫn định dạng là nguyên nhân phổ biến khiến message bị từ chối.</li></ul>"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "tab": "mapping",
+      "title": {
+        "en": "Service to SECS-II message (Table 1)",
+        "vi": "Dịch vụ sang message SECS-II (Bảng 1)"
+      },
+      "head": [
+        {
+          "en": "Service",
+          "vi": "Dịch vụ"
+        },
+        {
+          "en": "Stream, function",
+          "vi": "Stream, function"
+        },
+        {
+          "en": "SECS-II message",
+          "vi": "Message SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          "registers substrate",
+          "S14, F9/F10",
+          {
+            "en": "Create Object request / acknowledge (E39.1)",
+            "vi": "Create Object yêu cầu / xác nhận (E39.1)"
+          }
+        ],
+        [
+          "remove substrate",
+          "S14, F11/F12",
+          {
+            "en": "Delete Object request / acknowledge (E39.1)",
+            "vi": "Delete Object yêu cầu / xác nhận (E39.1)"
+          }
+        ],
+        [
+          "UpdateSubstrateObject",
+          "S14, F19/F20",
+          {
+            "en": "Generic Service request / acknowledge",
+            "vi": "Generic Service yêu cầu / xác nhận"
+          }
+        ],
+        [
+          "ProceedWithSubstrate",
+          "S14, F19/F20",
+          {
+            "en": "Generic Service request / acknowledge",
+            "vi": "Generic Service yêu cầu / xác nhận"
+          }
+        ],
+        [
+          "CancelSubstrate",
+          "S14, F19/F20",
+          {
+            "en": "Generic Service request / acknowledge",
+            "vi": "Generic Service yêu cầu / xác nhận"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "mapping",
+      "title": {
+        "en": "Event to SECS-II message (Table 2)",
+        "vi": "Sự kiện sang message SECS-II (Bảng 2)"
+      },
+      "head": [
+        {
+          "en": "Event",
+          "vi": "Sự kiện"
+        },
+        {
+          "en": "Stream, function",
+          "vi": "Stream, function"
+        },
+        {
+          "en": "SECS-II message",
+          "vi": "Message SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "All state model transitions",
+            "vi": "Mọi chuyển trạng thái"
+          },
+          "S6, F11/F12",
+          {
+            "en": "Event Report send / acknowledge (E30)",
+            "vi": "Event Report gửi / xác nhận (E30)"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "dataitems",
+      "title": {
+        "en": "Service parameter to SECS-II data item (Table 3)",
+        "vi": "Tham số dịch vụ sang data item SECS-II (Bảng 3)"
+      },
+      "head": [
+        {
+          "en": "Parameter",
+          "vi": "Tham số"
+        },
+        {
+          "en": "SECS-II data item",
+          "vi": "Data item SECS-II"
+        },
+        {
+          "en": "Format and rule",
+          "vi": "Định dạng và quy tắc"
+        }
+      ],
+      "rows": [
+        [
+          "AdditionalInfo",
+          {
+            "en": "L,n list of L,2 pairs",
+            "vi": "Danh sách L,n gồm cặp L,2"
+          },
+          {
+            "en": "Name: format 20, 1–256 characters. Value: format 0, 10, 11, 20, 3(), 4() or 5()",
+            "vi": "Tên: định dạng 20, 1–256 ký tự. Giá trị: định dạng 0, 10, 11, 20, 3(), 4() hoặc 5()"
+          }
+        ],
+        [
+          "ErrorCode",
+          "ERRCODE",
+          {
+            "en": "Enumerated",
+            "vi": "Liệt kê"
+          }
+        ],
+        [
+          "ErrorText",
+          "ERRTEXT",
+          {
+            "en": "1 to 80 characters",
+            "vi": "1 đến 80 ký tự"
+          }
+        ],
+        [
+          "ObjectAction",
+          "SVCNAME",
+          {
+            "en": "'UpdateSubstrateObject'",
+            "vi": "'UpdateSubstrateObject'"
+          }
+        ],
+        [
+          "ObjectActionStatus",
+          {
+            "en": "L,2: SVCACK, Status",
+            "vi": "L,2: SVCACK, Status"
+          },
+          {
+            "en": "Service acknowledge and status",
+            "vi": "Xác nhận dịch vụ và trạng thái"
+          }
+        ],
+        [
+          "ObjectActionParameterResult",
+          {
+            "en": "L,n of L,2: SPNAME, SPVAL",
+            "vi": "L,n gồm L,2: SPNAME, SPVAL"
+          },
+          {
+            "en": "Attributes successfully set",
+            "vi": "Các thuộc tính đã đặt thành công"
+          }
+        ],
+        [
+          "ObjectLinkID",
+          "LINKID",
+          {
+            "en": "Format 51 (U1)",
+            "vi": "Định dạng 51 (U1)"
+          }
+        ],
+        [
+          "OperationID",
+          "OPID",
+          {
+            "en": "Format 51 (U1)",
+            "vi": "Định dạng 51 (U1)"
+          }
+        ],
+        [
+          "STAcknowledge",
+          "OBJACK",
+          {
+            "en": "0 success, 1 error (as ObjAck in E39.1)",
+            "vi": "0 thành công, 1 lỗi (như ObjAck trong E39.1)"
+          }
+        ],
+        [
+          "Status",
+          {
+            "en": "L,n of L,2: ERRCODE, ERRTEXT",
+            "vi": "L,n gồm L,2: ERRCODE, ERRTEXT"
+          },
+          {
+            "en": "n = number of errors",
+            "vi": "n = số lỗi"
+          }
+        ],
+        [
+          "STStatus",
+          {
+            "en": "L,2: STAcknowledge, Status",
+            "vi": "L,2: STAcknowledge, Status"
+          },
+          "—"
+        ],
+        [
+          "SubstID",
+          "OBJID",
+          {
+            "en": "1–80 characters, conforms to ObjID (E39.1)",
+            "vi": "1–80 ký tự, theo ObjID (E39.1)"
+          }
+        ],
+        [
+          "SubstIDList",
+          {
+            "en": "L,n of SubstID",
+            "vi": "L,n gồm SubstID"
+          },
+          {
+            "en": "Ordered list",
+            "vi": "Danh sách có thứ tự"
+          }
+        ],
+        [
+          "SubstLocID",
+          "OBJID",
+          {
+            "en": "1–80 characters, conforms to ObjID (E39.1)",
+            "vi": "1–80 ký tự, theo ObjID (E39.1)"
+          }
+        ],
+        [
+          "SubstLocIDList",
+          {
+            "en": "L,n of SubstLocID",
+            "vi": "L,n gồm SubstLocID"
+          },
+          {
+            "en": "Matches SubstIDList position by position",
+            "vi": "Khớp SubstIDList theo từng vị trí"
+          }
+        ],
+        [
+          "SubstProcState",
+          "U1",
+          {
+            "en": "Per the SubstProcState variable",
+            "vi": "Theo biến SubstProcState"
+          }
+        ],
+        [
+          "SubstProcStateList",
+          {
+            "en": "L,n",
+            "vi": "L,n"
+          },
+          {
+            "en": "Matches SubstIDList",
+            "vi": "Khớp SubstIDList"
+          }
+        ],
+        [
+          "SubstState",
+          "U1",
+          {
+            "en": "Per the SubstState variable",
+            "vi": "Theo biến SubstState"
+          }
+        ],
+        [
+          "SubstStateList",
+          {
+            "en": "L,n",
+            "vi": "L,n"
+          },
+          {
+            "en": "Matches SubstIDList",
+            "vi": "Khớp SubstIDList"
+          }
+        ],
+        [
+          "SubstrateObjectAttributes",
+          {
+            "en": "L,n of L,2: SPNAME, SPVAL",
+            "vi": "L,n gồm L,2: SPNAME, SPVAL"
+          },
+          {
+            "en": "Attribute name and value pairs",
+            "vi": "Cặp tên và giá trị thuộc tính"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "dataitems",
+      "title": {
+        "en": "Data items without a service parameter (Table 4)",
+        "vi": "Data item không có tham số dịch vụ (Bảng 4)"
+      },
+      "head": [
+        {
+          "en": "Function",
+          "vi": "Chức năng"
+        },
+        {
+          "en": "SECS-II data item",
+          "vi": "Data item SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "TimeIn from SubstHistory",
+            "vi": "TimeIn từ SubstHistory"
+          },
+          "TIMESTAMP"
+        ],
+        [
+          {
+            "en": "TimeOut from SubstHistory",
+            "vi": "TimeOut từ SubstHistory"
+          },
+          {
+            "en": "A[0] while the substrate stays in the location; TIMESTAMP once it departs",
+            "vi": "A[0] khi substrate còn ở vị trí; TIMESTAMP khi đã rời đi"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "varmap",
+      "title": {
+        "en": "Variable data items (Table 5, summary)",
+        "vi": "Data item biến (Bảng 5, tóm tắt)"
+      },
+      "head": [
+        {
+          "en": "Variable",
+          "vi": "Biến"
+        },
+        {
+          "en": "Class",
+          "vi": "Lớp"
+        },
+        {
+          "en": "Format",
+          "vi": "Định dạng"
+        }
+      ],
+      "rows": [
+        [
+          "SubstID",
+          "DVVAL",
+          "A[1..80]"
+        ],
+        [
+          "SubstIDList",
+          "DVVAL",
+          "L,n of SubstID"
+        ],
+        [
+          "AcquiredID",
+          "DVVAL",
+          "A[1..80]"
+        ],
+        [
+          "AdditionalInfo",
+          "DVVAL",
+          "L,n of name-value pairs"
+        ],
+        [
+          "SubstLotID",
+          "DVVAL",
+          "A[1..80]"
+        ],
+        [
+          "SubstMtrlStatus",
+          "DVVAL",
+          {
+            "en": "U1, equipment dependent",
+            "vi": "U1, tùy thiết bị"
+          }
+        ],
+        [
+          "SubstProcState",
+          "DVVAL",
+          {
+            "en": "U1: 0 NEEDS PROCESSING, 1 IN PROCESS, 2 PROCESSED, 3 ABORTED, 4 STOPPED, 5 REJECTED, 6 LOST, 7 SKIPPED",
+            "vi": "U1: 0 NEEDS PROCESSING, 1 IN PROCESS, 2 PROCESSED, 3 ABORTED, 4 STOPPED, 5 REJECTED, 6 LOST, 7 SKIPPED"
+          }
+        ],
+        [
+          "SubstState",
+          "DVVAL",
+          {
+            "en": "U1: 0 AT SOURCE, 1 AT WORK, 2 AT DESTINATION",
+            "vi": "U1: 0 AT SOURCE, 1 AT WORK, 2 AT DESTINATION"
+          }
+        ],
+        [
+          "SubstType",
+          "DVVAL",
+          {
+            "en": "U1: 0 WAFER, 1 FLAT PANEL, 2 CD, 3 MASK",
+            "vi": "U1: 0 WAFER, 1 FLAT PANEL, 2 CD, 3 MASK"
+          }
+        ],
+        [
+          "SubstUsage",
+          "DVVAL",
+          {
+            "en": "U1: 0 PRODUCT, 1 TEST, 2 FILLER",
+            "vi": "U1: 0 PRODUCT, 1 TEST, 2 FILLER"
+          }
+        ],
+        [
+          "SubstIDStatus",
+          "DVVAL",
+          {
+            "en": "U1: 0 NOT CONFIRMED, 1 WAITING FOR HOST, 2 CONFIRMED, 3 CONFIRMATION FAILED",
+            "vi": "U1: 0 NOT CONFIRMED, 1 WAITING FOR HOST, 2 CONFIRMED, 3 CONFIRMATION FAILED"
+          }
+        ],
+        [
+          "SubstHistory",
+          "DVVAL",
+          {
+            "en": "L,n of L,3: location, TimeIn, TimeOut",
+            "vi": "L,n gồm L,3: vị trí, TimeIn, TimeOut"
+          }
+        ],
+        [
+          "SubstLocState / BatchLocState",
+          "DVVAL",
+          {
+            "en": "U1: 0 UNOCCUPIED, 1 OCCUPIED",
+            "vi": "U1: 0 UNOCCUPIED, 1 OCCUPIED"
+          }
+        ],
+        [
+          "SubstrateReaderEnabled",
+          "EC",
+          {
+            "en": "Binary: 0 disabled, 1 enabled",
+            "vi": "Nhị phân: 0 tắt, 1 bật"
+          }
+        ],
+        [
+          "DisableEvents (location, batch)",
+          "DVVAL / SV",
+          {
+            "en": "Boolean",
+            "vi": "Boolean"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "attributes",
+      "title": {
+        "en": "Substrate object SECS-II attributes (Table 6)",
+        "vi": "Thuộc tính SECS-II đối tượng substrate (Bảng 6)"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "SECS-II structure",
+          "vi": "Cấu trúc SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          "AcquiredID",
+          "A[0..80]"
+        ],
+        [
+          "AdditionalInfo",
+          {
+            "en": "L,n of L,2 name-value pairs",
+            "vi": "L,n gồm cặp L,2 tên-giá trị"
+          }
+        ],
+        [
+          "BatchLocID",
+          "OBJID"
+        ],
+        [
+          "ObjType",
+          "'Substrate'"
+        ],
+        [
+          "ObjID",
+          {
+            "en": "OBJID, same as SubstID",
+            "vi": "OBJID, giống SubstID"
+          }
+        ],
+        [
+          "LotID",
+          "A[0..80]"
+        ],
+        [
+          "MaterialStatus",
+          "U1"
+        ],
+        [
+          "SubstDestination",
+          "OBJID (SubstLocID)"
+        ],
+        [
+          "SubstHistory",
+          {
+            "en": "L,n of L,3: OBJID, TIMESTAMP (TimeIn), TIMESTAMP or A[0] (TimeOut)",
+            "vi": "L,n gồm L,3: OBJID, TIMESTAMP (TimeIn), TIMESTAMP hoặc A[0] (TimeOut)"
+          }
+        ],
+        [
+          "SubstLocID",
+          "OBJID"
+        ],
+        [
+          "SubstPosInBatch",
+          "A[0..80]"
+        ],
+        [
+          "SubstProcState",
+          "U1"
+        ],
+        [
+          "SubstSource",
+          "OBJID (SubstLocID)"
+        ],
+        [
+          "SubstState",
+          "U1"
+        ],
+        [
+          "SubstType",
+          "U1"
+        ],
+        [
+          "SubstUsage",
+          "U1"
+        ],
+        [
+          "SubstIDStatus",
+          "U1"
+        ]
+      ]
+    },
+    {
+      "tab": "attributes",
+      "title": {
+        "en": "Location object SECS-II attributes (Tables 7 and 8)",
+        "vi": "Thuộc tính SECS-II đối tượng vị trí (Bảng 7 và 8)"
+      },
+      "head": [
+        {
+          "en": "Object and attribute",
+          "vi": "Đối tượng và thuộc tính"
+        },
+        {
+          "en": "SECS-II structure",
+          "vi": "Cấu trúc SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Substrate location: DisableEvents",
+            "vi": "Vị trí substrate: DisableEvents"
+          },
+          "BOOLEAN (11)"
+        ],
+        [
+          {
+            "en": "Substrate location: ObjType 'SubstLoc', ObjID (SubstLocID), SubstID",
+            "vi": "Vị trí substrate: ObjType 'SubstLoc', ObjID (SubstLocID), SubstID"
+          },
+          "OBJID"
+        ],
+        [
+          {
+            "en": "Substrate location: SubstLocState",
+            "vi": "Vị trí substrate: SubstLocState"
+          },
+          "U1"
+        ],
+        [
+          {
+            "en": "Batch location: ObjID (BatchLocID), ObjType 'BatchLoc'",
+            "vi": "Vị trí batch: ObjID (BatchLocID), ObjType 'BatchLoc'"
+          },
+          "OBJID"
+        ],
+        [
+          {
+            "en": "Batch location: BatchLocState",
+            "vi": "Vị trí batch: BatchLocState"
+          },
+          "U1"
+        ],
+        [
+          {
+            "en": "Batch location: BatchSubstIDMap",
+            "vi": "Vị trí batch: BatchSubstIDMap"
+          },
+          {
+            "en": "L,n of SubstID (n = number of positions)",
+            "vi": "L,n gồm SubstID (n = số vị trí)"
+          }
+        ],
+        [
+          {
+            "en": "Batch location: DisableEvents",
+            "vi": "Vị trí batch: DisableEvents"
+          },
+          "BOOLEAN (11)"
+        ]
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": {
+        "en": "Which stream and function carry the Create Object request for registering a substrate?",
+        "vi": "Stream và function nào mang yêu cầu Create Object để đăng ký substrate?"
+      },
+      "options": {
+        "en": [
+          "S6, F11",
+          "S14, F9",
+          "S14, F19",
+          "S16, F3"
+        ],
+        "vi": [
+          "S6, F11",
+          "S14, F9",
+          "S14, F19",
+          "S16, F3"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "Registration uses Create Object of E39.1, which is S14F9 for the request and S14F10 for the reply.",
+        "vi": "Đăng ký dùng Create Object của E39.1: S14F9 cho yêu cầu và S14F10 cho phản hồi."
+      }
+    },
+    {
+      "q": {
+        "en": "UpdateSubstrateObject, ProceedWithSubstrate and CancelSubstrate share one SECS-II message. Which one?",
+        "vi": "UpdateSubstrateObject, ProceedWithSubstrate và CancelSubstrate dùng chung một message SECS-II. Đó là message nào?"
+      },
+      "options": {
+        "en": [
+          "S14, F19/F20 Generic Service",
+          "S6, F11/F12 Event Report",
+          "S14, F9/F10 Create Object",
+          "S14, F11/F12 Delete Object"
+        ],
+        "vi": [
+          "S14, F19/F20 Generic Service",
+          "S6, F11/F12 Event Report",
+          "S14, F9/F10 Create Object",
+          "S14, F11/F12 Delete Object"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "All three use the Generic Service message; the service name goes in the ObjectAction field.",
+        "vi": "Cả ba dùng message Generic Service; tên dịch vụ nằm trong trường ObjectAction."
+      }
+    },
+    {
+      "q": {
+        "en": "What is SubstState 2 in the SECS-II enumeration?",
+        "vi": "SubstState 2 trong liệt kê SECS-II là gì?"
+      },
+      "options": {
+        "en": [
+          "AT SOURCE",
+          "AT WORK",
+          "AT DESTINATION",
+          "PROCESSED"
+        ],
+        "vi": [
+          "AT SOURCE",
+          "AT WORK",
+          "AT DESTINATION",
+          "PROCESSED"
+        ]
+      },
+      "answer": 2,
+      "exp": {
+        "en": "SubstState is 0 AT SOURCE, 1 AT WORK, 2 AT DESTINATION.",
+        "vi": "SubstState là 0 AT SOURCE, 1 AT WORK, 2 AT DESTINATION."
+      }
+    },
+    {
+      "q": {
+        "en": "When a substrate is still in a location, what is its TimeOut item in the SECS-II history?",
+        "vi": "Khi substrate còn ở vị trí, item TimeOut trong lịch sử SECS-II là gì?"
+      },
+      "options": {
+        "en": [
+          "TIMESTAMP",
+          "A[0], an empty item",
+          "0",
+          "Not sent"
+        ],
+        "vi": [
+          "TIMESTAMP",
+          "A[0], item rỗng",
+          "0",
+          "Không gửi"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "TimeOut is A[0] (empty) until the substrate departs, and then it becomes a TIMESTAMP.",
+        "vi": "TimeOut là A[0] (rỗng) cho tới khi substrate rời đi, khi đó thành TIMESTAMP."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "S14 F9/F10",
+        "vi": "S14 F9/F10"
+      },
+      "def": {
+        "en": "Create Object request and reply, used to register a substrate.",
+        "vi": "Yêu cầu và phản hồi Create Object, dùng để đăng ký substrate."
+      }
+    },
+    {
+      "term": {
+        "en": "S14 F19/F20",
+        "vi": "S14 F19/F20"
+      },
+      "def": {
+        "en": "Generic Service request and reply, used by UpdateSubstrateObject, ProceedWithSubstrate and CancelSubstrate.",
+        "vi": "Yêu cầu và phản hồi Generic Service, dùng bởi UpdateSubstrateObject, ProceedWithSubstrate và CancelSubstrate."
+      }
+    },
+    {
+      "term": {
+        "en": "S6 F11/F12",
+        "vi": "S6 F11/F12"
+      },
+      "def": {
+        "en": "Event Report, which carries every state model transition.",
+        "vi": "Báo cáo sự kiện, mang mọi chuyển trạng thái của mô hình."
+      }
+    },
+    {
+      "term": {
+        "en": "OBJID",
+        "vi": "OBJID"
+      },
+      "def": {
+        "en": "The SECS-II item for object identifiers such as SubstID and SubstLocID.",
+        "vi": "Data item SECS-II cho mã đối tượng như SubstID và SubstLocID."
+      }
+    },
+    {
+      "term": {
+        "en": "DVVAL",
+        "vi": "DVVAL"
+      },
+      "def": {
+        "en": "The SECS-II class of a variable in an event report.",
+        "vi": "Lớp SECS-II của một biến trong báo cáo sự kiện."
+      }
+    },
+    {
+      "term": {
+        "en": "A[0]",
+        "vi": "A[0]"
+      },
+      "def": {
+        "en": "An empty item, used for TimeOut while the substrate is still in the location.",
+        "vi": "Item rỗng, dùng cho TimeOut khi substrate còn ở vị trí."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e901-e90",
+      "name": {
+        "en": "SEMI E90 (Substrate Tracking)",
+        "vi": "SEMI E90 (Theo dõi substrate)"
+      },
+      "desc": {
+        "en": "The services and state models that this standard maps to SECS-II.",
+        "vi": "Các dịch vụ và mô hình trạng thái mà chuẩn này ánh xạ sang SECS-II."
+      }
+    },
+    {
+      "id": "related-e901-e5",
+      "name": {
+        "en": "SEMI E5 (SECS-II)",
+        "vi": "SEMI E5 (SECS-II)"
+      },
+      "desc": {
+        "en": "The message format used for every item and list in this mapping.",
+        "vi": "Định dạng message dùng cho mọi item và danh sách trong ánh xạ này."
+      }
+    },
+    {
+      "id": "related-e901-e39-1",
+      "name": {
+        "en": "SEMI E39.1 (OSS over SECS-II)",
+        "vi": "SEMI E39.1 (OSS qua SECS-II)"
+      },
+      "desc": {
+        "en": "Create Object, Delete Object and the OBJID rules used here.",
+        "vi": "Create Object, Delete Object và quy tắc OBJID dùng ở đây."
+      }
+    }
+  ]
+}

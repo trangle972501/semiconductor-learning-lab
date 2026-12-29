@@ -1,0 +1,2302 @@
+{
+  "_readme": "Nội dung SEMI E90 (Substrate Tracking: theo dõi substrate trong thiết bị). Tóm tắt giải thích để học, diễn đạt bằng lời riêng. Hình 3 được vẽ lại bằng SVG trong js/semi.js; Hình 4 và 5 dùng bảng và mô hình chữ. Chuẩn con E90.1 (ánh xạ SECS-II) có parent = e90 trong index.json.",
+  "id": "e90",
+  "code": "SEMI E90",
+  "name": {
+    "en": "Substrate Tracking · Substrate",
+    "vi": "Theo dõi substrate · Substrate"
+  },
+  "revision": "E90-1224 (source file SEMI-E090-00-1224); subordinate E90.1-1224",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. Figures are redrawn from the original; check SEMI E90 for the exact wording of each requirement before implementing.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Hình được vẽ lại từ bản gốc; hãy kiểm tra SEMI E90 để có nguyên văn yêu cầu trước khi triển khai."
+  },
+  "tabs": [
+    "overview",
+    "subdiag",
+    "objstates",
+    "locations",
+    "attributes",
+    "locattrs",
+    "svcs",
+    "svcparams",
+    "variables",
+    "compliance",
+    "quiz"
+  ],
+  "overview": {
+    "en": "SEMI E90 defines how equipment keeps track of substrates while they are inside it. The factory system owns the substrate information. The equipment must know where each substrate is, what it has been through, and how far its processing has got, and it exposes this through object attributes, services and collection events.",
+    "vi": "SEMI E90 định nghĩa cách thiết bị theo dõi substrate khi chúng nằm trong thiết bị. Hệ thống nhà máy sở hữu thông tin substrate. Thiết bị phải biết mỗi substrate đang ở đâu, đã đi qua những gì và xử lý đến đâu, và cung cấp qua thuộc tính đối tượng, dịch vụ và sự kiện thu thập."
+  },
+  "analogy": {
+    "en": "Think of a hotel with a luggage check-in. Each bag (substrate) gets a tag (ID) and a ticket that records every room it visits (history). The desk (equipment) knows where each bag is now, and the manager (factory system) can ask at any time.",
+    "vi": "Hãy hình dung quầy gửi hành lý khách sạn. Mỗi túi (substrate) có thẻ (mã) và một phiếu ghi mọi phòng nó đã đến (lịch sử). Quầy (thiết bị) biết mỗi túi đang ở đâu, và người quản lý (hệ thống nhà máy) có thể hỏi bất cứ lúc nào."
+  },
+  "lessons": [
+    {
+      "id": "e90-purpose",
+      "title": {
+        "en": "1–2. Purpose and scope",
+        "vi": "1–2. Mục đích và phạm vi"
+      },
+      "body": {
+        "en": "<p>SEMI E90 defines the standard services an equipment offers to <b>track substrates</b> (the manufactured product, such as wafers, flat panels, masks or circuit boards) while they are inside the equipment. The factory system owns the information about substrates; the equipment provides the services to manage the information about the substrates it currently holds.</p><p>The standard defines the concepts and behaviour of four things: the <b>substrate</b>, the <b>substrate location</b>, the <b>batch</b> and the <b>batch location</b>. It is applicable to any equipment that handles substrates, and it needs a communication link to the factory system.</p>",
+        "vi": "<p>SEMI E90 định nghĩa các dịch vụ chuẩn mà thiết bị cung cấp để <b>theo dõi substrate</b> (sản phẩm đã sản xuất, như wafer, tấm phẳng, mask hoặc bảng mạch) khi chúng nằm trong thiết bị. Hệ thống nhà máy sở hữu thông tin về substrate; thiết bị cung cấp dịch vụ để quản lý thông tin các substrate mà nó đang giữ.</p><p>Chuẩn định nghĩa khái niệm và hành vi của bốn thứ: <b>substrate</b>, <b>vị trí substrate (substrate location)</b>, <b>batch</b> và <b>vị trí batch (batch location)</b>. Chuẩn áp dụng cho mọi thiết bị xử lý substrate, và cần một đường truyền thông với hệ thống nhà máy.</p>"
+      }
+    },
+    {
+      "id": "e90-limits",
+      "title": {
+        "en": "3. Limitations and assumptions",
+        "vi": "3. Giới hạn và giả định"
+      },
+      "body": {
+        "en": "<ul><li>The substrate must already be in the equipment and have a substrate ID before the services apply.</li><li>A service is valid only while the substrate is registered in the equipment: from registration to removal.</li><li>E90 covers <b>information services only</b>. It does not say how to read or write information from or to the substrate itself.</li></ul>",
+        "vi": "<ul><li>Substrate phải đã có trong thiết bị và đã có mã substrate trước khi dịch vụ áp dụng.</li><li>Một dịch vụ chỉ hợp lệ khi substrate còn được đăng ký trong thiết bị: từ lúc đăng ký đến lúc gỡ khỏi thiết bị.</li><li>E90 chỉ bao gồm <b>dịch vụ thông tin</b>. Chuẩn không quy định cách đọc hoặc ghi thông tin lên chính substrate.</li></ul>"
+      }
+    },
+    {
+      "id": "e90-terms",
+      "title": {
+        "en": "5. Key terms",
+        "vi": "5. Thuật ngữ chính"
+      },
+      "body": {
+        "en": "<ul><li><b>Substrate ID:</b> identifier of a substrate. A <b>default ID</b> is built from the source carrier ID and the slot number, for example carrier 'xyz' and slot 5 give 'xyz.05'.</li><li><b>Substrate location:</b> a place able to hold a substrate, such as a process module, a transfer subsystem, a wafer chuck, a robot end effector or a carrier slot.</li><li><b>Batch and batch location:</b> a group of substrates processed together, and the place that holds the group, such as a furnace boat in a process chamber.</li><li><b>Register and remove:</b> register adds the substrate object to the equipment database; remove deletes it when the substrate leaves the equipment.</li><li><b>Substrate history:</b> the ordered record of locations the substrate has visited, with arrival and departure times.</li><li><b>Lot:</b> a group of substrates of the same type, organized by the user, which the factory uses for tracking.</li></ul>",
+        "vi": "<ul><li><b>Substrate ID:</b> mã định danh của substrate. <b>Mã mặc định (default ID)</b> được tạo từ mã hộp nguồn và số slot, ví dụ hộp 'xyz' và slot 5 cho 'xyz.05'.</li><li><b>Vị trí substrate:</b> nơi có thể giữ một substrate, như module xử lý, hệ thống truyền, chuck wafer, tay robot hoặc slot của hộp.</li><li><b>Batch và vị trí batch:</b> nhóm substrate được xử lý cùng nhau, và nơi giữ nhóm đó, như thuyền (boat) trong buồng xử lý.</li><li><b>Đăng ký và gỡ:</b> đăng ký thêm đối tượng substrate vào cơ sở dữ liệu thiết bị; gỡ xóa đối tượng khi substrate rời thiết bị.</li><li><b>Lịch sử substrate:</b> bản ghi có thứ tự các vị trí substrate đã đi qua, kèm thời điểm đến và đi.</li><li><b>Lot:</b> nhóm substrate cùng loại do người dùng tổ chức, nhà máy dùng để theo dõi.</li></ul>"
+      }
+    },
+    {
+      "id": "e90-conv",
+      "title": {
+        "en": "6. Conventions: Harel state charts and OMT",
+        "vi": "6. Quy ước: biểu đồ Harel và OMT"
+      },
+      "body": {
+        "en": "<p>The dynamic behaviour uses <b>Harel state charts</b>. Each state model has three parts: a diagram, the state definitions and a transition table (number, current state, trigger, new state, action). The state models are a requirement for compliance. In a state model, the host's view may differ from the internal equipment operation. Every transition must be mapped to internal events that satisfy it.</p><p>The object model uses <b>OMT</b> (Object Modeling Technique). Attribute tables list Access (RO or RW), whether the attribute is required (Y or N), and the format.</p>",
+        "vi": "<p>Hành vi động dùng <b>biểu đồ trạng thái Harel</b>. Mỗi mô hình trạng thái gồm ba phần: sơ đồ, định nghĩa các trạng thái và bảng chuyển trạng thái (số, trạng thái hiện tại, điều kiện kích hoạt, trạng thái mới, hành động). Mô hình trạng thái là yêu cầu để tuân thủ. Mô hình thể hiện góc nhìn của host và có thể không giống vận hành nội bộ của thiết bị. Mọi chuyển trạng thái phải được ánh xạ sang sự kiện nội bộ thỏa mãn nó.</p><p>Mô hình đối tượng dùng <b>OMT</b> (Object Modeling Technique). Bảng thuộc tính ghi Access (RO hoặc RW), có bắt buộc hay không (Y hoặc N), và định dạng.</p>"
+      }
+    },
+    {
+      "id": "e90-views",
+      "title": {
+        "en": "7. Overview: five capabilities and the view of tracking",
+        "vi": "7. Tổng quan: năm khả năng và góc nhìn theo dõi"
+      },
+      "body": {
+        "en": "<p>Substrate tracking has five capabilities:</p><ol><li><b>Substrate location tracking:</b> where each substrate is now, so the user understands its environment.</li><li><b>Batch location tracking:</b> where a group (such as a batch) is now.</li><li><b>Substrate history:</b> the locations a substrate has visited, for inquiry.</li><li><b>Substrate process tracking:</b> the current processing state, for example whether a substrate was processed after an abnormal end. State transitions can also trigger wafer-level data collection.</li></ol><p>Substrates are assumed to be available before the services are used. They may arrive in carriers or without one. The equipment must keep all the information it needs to track substrates.</p>",
+        "vi": "<p>Theo dõi substrate có năm khả năng:</p><ol><li><b>Theo dõi vị trí substrate:</b> substrate đang ở đâu, để người dùng hiểu môi trường mà nó tiếp xúc.</li><li><b>Theo dõi vị trí batch:</b> nhóm (như batch) đang ở đâu.</li><li><b>Lịch sử substrate:</b> các vị trí substrate đã đi qua, để tra cứu.</li><li><b>Theo dõi trạng thái xử lý:</b> trạng thái xử lý hiện tại, ví dụ biết substrate có được xử lý sau khi kết thúc bất thường hay không. Chuyển trạng thái cũng có thể kích hoạt thu thập dữ liệu ở mức wafer.</li></ol><p>Giả định là substrate đã sẵn sàng trước khi dùng dịch vụ. Chúng có thể đến trong hộp hoặc không có hộp. Thiết bị phải giữ mọi thông tin cần để theo dõi substrate.</p>"
+      }
+    },
+    {
+      "id": "e90-locs",
+      "title": {
+        "en": "7.3–7.4. Locations and identification",
+        "vi": "7.3–7.4. Vị trí và nhận diện substrate"
+      },
+      "body": {
+        "en": "<ul><li><b>Substrate location</b> is a discrete position that can hold a substrate. The equipment design decides where these exist. In a multi-chamber single-wafer tool, each process chamber may be a substrate location. In batch equipment, chambers are batch locations and substrate locations are not used for the order of chambers.</li><li><b>Batch location</b> is the place holding a group. It usually belongs to one process chamber and changes when the batch moves. Individual slot positions in the batch can be reported with it.</li><li><b>Material location</b> is classified into substrate location, batch location and carrier location. A substrate location is either an equipment substrate location (on the equipment) or a carrier substrate location (a slot inside a carrier).</li><li><b>Identification</b> has three options: from the carrier ID plus slot, read directly from the substrate by a reader, or assigned by the user. E90 defines the registration service, but the choice of option is left to the design.</li></ul>",
+        "vi": "<ul><li><b>Vị trí substrate</b> là một vị trí rời rạc có thể giữ một substrate. Thiết kế thiết bị quyết định nơi nào là vị trí này. Trong thiết bị đơn wafer nhiều buồng, mỗi buồng xử lý có thể là một vị trí substrate. Trong thiết bị batch, buồng là vị trí batch và vị trí substrate không dùng để xác định thứ tự buồng.</li><li><b>Vị trí batch</b> là nơi giữ một nhóm. Thường thuộc một buồng xử lý và thay đổi khi batch chuyển buồng. Vị trí từng slot trong batch có thể được báo cáo kèm theo.</li><li><b>Vị trí vật liệu</b> chia thành vị trí substrate, vị trí batch và vị trí hộp. Vị trí substrate là vị trí trên thiết bị (equipment substrate location) hoặc vị trí trong hộp (carrier substrate location, tức slot).</li><li><b>Nhận diện</b> có ba cách: từ mã hộp cộng số slot, đọc trực tiếp từ substrate bằng đầu đọc, hoặc do người dùng gán. E90 định nghĩa dịch vụ đăng ký, còn việc chọn cách nào để lại cho thiết kế.</li></ul>"
+      }
+    },
+    {
+      "id": "e90-req",
+      "title": {
+        "en": "8. Compliance requirements",
+        "vi": "8. Yêu cầu tuân thủ"
+      },
+      "body": {
+        "en": "<p>Compliance with Substrate Tracking Service (STS) also requires <b>E39 (OSS)</b> for substrate objects, so that GetAttr and SetAttr work on their attributes, and an <b>event reporting</b> capability, which E30 (GEM) can provide.</p><ul><li>If the equipment has a substrate reader, it must provide an equipment constant <code>SubstrateReaderEnabled</code>, so the host can choose whether reading and the Substrate Reading Status model are used.</li><li>All transitions in the three state models must be reportable as discrete collection events (state model transitions 8.4).</li><li>Each substrate object keeps its own instance of the substrate state model. Discrete, unrelated transitions each trigger their own event. Related transitions for a group, such as internal buffer transfers, trigger a single event that lists all related substrates.</li><li>Substrate location and batch location objects each trigger an event for every transition.</li></ul>",
+        "vi": "<p>Tuân thủ dịch vụ theo dõi substrate (STS) cũng yêu cầu <b>E39 (OSS)</b> cho đối tượng substrate, để GetAttr và SetAttr hoạt động trên thuộc tính, và khả năng <b>báo cáo sự kiện</b>, có thể do E30 (GEM) cung cấp.</p><ul><li>Nếu thiết bị có đầu đọc substrate, phải có hằng số thiết bị <code>SubstrateReaderEnabled</code>, để host chọn có dùng việc đọc và mô hình Substrate Reading Status hay không.</li><li>Mọi chuyển trạng thái trong ba mô hình phải báo được dưới dạng sự kiện thu thập rời rạc (mục 8.4).</li><li>Mỗi đối tượng substrate giữ một thể hiện mô hình trạng thái riêng. Chuyển trạng thái rời rạc, không liên quan sẽ mỗi cái gửi một sự kiện. Chuyển trạng thái liên quan cho một nhóm, như chuyển nội bộ trong bộ đệm, gửi một sự kiện duy nhất liệt kê mọi substrate liên quan.</li><li>Đối tượng vị trí substrate và vị trí batch mỗi cái gửi một sự kiện cho mọi chuyển trạng thái.</li></ul>"
+      }
+    },
+    {
+      "id": "e90-reg",
+      "title": {
+        "en": "9.1 Substrate object: registration",
+        "vi": "9.1 Đối tượng substrate: đăng ký"
+      },
+      "body": {
+        "en": "<p>A substrate object is created when the substrate is <b>registered</b>. There are two ways:</p><ul><li><b>Through a carrier:</b> the equipment receives the carrier information from the host, which describes the contents. This registers the substrate. Carrier management is a separate standard (E87), and substrate tracking must recognise the identifiers that E87 defines.</li><li><b>Directly:</b> the substrate is transferred without a carrier, and the Create service of E39 tells the equipment about it.</li></ul>",
+        "vi": "<p>Đối tượng substrate được tạo khi substrate được <b>đăng ký</b>. Có hai cách:</p><ul><li><b>Qua hộp:</b> thiết bị nhận thông tin hộp từ host, mô tả nội dung hộp. Việc này đăng ký substrate. Quản lý hộp là chuẩn riêng (E87), và theo dõi substrate phải nhận ra các mã định danh mà E87 quy định.</li><li><b>Trực tiếp:</b> substrate được chuyển không qua hộp, và dịch vụ Create của E39 báo cho thiết bị biết.</li></ul>"
+      }
+    },
+    {
+      "id": "e90-states",
+      "title": {
+        "en": "9.2–9.3 Substrate object state model: three concurrent parts",
+        "vi": "9.2–9.3 Mô hình trạng thái đối tượng substrate: ba phần song song"
+      },
+      "body": {
+        "en": "<p>A substrate has two states at once: <b>where it is</b> and <b>how far its processing has got</b>. These are the concurrent substates SUBSTRATE TRANSPORT and SUBSTRATE PROCESSING, inside the SUBSTRATE superstate (Figure 3, Substrate diagram tab). If the equipment can read substrates, a third part, SUBSTRATE READING STATUS, runs alongside them.</p><ul><li><b>SUBSTRATE TRANSPORT:</b> AT SOURCE (received, held in the source carrier location), AT WORK (moving through equipment locations), AT DESTINATION (placed at its destination).</li><li><b>SUBSTRATE PROCESSING:</b> NEEDS PROCESSING (default entry state, processing still to do), IN PROCESS (properties being changed), and PROCESSING COMPLETE, a superstate of the final states PROCESSED, ABORTED, STOPPED, REJECTED, LOST and SKIPPED.</li><li><b>SUBSTRATE READING STATUS:</b> NOT CONFIRMED (entry when a reader is enabled), WAITING FOR HOST, CONFIRMED and CONFIRMATION FAILED.</li></ul><p>Terminal meanings: PROCESSED is fully successful; ABORTED and STOPPED need special treatment; REJECTED was processed but may have a problem; LOST means the substrate was broken or removed externally; SKIPPED means an operator or host chose not to process it.</p>",
+        "vi": "<p>Một substrate có hai trạng thái cùng lúc: <b>đang ở đâu</b> và <b>quá trình xử lý đã đi đến đâu</b>. Đó là hai trạng thái con song song SUBSTRATE TRANSPORT và SUBSTRATE PROCESSING, nằm trong siêu trạng thái SUBSTRATE (Hình 3, tab Sơ đồ substrate). Nếu thiết bị đọc được substrate, một phần thứ ba, SUBSTRATE READING STATUS, chạy song song.</p><ul><li><b>SUBSTRATE TRANSPORT:</b> AT SOURCE (đã nhận, nằm ở vị trí hộp nguồn), AT WORK (đang di chuyển qua các vị trí thiết bị), AT DESTINATION (đã đặt vào đích).</li><li><b>SUBSTRATE PROCESSING:</b> NEEDS PROCESSING (trạng thái vào mặc định, còn cần xử lý), IN PROCESS (thuộc tính đang bị thay đổi), và PROCESSING COMPLETE, siêu trạng thái của các trạng thái cuối PROCESSED, ABORTED, STOPPED, REJECTED, LOST và SKIPPED.</li><li><b>SUBSTRATE READING STATUS:</b> NOT CONFIRMED (vào khi có đầu đọc đang bật), WAITING FOR HOST, CONFIRMED và CONFIRMATION FAILED.</li></ul><p>Ý nghĩa các trạng thái cuối: PROCESSED là xử lý thành công hoàn toàn; ABORTED và STOPPED cần xử lý đặc biệt; REJECTED đã xử lý nhưng kết quả có thể có vấn đề; LOST nghĩa là substrate bị vỡ hoặc bị lấy đi từ bên ngoài; SKIPPED nghĩa là operator hoặc host chọn không xử lý.</p>"
+      }
+    },
+    {
+      "id": "e90-trans",
+      "title": {
+        "en": "9.4 Substrate state transitions (Table 1)",
+        "vi": "9.4 Chuyển trạng thái substrate (Bảng 1)"
+      },
+      "body": {
+        "en": "<p>Table 1 lists 20 transitions (numbered 1 to 21, with 15 not used). The important ones:</p><ul><li><b>1 and 10:</b> registration creates the object in AT SOURCE and records the first history entry, and creation starts the processing model at NEEDS PROCESSING.</li><li><b>2 to 6:</b> movement between transport states. Transitions 3, 4, 6 and 8 are optional for compliance.</li><li><b>7 and 9:</b> extinction. A normal removal (7) deletes the object, and a removal reported as a separate event (9) also deletes it. If 7 occurs, 9 is not reported.</li><li><b>11 to 14:</b> processing. Processing starts (11), then completes (12) into one of the final states. A substrate may go back to NEEDS PROCESSING (13, optional). A substrate that is LOST or SKIPPED moves to PROCESSING COMPLETE directly (14).</li><li><b>16 to 21:</b> reading. A new substrate with a reader enters NOT CONFIRMED (16, not reported). A successful read matching the ID moves it to CONFIRMED (17). A failed read after retries, or a read ID that differs, moves it to WAITING FOR HOST (18, 19). The host then sends ProceedWithSubstrate (20, to CONFIRMED) or CancelSubstrate (21, to CONFIRMATION FAILED, and the processing status becomes SKIPPED).</li></ul>",
+        "vi": "<p>Bảng 1 có 20 chuyển trạng thái (đánh số 1 đến 21, không có số 15). Các chuyển quan trọng:</p><ul><li><b>1 và 10:</b> đăng ký tạo đối tượng ở AT SOURCE và ghi bản ghi lịch sử đầu tiên; tạo đối tượng đưa mô hình xử lý vào NEEDS PROCESSING.</li><li><b>2 đến 6:</b> di chuyển giữa các trạng thái vận chuyển. Các chuyển 3, 4, 6 và 8 không bắt buộc để tuân thủ.</li><li><b>7 và 9:</b> hủy đối tượng. Gỡ bình thường (7) xóa đối tượng; gỡ được báo như một sự kiện riêng (9) cũng xóa đối tượng. Nếu có 7 thì không báo 9.</li><li><b>11 đến 14:</b> xử lý. Bắt đầu xử lý (11), rồi hoàn tất (12) vào một trong các trạng thái cuối. Substrate có thể quay lại NEEDS PROCESSING (13, tùy chọn). Substrate bị LOST hoặc SKIPPED chuyển thẳng sang PROCESSING COMPLETE (14).</li><li><b>16 đến 21:</b> đọc. Substrate mới có đầu đọc vào NOT CONFIRMED (16, không báo). Đọc thành công và khớp ID chuyển sang CONFIRMED (17). Đọc thất bại sau nhiều lần thử, hoặc ID đọc được khác, chuyển sang WAITING FOR HOST (18, 19). Sau đó host gửi ProceedWithSubstrate (20, sang CONFIRMED) hoặc CancelSubstrate (21, sang CONFIRMATION FAILED, và trạng thái xử lý thành SKIPPED).</li></ul>"
+      }
+    },
+    {
+      "id": "e90-attrs",
+      "title": {
+        "en": "9.5 Substrate attributes, AdditionalInfo and history",
+        "vi": "9.5 Thuộc tính substrate, AdditionalInfo và lịch sử"
+      },
+      "body": {
+        "en": "<ul><li><b>Table 2</b> lists the substrate attributes, read with GetAttr and some set with SetAttr. The required ones are ObjID (equal to the substrate ID), ObjType ('Substrate'), SubstDestination, SubstHistory, SubstLocID, SubstProcState, SubstSource, SubstState, and the others are optional.</li><li><b>SubstHistory</b> is a list of records. Each has the location (SubstLocID, or BatchLocID with the slot position in a batch), TimeIn (arrival, set when it is recorded) and TimeOut (departure, empty until the substrate leaves).</li><li><b>AdditionalInfo</b> is a generic list of name-value pairs for extra information, such as thickness or source carrier. Names are defined by the equipment. Information that already has its own attribute, such as LotID or SubstUsage, does not go in AdditionalInfo. The host cannot change AdditionalInfo after the substrate is created, because a change would imply an equipment behaviour that the standard cannot define.</li><li><b>SubstIDStatus</b> is required only if a reader exists. Its values are NOT CONFIRMED, WAITING FOR HOST, CONFIRMED and CONFIRMATION FAILED.</li></ul>",
+        "vi": "<ul><li><b>Bảng 2</b> liệt kê thuộc tính substrate, đọc bằng GetAttr và một số đặt bằng SetAttr. Các thuộc tính bắt buộc là ObjID (bằng mã substrate), ObjType ('Substrate'), SubstDestination, SubstHistory, SubstLocID, SubstProcState, SubstSource, SubstState; các thuộc tính khác là tùy chọn.</li><li><b>SubstHistory</b> là danh sách bản ghi. Mỗi bản ghi có vị trí (SubstLocID, hoặc BatchLocID cùng vị trí slot trong batch), TimeIn (thời điểm đến) và TimeOut (thời điểm đi, trống cho tới khi substrate rời vị trí).</li><li><b>AdditionalInfo</b> là danh sách tổng quát các cặp tên-giá trị cho thông tin thêm, như độ dày hoặc hộp nguồn. Tên do thiết bị quy định. Thông tin đã có thuộc tính riêng, như LotID hay SubstUsage, không đưa vào AdditionalInfo. Host không thể đổi AdditionalInfo sau khi substrate được tạo, vì thay đổi sẽ ngầm định một hành vi thiết bị mà chuẩn không định nghĩa được.</li><li><b>SubstIDStatus</b> chỉ bắt buộc khi có đầu đọc. Các giá trị là NOT CONFIRMED, WAITING FOR HOST, CONFIRMED và CONFIRMATION FAILED.</li></ul>"
+      }
+    },
+    {
+      "id": "e90-sloc",
+      "title": {
+        "en": "10. Substrate location object",
+        "vi": "10. Đối tượng vị trí substrate"
+      },
+      "body": {
+        "en": "<p>A substrate location object (SLO) identifies one substrate location and has a unique substrate location ID that the supplier documents. There are two kinds: the <b>carrier substrate location</b> (a slot in a carrier, created and deleted as carriers are placed or removed) and the <b>equipment substrate location</b> (persistent, on the equipment). Source and destination locations are where substrates transfer to and from the equipment.</p><p>The location model has two states: <b>UNOCCUPIED</b> and <b>OCCUPIED</b>. When a substrate arrives, a history record is created with TimeIn. When it departs, TimeOut is filled in. The object has its own DisableEvents attribute, which, when TRUE, stops its transitions from generating events.</p>",
+        "vi": "<p>Đối tượng vị trí substrate (SLO) xác định một vị trí substrate và có mã vị trí duy nhất do nhà cung cấp ghi lại. Có hai loại: <b>vị trí substrate trong hộp</b> (slot của hộp, được tạo và xóa khi hộp được đặt vào hoặc lấy ra) và <b>vị trí substrate trên thiết bị</b> (tồn tại lâu dài, nằm trên thiết bị). Vị trí nguồn và đích là nơi substrate được chuyển vào và ra khỏi thiết bị.</p><p>Mô hình vị trí có hai trạng thái: <b>UNOCCUPIED</b> (trống) và <b>OCCUPIED</b> (có substrate). Khi substrate đến, tạo một bản ghi lịch sử với TimeIn. Khi substrate đi, điền TimeOut. Đối tượng có thuộc tính DisableEvents; khi TRUE, các chuyển của nó không gửi sự kiện.</p>"
+      }
+    },
+    {
+      "id": "e90-bloc",
+      "title": {
+        "en": "11. Batch location object (optional)",
+        "vi": "11. Đối tượng vị trí batch (tùy chọn)"
+      },
+      "body": {
+        "en": "<p>A batch location object (BLO) identifies a place that holds a group of substrates, such as a batch. It is persistent and has a unique batch location ID. Its two states are the same: <b>UNOCCUPIED</b> (no substrate of the batch) and <b>OCCUPIED</b> (holds one or more). When all substrates of the group have moved in, each gets a history record whose location is <code>BatchLocID.SubstPosInBatch</code>. When they all leave, TimeOut is filled. <b>No events are reported</b> while a batch is created or destroyed, and the BatchSubstIDMap attribute lists substrate IDs in position order, with blanks for empty positions.</p>",
+        "vi": "<p>Đối tượng vị trí batch (BLO) xác định nơi giữ một nhóm substrate, như batch. Nó tồn tại lâu dài và có mã vị trí batch duy nhất. Hai trạng thái giống nhau: <b>UNOCCUPIED</b> (không có substrate nào của batch) và <b>OCCUPIED</b> (có một hoặc nhiều substrate). Khi mọi substrate của nhóm đã vào, mỗi substrate có một bản ghi lịch sử với vị trí <code>BatchLocID.SubstPosInBatch</code>. Khi cả nhóm rời đi, điền TimeOut. <b>Không báo sự kiện</b> khi batch được tạo hoặc hủy; thuộc tính BatchSubstIDMap liệt kê mã substrate theo thứ tự vị trí, để trống với vị trí không có substrate.</p>"
+      }
+    },
+    {
+      "id": "e90-svc",
+      "title": {
+        "en": "12. Substrate tracking services",
+        "vi": "12. Dịch vụ theo dõi substrate"
+      },
+      "body": {
+        "en": "<p><b>Creating and deleting substrate objects.</b> The equipment creates substrate objects on its own. Some equipment also accepts a host-initiated Create (E39), with optional attributes. The rule is strict: a location must always be given, because it identifies the physical substrate. Use SubstLocID for a substrate location, or BatchLocID with SubstPosInBatch for a batch location, never both. Delete settings are application-specific.</p><p><b>Services.</b> Three services are defined:</p><ul><li><b>CancelSubstrate:</b> tells the equipment to skip the substrate and move it to its source or destination. Only for equipment that reads substrate IDs.</li><li><b>ProceedWithSubstrate:</b> tells the equipment to accept the substrate. Only for equipment that reads substrate IDs.</li><li><b>UpdateSubstrateObject:</b> creates a substrate object or updates its attributes. Used when substrates move directly between linked equipment, without a carrier. It is optional, and fails if the transfer is not complete or the substrate is not at the equipment.</li></ul>",
+        "vi": "<p><b>Tạo và xóa đối tượng substrate.</b> Thiết bị tự tạo đối tượng substrate. Một số thiết bị cũng nhận Create do host gửi (E39), với thuộc tính tùy chọn. Quy tắc rất chặt: luôn phải đưa vị trí, vì vị trí xác định substrate vật lý. Dùng SubstLocID cho vị trí substrate, hoặc BatchLocID cùng SubstPosInBatch cho vị trí batch, không dùng cả hai. Thiết lập khi xóa tùy theo ứng dụng.</p><p><b>Dịch vụ.</b> Có ba dịch vụ:</p><ul><li><b>CancelSubstrate:</b> bảo thiết bị bỏ qua substrate và đưa nó về nguồn hoặc đích. Chỉ dùng cho thiết bị đọc được mã substrate.</li><li><b>ProceedWithSubstrate:</b> bảo thiết bị chấp nhận substrate. Chỉ dùng cho thiết bị đọc được mã substrate.</li><li><b>UpdateSubstrateObject:</b> tạo đối tượng substrate hoặc cập nhật thuộc tính. Dùng khi substrate được chuyển trực tiếp giữa các thiết bị liên kết, không qua hộp. Đây là dịch vụ tùy chọn, và sẽ lỗi nếu việc chuyển chưa xong hoặc substrate không còn ở thiết bị.</li></ul>"
+      }
+    },
+    {
+      "id": "e90-vars",
+      "title": {
+        "en": "13. Variable data and event reporting",
+        "vi": "13. Dữ liệu biến và báo cáo sự kiện"
+      },
+      "body": {
+        "en": "<p>The host can read any data about substrates, substrate locations and batch locations at any time with GetAttr. For event reporting (E30), the variables that must be valid for each transition are listed in Table 14 (substrate), Table 15 (substrate location) and Table 16 (batch location). Table 17 lists the status variables for the persistent objects, which are the substrate location and batch location.</p><p>Variables are presented in alphabetical order. For discrete transitions, the list includes SubstID, SubstState, SubstProcState, SubstHistory, SubstLocID and others. For related transitions on a group, the same names appear as lists, such as SubstIDList, so that one event covers every substrate in the group.</p>",
+        "vi": "<p>Host có thể đọc mọi dữ liệu về substrate, vị trí substrate và vị trí batch bất cứ lúc nào bằng GetAttr. Với báo cáo sự kiện (E30), các biến phải hợp lệ cho từng chuyển được liệt kê trong Bảng 14 (substrate), Bảng 15 (vị trí substrate) và Bảng 16 (vị trí batch). Bảng 17 liệt kê biến trạng thái cho các đối tượng tồn tại lâu dài là vị trí substrate và vị trí batch.</p><p>Các biến được sắp theo thứ tự bảng chữ cái. Với chuyển rời rạc, danh sách gồm SubstID, SubstState, SubstProcState, SubstHistory, SubstLocID và các biến khác. Với chuyển liên quan trên một nhóm, các tên này xuất hiện dưới dạng danh sách, như SubstIDList, để một sự kiện bao phủ mọi substrate trong nhóm.</p>"
+      }
+    },
+    {
+      "id": "e90-add",
+      "title": {
+        "en": "14. Additional events (reader only)",
+        "vi": "14. Sự kiện bổ sung (chỉ khi có đầu đọc)"
+      },
+      "body": {
+        "en": "<p>For equipment with a substrate ID reader, two extra events are defined: <b>SubstrateIDReaderAvailable</b>, sent whenever a reader becomes available, and <b>SubstrateIDReaderUnavailable</b>, sent whenever it becomes unavailable.</p>",
+        "vi": "<p>Với thiết bị có đầu đọc mã substrate, có thêm hai sự kiện: <b>SubstrateIDReaderAvailable</b>, gửi khi đầu đọc sẵn sàng, và <b>SubstrateIDReaderUnavailable</b>, gửi khi đầu đọc không còn sẵn sàng.</p>"
+      }
+    },
+    {
+      "id": "e90-related",
+      "title": {
+        "en": "17. Related standards",
+        "vi": "17. Chuẩn liên quan"
+      },
+      "body": {
+        "en": "<p>E90 relies on <b>E39</b> (object services, for GetAttr, SetAttr and Create), <b>E30</b> (GEM, for event reporting), <b>E172</b> (SECS equipment data dictionary, for publishing names) and <b>E87</b> (carrier management, for carriers and their identifiers). The SECS-II mapping is in the subordinate standard <b>E90.1</b>.</p>",
+        "vi": "<p>E90 dựa vào <b>E39</b> (dịch vụ đối tượng, cho GetAttr, SetAttr và Create), <b>E30</b> (GEM, cho báo cáo sự kiện), <b>E172</b> (từ điển dữ liệu thiết bị SECS, để công bố tên) và <b>E87</b> (quản lý hộp, cho hộp và mã định danh). Ánh xạ SECS-II nằm trong chuẩn phụ <b>E90.1</b>.</p>"
+      }
+    }
+  ],
+  "stateModels": [
+    {
+      "id": "substrate",
+      "name": {
+        "en": "Substrate object state model (Figure 3)",
+        "vi": "Mô hình trạng thái đối tượng substrate (Hình 3)"
+      },
+      "desc": {
+        "en": "A substrate has three concurrent parts: transport, processing and reading status. Transitions follow Table 1.",
+        "vi": "Substrate có ba phần song song: vận chuyển, xử lý và trạng thái đọc. Chuyển trạng thái theo Bảng 1."
+      },
+      "states": [
+        {
+          "id": "AT SOURCE",
+          "name": {
+            "en": "AT SOURCE",
+            "vi": "AT SOURCE"
+          },
+          "desc": {
+            "en": "Received; held at its source carrier location.",
+            "vi": "Đã nhận; nằm ở vị trí hộp nguồn."
+          }
+        },
+        {
+          "id": "AT WORK",
+          "name": {
+            "en": "AT WORK",
+            "vi": "AT WORK"
+          },
+          "desc": {
+            "en": "Moving through equipment locations.",
+            "vi": "Đang di chuyển qua các vị trí thiết bị."
+          }
+        },
+        {
+          "id": "AT DESTINATION",
+          "name": {
+            "en": "AT DESTINATION",
+            "vi": "AT DESTINATION"
+          },
+          "desc": {
+            "en": "Placed at its destination location.",
+            "vi": "Đã đặt tại vị trí đích."
+          }
+        },
+        {
+          "id": "NEEDS PROCESSING",
+          "name": {
+            "en": "NEEDS PROCESSING",
+            "vi": "NEEDS PROCESSING"
+          },
+          "desc": {
+            "en": "Default entry state; processing required but not started.",
+            "vi": "Trạng thái vào mặc định; cần xử lý nhưng chưa bắt đầu."
+          }
+        },
+        {
+          "id": "IN PROCESS",
+          "name": {
+            "en": "IN PROCESS",
+            "vi": "IN PROCESS"
+          },
+          "desc": {
+            "en": "Processing is changing substrate properties.",
+            "vi": "Đang xử lý; thuộc tính substrate đang thay đổi."
+          }
+        },
+        {
+          "id": "PROCESSING COMPLETE",
+          "name": {
+            "en": "PROCESSING COMPLETE",
+            "vi": "PROCESSING COMPLETE"
+          },
+          "desc": {
+            "en": "Superstate of PROCESSED, ABORTED, STOPPED, REJECTED, LOST and SKIPPED.",
+            "vi": "Siêu trạng thái của PROCESSED, ABORTED, STOPPED, REJECTED, LOST và SKIPPED."
+          }
+        },
+        {
+          "id": "NOT CONFIRMED",
+          "name": {
+            "en": "NOT CONFIRMED",
+            "vi": "NOT CONFIRMED"
+          },
+          "desc": {
+            "en": "Entry state when a reader is enabled; ID not yet confirmed.",
+            "vi": "Trạng thái vào khi đầu đọc bật; mã chưa được xác nhận."
+          }
+        },
+        {
+          "id": "WAITING FOR HOST",
+          "name": {
+            "en": "WAITING FOR HOST",
+            "vi": "WAITING FOR HOST"
+          },
+          "desc": {
+            "en": "Read failed or mismatched; waiting for the host to proceed or cancel.",
+            "vi": "Đọc lỗi hoặc không khớp; chờ host chấp nhận hoặc hủy."
+          }
+        },
+        {
+          "id": "CONFIRMED",
+          "name": {
+            "en": "CONFIRMED",
+            "vi": "CONFIRMED"
+          },
+          "desc": {
+            "en": "ID confirmed by the equipment or the host.",
+            "vi": "Mã đã được thiết bị hoặc host xác nhận."
+          }
+        },
+        {
+          "id": "CONFIRMATION FAILED",
+          "name": {
+            "en": "CONFIRMATION FAILED",
+            "vi": "CONFIRMATION FAILED"
+          },
+          "desc": {
+            "en": "Host cancelled the substrate; processing status becomes SKIPPED.",
+            "vi": "Host hủy substrate; trạng thái xử lý thành SKIPPED."
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "n": "1",
+          "from": {
+            "en": "no state",
+            "vi": "chưa có"
+          },
+          "trigger": {
+            "en": "Substrate registered",
+            "vi": "Substrate được đăng ký"
+          },
+          "to": "AT SOURCE",
+          "action": {
+            "en": "Create a history record (TimeIn set, TimeOut empty); tracking starts.",
+            "vi": "Tạo bản ghi lịch sử (có TimeIn, TimeOut trống); bắt đầu theo dõi."
+          }
+        },
+        {
+          "n": "2",
+          "from": "AT SOURCE",
+          "trigger": {
+            "en": "Taken from source and placed in equipment",
+            "vi": "Lấy từ nguồn và đưa vào thiết bị"
+          },
+          "to": "AT WORK",
+          "action": {
+            "en": "Transport state changes.",
+            "vi": "Trạng thái vận chuyển đổi."
+          }
+        },
+        {
+          "n": "3",
+          "from": "AT WORK",
+          "trigger": {
+            "en": "Moved back to the source location",
+            "vi": "Được đưa về vị trí nguồn"
+          },
+          "to": "AT SOURCE",
+          "action": {
+            "en": "Optional for compliance.",
+            "vi": "Tùy chọn để tuân thủ."
+          }
+        },
+        {
+          "n": "4",
+          "from": "AT WORK",
+          "trigger": {
+            "en": "Moved between equipment locations",
+            "vi": "Chuyển giữa các vị trí thiết bị"
+          },
+          "to": "AT WORK",
+          "action": {
+            "en": "Optional; not needed with a single location.",
+            "vi": "Tùy chọn; không cần nếu chỉ có một vị trí."
+          }
+        },
+        {
+          "n": "5",
+          "from": "AT WORK",
+          "trigger": {
+            "en": "Moved to destination (or batch location)",
+            "vi": "Được chuyển đến đích (hoặc vị trí batch)"
+          },
+          "to": "AT DESTINATION",
+          "action": {
+            "en": "Transport state changes.",
+            "vi": "Trạng thái vận chuyển đổi."
+          }
+        },
+        {
+          "n": "6",
+          "from": "AT DESTINATION",
+          "trigger": {
+            "en": "Taken from destination and placed in equipment",
+            "vi": "Lấy từ đích và đưa vào thiết bị"
+          },
+          "to": "AT WORK",
+          "action": {
+            "en": "Optional for compliance.",
+            "vi": "Tùy chọn để tuân thủ."
+          }
+        },
+        {
+          "n": "7",
+          "from": "AT DESTINATION",
+          "trigger": {
+            "en": "Removed by a normal transfer",
+            "vi": "Gỡ bằng thao tác chuyển bình thường"
+          },
+          "to": {
+            "en": "(extinction)",
+            "vi": "(bị hủy)"
+          },
+          "action": {
+            "en": "Object deleted.",
+            "vi": "Xóa đối tượng."
+          }
+        },
+        {
+          "n": "8",
+          "from": "AT DESTINATION",
+          "trigger": {
+            "en": "User informs or equipment detects it is AT SOURCE",
+            "vi": "Người dùng báo hoặc thiết bị phát hiện đang AT SOURCE"
+          },
+          "to": "AT SOURCE",
+          "action": {
+            "en": "Optional for compliance.",
+            "vi": "Tùy chọn để tuân thủ."
+          }
+        },
+        {
+          "n": "9",
+          "from": {
+            "en": "Any SUBSTRATE substate",
+            "vi": "Mọi trạng thái con SUBSTRATE"
+          },
+          "trigger": {
+            "en": "Removal detected or reported by the user",
+            "vi": "Phát hiện hoặc người dùng báo đã gỡ"
+          },
+          "to": {
+            "en": "(extinction)",
+            "vi": "(bị hủy)"
+          },
+          "action": {
+            "en": "Object deleted. Not reported if transition 7 occurred.",
+            "vi": "Xóa đối tượng. Không báo nếu đã có chuyển 7."
+          }
+        },
+        {
+          "n": "10",
+          "from": {
+            "en": "no state",
+            "vi": "chưa có"
+          },
+          "trigger": {
+            "en": "Object created",
+            "vi": "Đối tượng được tạo"
+          },
+          "to": "NEEDS PROCESSING",
+          "action": {
+            "en": "Processing model starts.",
+            "vi": "Mô hình xử lý bắt đầu."
+          }
+        },
+        {
+          "n": "11",
+          "from": "NEEDS PROCESSING",
+          "trigger": {
+            "en": "Actual processing starts",
+            "vi": "Xử lý thực sự bắt đầu"
+          },
+          "to": "IN PROCESS",
+          "action": {
+            "en": "Trigger documented by each equipment supplier.",
+            "vi": "Điều kiện kích hoạt do nhà cung cấp thiết bị ghi lại."
+          }
+        },
+        {
+          "n": "12",
+          "from": "IN PROCESS",
+          "trigger": {
+            "en": "Processing ends (aborted, stopped or completed)",
+            "vi": "Xử lý kết thúc (abort, stop hoặc hoàn tất)"
+          },
+          "to": "PROCESSING COMPLETE",
+          "action": {
+            "en": "One final substate is set; terminal.",
+            "vi": "Đặt một trạng thái con cuối; là trạng thái kết thúc."
+          }
+        },
+        {
+          "n": "13",
+          "from": "IN PROCESS",
+          "trigger": {
+            "en": "Processing finished, substrate must be processed again",
+            "vi": "Xử lý xong, substrate phải xử lý lại"
+          },
+          "to": "NEEDS PROCESSING",
+          "action": {
+            "en": "Optional for compliance.",
+            "vi": "Tùy chọn để tuân thủ."
+          }
+        },
+        {
+          "n": "14",
+          "from": "NEEDS PROCESSING",
+          "trigger": {
+            "en": "Removed externally (LOST) or not processed (SKIPPED)",
+            "vi": "Bị lấy đi từ bên ngoài (LOST) hoặc không xử lý (SKIPPED)"
+          },
+          "to": "PROCESSING COMPLETE",
+          "action": {
+            "en": "LOST or SKIPPED is set.",
+            "vi": "Đặt LOST hoặc SKIPPED."
+          }
+        },
+        {
+          "n": "16",
+          "from": {
+            "en": "no state",
+            "vi": "chưa có"
+          },
+          "trigger": {
+            "en": "Object created with a reader enabled",
+            "vi": "Đối tượng được tạo khi đầu đọc bật"
+          },
+          "to": "NOT CONFIRMED",
+          "action": {
+            "en": "Not reported.",
+            "vi": "Không báo."
+          }
+        },
+        {
+          "n": "17",
+          "from": "NOT CONFIRMED",
+          "trigger": {
+            "en": "Read succeeded and matches the ID in the content map",
+            "vi": "Đọc thành công và khớp mã trong bản đồ nội dung"
+          },
+          "to": "CONFIRMED",
+          "action": {
+            "en": "Event 17 (SubstID, AcquiredID).",
+            "vi": "Sự kiện 17 (SubstID, AcquiredID)."
+          }
+        },
+        {
+          "n": "18",
+          "from": "NOT CONFIRMED",
+          "trigger": {
+            "en": "Read failed after several retries",
+            "vi": "Đọc thất bại sau nhiều lần thử"
+          },
+          "to": "WAITING FOR HOST",
+          "action": {
+            "en": "Event 18; wait for ProceedWithSubstrate or CancelSubstrate.",
+            "vi": "Sự kiện 18; chờ ProceedWithSubstrate hoặc CancelSubstrate."
+          }
+        },
+        {
+          "n": "19",
+          "from": "NOT CONFIRMED",
+          "trigger": {
+            "en": "Read ID differs from the object's ID",
+            "vi": "Mã đọc được khác mã của đối tượng"
+          },
+          "to": "WAITING FOR HOST",
+          "action": {
+            "en": "Event 19; wait for the host.",
+            "vi": "Sự kiện 19; chờ host."
+          }
+        },
+        {
+          "n": "20",
+          "from": "WAITING FOR HOST",
+          "trigger": {
+            "en": "ProceedWithSubstrate received",
+            "vi": "Nhận ProceedWithSubstrate"
+          },
+          "to": "CONFIRMED",
+          "action": {
+            "en": "Event 20.",
+            "vi": "Sự kiện 20."
+          }
+        },
+        {
+          "n": "21",
+          "from": "WAITING FOR HOST",
+          "trigger": {
+            "en": "CancelSubstrate received",
+            "vi": "Nhận CancelSubstrate"
+          },
+          "to": "CONFIRMATION FAILED",
+          "action": {
+            "en": "Event 21; processing status becomes SKIPPED; substrate returned or placed at its destination.",
+            "vi": "Sự kiện 21; trạng thái xử lý thành SKIPPED; substrate được trả về hoặc đặt tại đích."
+          }
+        }
+      ]
+    },
+    {
+      "id": "substloc",
+      "name": {
+        "en": "Substrate location state model (Figure 4)",
+        "vi": "Mô hình trạng thái vị trí substrate (Hình 4)"
+      },
+      "desc": {
+        "en": "A substrate location is either unoccupied or occupied. Each transition writes the substrate history.",
+        "vi": "Vị trí substrate hoặc trống hoặc có substrate. Mỗi chuyển ghi lịch sử substrate."
+      },
+      "states": [
+        {
+          "id": "UNOCCUPIED",
+          "name": {
+            "en": "UNOCCUPIED",
+            "vi": "UNOCCUPIED"
+          },
+          "desc": {
+            "en": "The location holds no substrate.",
+            "vi": "Vị trí không giữ substrate."
+          }
+        },
+        {
+          "id": "OCCUPIED",
+          "name": {
+            "en": "OCCUPIED",
+            "vi": "OCCUPIED"
+          },
+          "desc": {
+            "en": "The location holds a substrate.",
+            "vi": "Vị trí đang giữ một substrate."
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "n": "1",
+          "from": "UNOCCUPIED",
+          "trigger": {
+            "en": "Substrate moves onto the location",
+            "vi": "Substrate di chuyển vào vị trí"
+          },
+          "to": "OCCUPIED",
+          "action": {
+            "en": "Add a history record: TimeIn set, TimeOut empty, location = SubstLocID.",
+            "vi": "Thêm bản ghi lịch sử: TimeIn có giá trị, TimeOut trống, vị trí = SubstLocID."
+          }
+        },
+        {
+          "n": "2",
+          "from": "OCCUPIED",
+          "trigger": {
+            "en": "Substrate moves off the location",
+            "vi": "Substrate rời khỏi vị trí"
+          },
+          "to": "UNOCCUPIED",
+          "action": {
+            "en": "Fill TimeOut in that substrate's history record.",
+            "vi": "Điền TimeOut vào bản ghi lịch sử của substrate đó."
+          }
+        }
+      ]
+    },
+    {
+      "id": "batchloc",
+      "name": {
+        "en": "Batch location state model (Figure 5)",
+        "vi": "Mô hình trạng thái vị trí batch (Hình 5)"
+      },
+      "desc": {
+        "en": "A batch location holds a whole group. Transitions do not generate events during batch creation or destruction.",
+        "vi": "Vị trí batch giữ cả nhóm. Các chuyển không gửi sự kiện khi tạo hoặc hủy batch."
+      },
+      "states": [
+        {
+          "id": "UNOCCUPIED",
+          "name": {
+            "en": "UNOCCUPIED",
+            "vi": "UNOCCUPIED"
+          },
+          "desc": {
+            "en": "No substrate of the batch is in the location.",
+            "vi": "Không có substrate nào của batch trong vị trí."
+          }
+        },
+        {
+          "id": "OCCUPIED",
+          "name": {
+            "en": "OCCUPIED",
+            "vi": "OCCUPIED"
+          },
+          "desc": {
+            "en": "One or more substrates of the batch are in the location.",
+            "vi": "Có một hoặc nhiều substrate của batch trong vị trí."
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "n": "1",
+          "from": "UNOCCUPIED",
+          "trigger": {
+            "en": "All substrates of the group moved onto the batch location",
+            "vi": "Mọi substrate của nhóm đã vào vị trí batch"
+          },
+          "to": "OCCUPIED",
+          "action": {
+            "en": "Each substrate gets a history record with location BatchLocID.SubstPosInBatch. No events.",
+            "vi": "Mỗi substrate có bản ghi lịch sử với vị trí BatchLocID.SubstPosInBatch. Không gửi sự kiện."
+          }
+        },
+        {
+          "n": "2",
+          "from": "OCCUPIED",
+          "trigger": {
+            "en": "All substrates of the group moved off the batch location",
+            "vi": "Mọi substrate của nhóm đã rời vị trí batch"
+          },
+          "to": "UNOCCUPIED",
+          "action": {
+            "en": "Fill TimeOut for each substrate. No events.",
+            "vi": "Điền TimeOut cho từng substrate. Không gửi sự kiện."
+          }
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "tab": "attributes",
+      "title": {
+        "en": "Substrate object attributes (Table 2)",
+        "vi": "Thuộc tính đối tượng substrate (Bảng 2)"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        },
+        {
+          "en": "Access",
+          "vi": "Access"
+        },
+        {
+          "en": "Req",
+          "vi": "Bắt buộc"
+        },
+        {
+          "en": "Format",
+          "vi": "Định dạng"
+        }
+      ],
+      "rows": [
+        [
+          "AcquiredID",
+          {
+            "en": "ID read from the substrate; empty until read (reader equipment only)",
+            "vi": "Mã đọc được từ substrate; trống cho tới khi đọc (chỉ thiết bị có đầu đọc)"
+          },
+          "RO",
+          "N",
+          "Text"
+        ],
+        [
+          "AdditionalInfo",
+          {
+            "en": "Extra name-value pairs (see 9.5.3)",
+            "vi": "Cặp tên-giá trị bổ sung (xem 9.5.3)"
+          },
+          "RO",
+          "N",
+          {
+            "en": "List of {name, value}",
+            "vi": "Danh sách {tên, giá trị}"
+          }
+        ],
+        [
+          "BatchLocID",
+          {
+            "en": "Current batch location (batch equipment only)",
+            "vi": "Vị trí batch hiện tại (chỉ thiết bị batch)"
+          },
+          "RO",
+          "N",
+          "Text"
+        ],
+        [
+          "LotID",
+          {
+            "en": "Lot associated by the user",
+            "vi": "Lot do người dùng gán"
+          },
+          "RW",
+          "N",
+          "Text"
+        ],
+        [
+          "MaterialStatus",
+          {
+            "en": "Quality status, depending on equipment design",
+            "vi": "Trạng thái chất lượng, tùy thiết kế thiết bị"
+          },
+          "RO",
+          "N",
+          {
+            "en": "Enumerated (equipment dependent)",
+            "vi": "Liệt kê (tùy thiết bị)"
+          }
+        ],
+        [
+          "ObjID",
+          {
+            "en": "Object identifier, equal to the substrate ID",
+            "vi": "Mã đối tượng, bằng mã substrate"
+          },
+          "RO",
+          "Y",
+          "Text"
+        ],
+        [
+          "ObjType",
+          {
+            "en": "Object type, 'Substrate'",
+            "vi": "Loại đối tượng, 'Substrate'"
+          },
+          "RO",
+          "Y",
+          "Text"
+        ],
+        [
+          "SubstDestination",
+          {
+            "en": "Location where the substrate is finally restored; empty means the source",
+            "vi": "Vị trí substrate sẽ được trả về cuối cùng; trống nghĩa là như nguồn"
+          },
+          "RO",
+          "Y",
+          "Text"
+        ],
+        [
+          "SubstHistory",
+          {
+            "en": "Locations visited (see Table 3)",
+            "vi": "Các vị trí đã đi qua (xem Bảng 3)"
+          },
+          "RO",
+          "Y",
+          {
+            "en": "List of {location, TimeIn, TimeOut}",
+            "vi": "Danh sách {vị trí, TimeIn, TimeOut}"
+          }
+        ],
+        [
+          "SubstIDStatus",
+          {
+            "en": "Status of the ID (required only with a reader)",
+            "vi": "Trạng thái mã (chỉ bắt buộc khi có đầu đọc)"
+          },
+          "RO",
+          "N",
+          {
+            "en": "Enumerated: NOT CONFIRMED, WAITING FOR HOST, CONFIRMED, CONFIRMATION FAILED",
+            "vi": "Liệt kê: NOT CONFIRMED, WAITING FOR HOST, CONFIRMED, CONFIRMATION FAILED"
+          }
+        ],
+        [
+          "SubstLocID",
+          {
+            "en": "Current equipment or carrier substrate location (empty while in a batch)",
+            "vi": "Vị trí hiện tại trên thiết bị hoặc trong hộp (trống khi đang trong batch)"
+          },
+          "RO",
+          "Y",
+          "Text"
+        ],
+        [
+          "SubstPosInBatch",
+          {
+            "en": "Position in the batch (batch equipment only)",
+            "vi": "Vị trí trong batch (chỉ thiết bị batch)"
+          },
+          "RO",
+          "N",
+          "Text"
+        ],
+        [
+          "SubstProcState",
+          {
+            "en": "Processing state (see 9.3)",
+            "vi": "Trạng thái xử lý (xem 9.3)"
+          },
+          "RO",
+          "Y",
+          {
+            "en": "Enumerated: NEEDS PROCESSING, IN PROCESS, PROCESSED, ABORTED, STOPPED, REJECTED, LOST, SKIPPED",
+            "vi": "Liệt kê: NEEDS PROCESSING, IN PROCESS, PROCESSED, ABORTED, STOPPED, REJECTED, LOST, SKIPPED"
+          }
+        ],
+        [
+          "SubstSource",
+          {
+            "en": "Location where the substrate was first registered",
+            "vi": "Vị trí nơi substrate được đăng ký lần đầu"
+          },
+          "RO",
+          "Y",
+          "Text"
+        ],
+        [
+          "SubstState",
+          {
+            "en": "Transport state",
+            "vi": "Trạng thái vận chuyển"
+          },
+          "RO",
+          "Y",
+          {
+            "en": "Enumerated: AT SOURCE, AT WORK, AT DESTINATION",
+            "vi": "Liệt kê: AT SOURCE, AT WORK, AT DESTINATION"
+          }
+        ],
+        [
+          "SubstType",
+          {
+            "en": "Substrate type",
+            "vi": "Loại substrate"
+          },
+          "RW",
+          "N",
+          {
+            "en": "Enumerated: WAFER, FLAT PANEL, CD, MASK",
+            "vi": "Liệt kê: WAFER, FLAT PANEL, CD, MASK"
+          }
+        ],
+        [
+          "SubstUsage",
+          {
+            "en": "How the substrate is used",
+            "vi": "Cách dùng substrate"
+          },
+          "RW",
+          "N",
+          {
+            "en": "Enumerated: PRODUCT, TEST, FILLER (more may be added)",
+            "vi": "Liệt kê: PRODUCT, TEST, FILLER (có thể thêm)"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "attributes",
+      "title": {
+        "en": "SubstHistory data (Table 3)",
+        "vi": "Dữ liệu SubstHistory (Bảng 3)"
+      },
+      "head": [
+        {
+          "en": "Data item",
+          "vi": "Mục dữ liệu"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        },
+        {
+          "en": "Form",
+          "vi": "Dạng"
+        }
+      ],
+      "rows": [
+        [
+          "BatchLocID.SubstPosInBatch",
+          {
+            "en": "Batch location plus slot position, while in a batch (for example 'Chamber-A.30')",
+            "vi": "Vị trí batch cộng vị trí slot, khi đang trong batch (ví dụ 'Chamber-A.30')"
+          },
+          {
+            "en": "Text",
+            "vi": "Văn bản"
+          }
+        ],
+        [
+          "SubstLocID",
+          {
+            "en": "Equipment or carrier substrate location visited; not recorded while in a batch",
+            "vi": "Vị trí substrate trên thiết bị hoặc trong hộp đã đến; không ghi khi đang trong batch"
+          },
+          {
+            "en": "Text",
+            "vi": "Văn bản"
+          }
+        ],
+        [
+          "TimeIn",
+          {
+            "en": "Actual arrival time",
+            "vi": "Thời điểm đến thực tế"
+          },
+          {
+            "en": "Timestamp (protocol format)",
+            "vi": "Dấu thời gian (theo giao thức)"
+          }
+        ],
+        [
+          "TimeOut",
+          {
+            "en": "Actual departure time; empty until the substrate leaves",
+            "vi": "Thời điểm rời thực tế; trống cho tới khi rời đi"
+          },
+          {
+            "en": "Timestamp (protocol format)",
+            "vi": "Dấu thời gian (theo giao thức)"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "locattrs",
+      "title": {
+        "en": "Substrate location attributes (Table 5)",
+        "vi": "Thuộc tính vị trí substrate (Bảng 5)"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        },
+        {
+          "en": "Access",
+          "vi": "Access"
+        },
+        {
+          "en": "Req",
+          "vi": "Bắt buộc"
+        },
+        {
+          "en": "Format",
+          "vi": "Định dạng"
+        }
+      ],
+      "rows": [
+        [
+          "DisableEvents",
+          {
+            "en": "TRUE stops events from this location's transitions",
+            "vi": "TRUE làm các chuyển của vị trí này không gửi sự kiện"
+          },
+          "RW",
+          "Y",
+          {
+            "en": "Boolean",
+            "vi": "Boolean"
+          }
+        ],
+        [
+          "ObjID",
+          {
+            "en": "Substrate location ID",
+            "vi": "Mã vị trí substrate"
+          },
+          "RO",
+          "Y",
+          "Text"
+        ],
+        [
+          "ObjType",
+          {
+            "en": "'SubstLoc'",
+            "vi": "'SubstLoc'"
+          },
+          "RO",
+          "Y",
+          "Text"
+        ],
+        [
+          "SubstID",
+          {
+            "en": "Substrate currently at the location",
+            "vi": "Substrate hiện có tại vị trí"
+          },
+          "RO",
+          "Y",
+          "Text"
+        ],
+        [
+          "SubstLocState",
+          {
+            "en": "UNOCCUPIED or OCCUPIED",
+            "vi": "UNOCCUPIED hoặc OCCUPIED"
+          },
+          "RO",
+          "Y",
+          {
+            "en": "Enumerated",
+            "vi": "Liệt kê"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "locattrs",
+      "title": {
+        "en": "Batch location attributes (Table 7)",
+        "vi": "Thuộc tính vị trí batch (Bảng 7)"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        },
+        {
+          "en": "Access",
+          "vi": "Access"
+        },
+        {
+          "en": "Req",
+          "vi": "Bắt buộc"
+        },
+        {
+          "en": "Format",
+          "vi": "Định dạng"
+        }
+      ],
+      "rows": [
+        [
+          "ObjID",
+          {
+            "en": "Batch location ID",
+            "vi": "Mã vị trí batch"
+          },
+          "RO",
+          "Y",
+          "Text"
+        ],
+        [
+          "ObjType",
+          {
+            "en": "'BatchLoc'",
+            "vi": "'BatchLoc'"
+          },
+          "RO",
+          "Y",
+          "Text"
+        ],
+        [
+          "BatchLocState",
+          {
+            "en": "UNOCCUPIED or OCCUPIED",
+            "vi": "UNOCCUPIED hoặc OCCUPIED"
+          },
+          "RO",
+          "Y",
+          {
+            "en": "Enumerated",
+            "vi": "Liệt kê"
+          }
+        ],
+        [
+          "BatchSubstIDMap",
+          {
+            "en": "Substrate IDs in position order; blank for empty positions",
+            "vi": "Mã substrate theo thứ tự vị trí; để trống nếu vị trí rỗng"
+          },
+          "RO",
+          "Y",
+          {
+            "en": "Ordered list of SubstID",
+            "vi": "Danh sách SubstID có thứ tự"
+          }
+        ],
+        [
+          "DisableEvents",
+          {
+            "en": "TRUE stops events from this batch location",
+            "vi": "TRUE làm vị trí batch này không gửi sự kiện"
+          },
+          "RW",
+          "Y",
+          {
+            "en": "Boolean",
+            "vi": "Boolean"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "svcs",
+      "title": {
+        "en": "Substrate tracking services (Table 9)",
+        "vi": "Dịch vụ theo dõi substrate (Bảng 9)"
+      },
+      "head": [
+        {
+          "en": "Service",
+          "vi": "Dịch vụ"
+        },
+        {
+          "en": "Type",
+          "vi": "Loại"
+        },
+        {
+          "en": "Purpose",
+          "vi": "Mục đích"
+        }
+      ],
+      "rows": [
+        [
+          "CancelSubstrate",
+          "R",
+          {
+            "en": "Skip the substrate and move it to source or destination (reader equipment only)",
+            "vi": "Bỏ qua substrate và đưa về nguồn hoặc đích (chỉ thiết bị có đầu đọc)"
+          }
+        ],
+        [
+          "ProceedWithSubstrate",
+          "R",
+          {
+            "en": "Accept the substrate (reader equipment only)",
+            "vi": "Chấp nhận substrate (chỉ thiết bị có đầu đọc)"
+          }
+        ],
+        [
+          "UpdateSubstrateObject",
+          "R",
+          {
+            "en": "Create or update a substrate object for direct transfer between linked equipment (optional)",
+            "vi": "Tạo hoặc cập nhật đối tượng substrate khi chuyển trực tiếp giữa thiết bị liên kết (tùy chọn)"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "svcs",
+      "title": {
+        "en": "Attributes settable through Create (Table 8)",
+        "vi": "Thuộc tính có thể đặt qua Create (Bảng 8)"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "Use in Create",
+          "vi": "Dùng trong Create"
+        }
+      ],
+      "rows": [
+        [
+          "ObjID",
+          "M"
+        ],
+        [
+          "BatchLocID",
+          {
+            "en": "C (batch equipment only)",
+            "vi": "C (chỉ thiết bị batch)"
+          }
+        ],
+        [
+          "SubstLocID",
+          {
+            "en": "C (substrate location, not batch)",
+            "vi": "C (vị trí substrate, không phải batch)"
+          }
+        ],
+        [
+          "SubstPosInBatch",
+          {
+            "en": "C (batch equipment only)",
+            "vi": "C (chỉ thiết bị batch)"
+          }
+        ],
+        [
+          "AdditionalInfo",
+          "O"
+        ],
+        [
+          "LotID",
+          "O"
+        ],
+        [
+          "MaterialStatus",
+          "O"
+        ],
+        [
+          "SubstDestination",
+          "O"
+        ],
+        [
+          "SubstHistory",
+          "O"
+        ],
+        [
+          "SubstProcState",
+          "O"
+        ],
+        [
+          "SubstSource",
+          "O"
+        ],
+        [
+          "SubstState",
+          "O"
+        ],
+        [
+          "SubstType",
+          "O"
+        ],
+        [
+          "SubstUsage",
+          "O"
+        ]
+      ]
+    },
+    {
+      "tab": "svcparams",
+      "title": {
+        "en": "Service parameter dictionary (Table 10)",
+        "vi": "Từ điển tham số dịch vụ (Bảng 10)"
+      },
+      "head": [
+        {
+          "en": "Parameter",
+          "vi": "Tham số"
+        },
+        {
+          "en": "Form",
+          "vi": "Dạng"
+        },
+        {
+          "en": "Description",
+          "vi": "Mô tả"
+        }
+      ],
+      "rows": [
+        [
+          "ErrorCode",
+          {
+            "en": "Enumerated",
+            "vi": "Liệt kê"
+          },
+          {
+            "en": "Code of the error found",
+            "vi": "Mã lỗi tìm thấy"
+          }
+        ],
+        [
+          "ErrorText",
+          {
+            "en": "Text",
+            "vi": "Văn bản"
+          },
+          {
+            "en": "Text supporting the error code",
+            "vi": "Văn bản giải thích mã lỗi"
+          }
+        ],
+        [
+          "STAcknowledge",
+          {
+            "en": "Enumerated",
+            "vi": "Liệt kê"
+          },
+          {
+            "en": "Acknowledgement of the request",
+            "vi": "Xác nhận yêu cầu"
+          }
+        ],
+        [
+          "Status",
+          {
+            "en": "List of ErrorCode/ErrorText pairs",
+            "vi": "Danh sách cặp ErrorCode/ErrorText"
+          },
+          {
+            "en": "Errors found",
+            "vi": "Các lỗi tìm thấy"
+          }
+        ],
+        [
+          "STStatus",
+          {
+            "en": "Structure: STAcknowledge and Status",
+            "vi": "Cấu trúc: STAcknowledge và Status"
+          },
+          {
+            "en": "Return information for a service",
+            "vi": "Thông tin trả về của dịch vụ"
+          }
+        ],
+        [
+          "SubstID",
+          {
+            "en": "Text",
+            "vi": "Văn bản"
+          },
+          {
+            "en": "Substrate identifier",
+            "vi": "Mã substrate"
+          }
+        ],
+        [
+          "SubstLocID",
+          {
+            "en": "Text",
+            "vi": "Văn bản"
+          },
+          {
+            "en": "Substrate location identifier",
+            "vi": "Mã vị trí substrate"
+          }
+        ],
+        [
+          "SubstProcState",
+          {
+            "en": "Enumerated",
+            "vi": "Liệt kê"
+          },
+          {
+            "en": "Processing state",
+            "vi": "Trạng thái xử lý"
+          }
+        ],
+        [
+          "SubstState",
+          {
+            "en": "Enumerated",
+            "vi": "Liệt kê"
+          },
+          {
+            "en": "Transport state",
+            "vi": "Trạng thái vận chuyển"
+          }
+        ],
+        [
+          "SubstrateObjectAttributes",
+          {
+            "en": "List of name/value pairs",
+            "vi": "Danh sách cặp tên/giá trị"
+          },
+          {
+            "en": "Attributes to set; UpdateSubstrateObject needs SubstID, SubstType and SubstState or SubstProcState",
+            "vi": "Thuộc tính cần đặt; UpdateSubstrateObject cần SubstID, SubstType và SubstState hoặc SubstProcState"
+          }
+        ],
+        [
+          "ObjSpec",
+          {
+            "en": "Refer to E39",
+            "vi": "Xem E39"
+          },
+          {
+            "en": "Specifier of the object owner",
+            "vi": "Bộ xác định chủ đối tượng"
+          }
+        ],
+        [
+          "ObjectAction",
+          {
+            "en": "Text",
+            "vi": "Văn bản"
+          },
+          {
+            "en": "Name of the action: UpdateSubstrateObject, ProceedWithSubstrate or CancelSubstrate",
+            "vi": "Tên hành động: UpdateSubstrateObject, ProceedWithSubstrate hoặc CancelSubstrate"
+          }
+        ],
+        [
+          "OperationID",
+          {
+            "en": "Unsigned integer",
+            "vi": "Số nguyên không dấu"
+          },
+          {
+            "en": "Identifies a request (E39); zero if not linked to events",
+            "vi": "Xác định một yêu cầu (E39); bằng 0 nếu không liên kết sự kiện"
+          }
+        ],
+        [
+          "ObjectLinkID",
+          {
+            "en": "Unsigned integer",
+            "vi": "Số nguyên không dấu"
+          },
+          {
+            "en": "Non-zero only if more completion reports will follow",
+            "vi": "Khác 0 chỉ khi còn báo cáo hoàn tất sẽ gửi"
+          }
+        ],
+        [
+          "ServiceAcknowledge",
+          {
+            "en": "Enumerated",
+            "vi": "Liệt kê"
+          },
+          {
+            "en": "0 success; 1 service does not exist; 2 cannot perform now; 3 invalid parameter; 4 later with notification; 5 not completed or prohibited; 7–63 reserved",
+            "vi": "0 thành công; 1 dịch vụ không tồn tại; 2 không thực hiện được lúc này; 3 tham số sai; 4 thực hiện sau kèm thông báo; 5 chưa hoàn tất hoặc bị cấm; 7–63 dành riêng"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "svcparams",
+      "title": {
+        "en": "Required parameters per service (Tables 11–13)",
+        "vi": "Tham số bắt buộc theo từng dịch vụ (Bảng 11–13)"
+      },
+      "head": [
+        {
+          "en": "Parameter",
+          "vi": "Tham số"
+        },
+        "UpdateSubstrateObject",
+        {
+          "en": "ProceedWithSubstrate",
+          "vi": "ProceedWithSubstrate"
+        },
+        "CancelSubstrate"
+      ],
+      "rows": [
+        [
+          "ObjectAction",
+          {
+            "en": "M (req) · Text 'UpdateSubstrateObject'",
+            "vi": "M (req) · 'UpdateSubstrateObject'"
+          },
+          {
+            "en": "M (req) · 'ProceedWithSubstrate'",
+            "vi": "M (req) · 'ProceedWithSubstrate'"
+          },
+          {
+            "en": "M (req) · 'CancelSubstrate'",
+            "vi": "M (req) · 'CancelSubstrate'"
+          }
+        ],
+        [
+          "ObjSpec",
+          {
+            "en": "C (req)",
+            "vi": "C (req)"
+          },
+          {
+            "en": "M (req)",
+            "vi": "M (req)"
+          },
+          {
+            "en": "M (req)",
+            "vi": "M (req)"
+          }
+        ],
+        [
+          "SubstrateObjectAttributes",
+          {
+            "en": "M (req): SubstID, SubstType and one of SubstState or SubstProcState",
+            "vi": "M (req): SubstID, SubstType và một trong SubstState hoặc SubstProcState"
+          },
+          {
+            "en": "M: SubstID and SubstLocID",
+            "vi": "M: SubstID và SubstLocID"
+          },
+          {
+            "en": "M: SubstID and SubstLocID",
+            "vi": "M: SubstID và SubstLocID"
+          }
+        ],
+        [
+          "OperationID",
+          {
+            "en": "C (req)",
+            "vi": "C (req)"
+          },
+          {
+            "en": "M (req)",
+            "vi": "M (req)"
+          },
+          {
+            "en": "M (req)",
+            "vi": "M (req)"
+          }
+        ],
+        [
+          "ObjectLinkID",
+          {
+            "en": "C (rsp)",
+            "vi": "C (rsp)"
+          },
+          {
+            "en": "M (rsp)",
+            "vi": "M (rsp)"
+          },
+          {
+            "en": "M (rsp)",
+            "vi": "M (rsp)"
+          }
+        ],
+        [
+          "ObjectActionStatus",
+          {
+            "en": "M (rsp)",
+            "vi": "M (rsp)"
+          },
+          {
+            "en": "M (rsp)",
+            "vi": "M (rsp)"
+          },
+          {
+            "en": "M (rsp)",
+            "vi": "M (rsp)"
+          }
+        ],
+        [
+          "ObjectActionParameterResult",
+          {
+            "en": "C (rsp): the attributes that were updated",
+            "vi": "C (rsp): các thuộc tính đã cập nhật"
+          },
+          {
+            "en": "M (rsp): SubstID and SubstLocID",
+            "vi": "M (rsp): SubstID và SubstLocID"
+          },
+          {
+            "en": "M (rsp): SubstID and SubstLocID",
+            "vi": "M (rsp): SubstID và SubstLocID"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "variables",
+      "title": {
+        "en": "Key variables for state transitions (Tables 14–16, summary)",
+        "vi": "Biến chính cho chuyển trạng thái (tóm tắt Bảng 14–16)"
+      },
+      "head": [
+        {
+          "en": "Variable",
+          "vi": "Biến"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        },
+        {
+          "en": "Used in",
+          "vi": "Dùng trong"
+        }
+      ],
+      "rows": [
+        [
+          "SubstID",
+          {
+            "en": "Substrate identifier",
+            "vi": "Mã substrate"
+          },
+          {
+            "en": "Discrete event; SubstIDList for groups",
+            "vi": "Sự kiện rời rạc; SubstIDList cho nhóm"
+          }
+        ],
+        [
+          "AcquiredID",
+          {
+            "en": "ID read by the reader (empty if read failed)",
+            "vi": "Mã đầu đọc đọc được (trống nếu đọc lỗi)"
+          },
+          {
+            "en": "Reader equipment only",
+            "vi": "Chỉ thiết bị có đầu đọc"
+          }
+        ],
+        [
+          "SubstState",
+          {
+            "en": "Transport state",
+            "vi": "Trạng thái vận chuyển"
+          },
+          {
+            "en": "Discrete and group",
+            "vi": "Rời rạc và nhóm"
+          }
+        ],
+        [
+          "SubstProcState",
+          {
+            "en": "Processing state",
+            "vi": "Trạng thái xử lý"
+          },
+          {
+            "en": "Discrete and group",
+            "vi": "Rời rạc và nhóm"
+          }
+        ],
+        [
+          "SubstLocID",
+          {
+            "en": "Location of the substrate",
+            "vi": "Vị trí substrate"
+          },
+          {
+            "en": "Discrete and group",
+            "vi": "Rời rạc và nhóm"
+          }
+        ],
+        [
+          "SubstBatchLocID",
+          {
+            "en": "Batch location of the substrate",
+            "vi": "Vị trí batch của substrate"
+          },
+          {
+            "en": "Batch equipment only",
+            "vi": "Chỉ thiết bị batch"
+          }
+        ],
+        [
+          "SubstPosInBatch",
+          {
+            "en": "Position in the batch",
+            "vi": "Vị trí trong batch"
+          },
+          {
+            "en": "Batch equipment only",
+            "vi": "Chỉ thiết bị batch"
+          }
+        ],
+        [
+          "SubstHistory",
+          {
+            "en": "Location history of the substrate",
+            "vi": "Lịch sử vị trí của substrate"
+          },
+          {
+            "en": "Discrete and group",
+            "vi": "Rời rạc và nhóm"
+          }
+        ],
+        [
+          "SubstSource / SubstDestination",
+          {
+            "en": "Source and destination locations",
+            "vi": "Vị trí nguồn và đích"
+          },
+          {
+            "en": "Discrete and group",
+            "vi": "Rời rạc và nhóm"
+          }
+        ],
+        [
+          "SubstLotID / SubstUsage / SubstType",
+          {
+            "en": "Lot, usage and type of the substrate",
+            "vi": "Lot, cách dùng và loại substrate"
+          },
+          {
+            "en": "Discrete and group",
+            "vi": "Rời rạc và nhóm"
+          }
+        ],
+        [
+          "SubstMtrlStatus",
+          {
+            "en": "Equipment-dependent material status",
+            "vi": "Trạng thái vật liệu theo thiết bị"
+          },
+          {
+            "en": "Discrete and group",
+            "vi": "Rời rạc và nhóm"
+          }
+        ],
+        [
+          "SubstIDStatus",
+          {
+            "en": "Status of the ID confirmation",
+            "vi": "Trạng thái xác nhận mã"
+          },
+          {
+            "en": "Reader equipment only",
+            "vi": "Chỉ thiết bị có đầu đọc"
+          }
+        ],
+        [
+          "AdditionalInfo",
+          {
+            "en": "Name-value pairs (if supported)",
+            "vi": "Cặp tên-giá trị (nếu hỗ trợ)"
+          },
+          {
+            "en": "Discrete and group",
+            "vi": "Rời rạc và nhóm"
+          }
+        ],
+        [
+          "SubstrateLocation: BatchSubstIDMap, SubstLocState, BatchLocState",
+          {
+            "en": "State of each location and the substrates in a batch",
+            "vi": "Trạng thái từng vị trí và các substrate trong batch"
+          },
+          {
+            "en": "Location and batch location transitions",
+            "vi": "Chuyển của vị trí và vị trí batch"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "compliance",
+      "title": {
+        "en": "STS compliance statement (Table 21)",
+        "vi": "Bảng tuân thủ STS (Bảng 21)"
+      },
+      "head": [
+        {
+          "en": "Requirement",
+          "vi": "Yêu cầu"
+        },
+        {
+          "en": "Level",
+          "vi": "Mức"
+        },
+        {
+          "en": "Section",
+          "vi": "Mục"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Substrate tracking (except 8.4 events)",
+            "vi": "Theo dõi substrate (trừ sự kiện 8.4)"
+          },
+          {
+            "en": "Fundamental",
+            "vi": "Bắt buộc"
+          },
+          "8"
+        ],
+        [
+          {
+            "en": "Substrate object and state model",
+            "vi": "Đối tượng substrate và mô hình trạng thái"
+          },
+          {
+            "en": "Fundamental",
+            "vi": "Bắt buộc"
+          },
+          "9"
+        ],
+        [
+          {
+            "en": "Substrate location object and state model",
+            "vi": "Đối tượng và mô hình vị trí substrate"
+          },
+          {
+            "en": "Fundamental",
+            "vi": "Bắt buộc"
+          },
+          "10"
+        ],
+        [
+          {
+            "en": "Service messages (except host Create and Remove)",
+            "vi": "Thông điệp dịch vụ (trừ Create và Remove do host gửi)"
+          },
+          {
+            "en": "Fundamental",
+            "vi": "Bắt buộc"
+          },
+          "12"
+        ],
+        [
+          {
+            "en": "Variable data",
+            "vi": "Dữ liệu biến"
+          },
+          {
+            "en": "Fundamental",
+            "vi": "Bắt buộc"
+          },
+          "13"
+        ],
+        [
+          {
+            "en": "Events",
+            "vi": "Sự kiện"
+          },
+          {
+            "en": "Fundamental",
+            "vi": "Bắt buộc"
+          },
+          "8.4"
+        ],
+        [
+          {
+            "en": "Host-initiated Create (register substrate)",
+            "vi": "Host gửi Create (đăng ký substrate)"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "12.1.1"
+        ],
+        [
+          {
+            "en": "Host-initiated Remove",
+            "vi": "Host gửi Remove"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "12"
+        ],
+        [
+          {
+            "en": "Batch location object and state model",
+            "vi": "Đối tượng và mô hình vị trí batch"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "11"
+        ],
+        [
+          {
+            "en": "UpdateSubstrateObject service",
+            "vi": "Dịch vụ UpdateSubstrateObject"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "12"
+        ],
+        [
+          {
+            "en": "Substrate reading status",
+            "vi": "Trạng thái đọc substrate"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "9.3"
+        ],
+        [
+          {
+            "en": "SubstIDStatus attribute",
+            "vi": "Thuộc tính SubstIDStatus"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "9.5"
+        ],
+        [
+          {
+            "en": "AdditionalInfo attribute",
+            "vi": "Thuộc tính AdditionalInfo"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "9.5"
+        ],
+        [
+          {
+            "en": "ProceedWithSubstrate service",
+            "vi": "Dịch vụ ProceedWithSubstrate"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "12.2"
+        ],
+        [
+          {
+            "en": "CancelSubstrate service",
+            "vi": "Dịch vụ CancelSubstrate"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "12.2"
+        ],
+        [
+          {
+            "en": "Additional events",
+            "vi": "Sự kiện bổ sung"
+          },
+          {
+            "en": "Additional",
+            "vi": "Tùy chọn"
+          },
+          "14"
+        ]
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": {
+        "en": "A substrate is registered in the equipment. Which state does its object enter first in the transport model?",
+        "vi": "Một substrate được đăng ký vào thiết bị. Đối tượng của nó vào trạng thái nào đầu tiên trong mô hình vận chuyển?"
+      },
+      "options": {
+        "en": [
+          "AT WORK",
+          "AT SOURCE",
+          "AT DESTINATION",
+          "IN PROCESS"
+        ],
+        "vi": [
+          "AT WORK",
+          "AT SOURCE",
+          "AT DESTINATION",
+          "IN PROCESS"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "Transition 1 moves a newly registered substrate into AT SOURCE, and a history record is created.",
+        "vi": "Chuyển 1 đưa substrate mới đăng ký vào AT SOURCE, và tạo một bản ghi lịch sử."
+      }
+    },
+    {
+      "q": {
+        "en": "A substrate reaches PROCESSING COMPLETE after it was LOST. Which transition moved it there from NEEDS PROCESSING?",
+        "vi": "Một substrate đã LOST và vào PROCESSING COMPLETE. Chuyển nào đưa nó từ NEEDS PROCESSING sang đó?"
+      },
+      "options": {
+        "en": [
+          "Transition 12",
+          "Transition 14",
+          "Transition 17",
+          "Transition 21"
+        ],
+        "vi": [
+          "Chuyển 12",
+          "Chuyển 14",
+          "Chuyển 17",
+          "Chuyển 21"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "Transition 14 covers a substrate removed externally (LOST) or not processed (SKIPPED), moving it from NEEDS PROCESSING to PROCESSING COMPLETE.",
+        "vi": "Chuyển 14 áp dụng khi substrate bị lấy đi từ bên ngoài (LOST) hoặc không xử lý (SKIPPED), đưa nó từ NEEDS PROCESSING sang PROCESSING COMPLETE."
+      }
+    },
+    {
+      "q": {
+        "en": "The host sends CancelSubstrate while a substrate waits for host. Which state does the reading status enter?",
+        "vi": "Host gửi CancelSubstrate khi substrate đang chờ host. Trạng thái đọc chuyển sang đâu?"
+      },
+      "options": {
+        "en": [
+          "CONFIRMED",
+          "CONFIRMATION FAILED",
+          "NOT CONFIRMED",
+          "WAITING FOR HOST"
+        ],
+        "vi": [
+          "CONFIRMED",
+          "CONFIRMATION FAILED",
+          "NOT CONFIRMED",
+          "WAITING FOR HOST"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "Transition 21 moves WAITING FOR HOST to CONFIRMATION FAILED, and the processing status becomes SKIPPED.",
+        "vi": "Chuyển 21 đưa WAITING FOR HOST sang CONFIRMATION FAILED, và trạng thái xử lý thành SKIPPED."
+      }
+    },
+    {
+      "q": {
+        "en": "In a batch location, what is recorded in a substrate's location history?",
+        "vi": "Trong vị trí batch, lịch sử vị trí của substrate ghi lại gì?"
+      },
+      "options": {
+        "en": [
+          "Only the batch ID",
+          "BatchLocID plus the position in the batch (for example Chamber-A.30)",
+          "The carrier ID only",
+          "Nothing; batches have no history"
+        ],
+        "vi": [
+          "Chỉ mã batch",
+          "BatchLocID cộng vị trí trong batch (ví dụ Chamber-A.30)",
+          "Chỉ mã hộp",
+          "Không có; batch không có lịch sử"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "The history records BatchLocID and SubstPosInBatch together, so the position inside the batch is kept.",
+        "vi": "Lịch sử ghi BatchLocID và SubstPosInBatch cùng nhau, nên giữ được vị trí trong batch."
+      }
+    },
+    {
+      "q": {
+        "en": "Which attribute can the host change after the substrate is created?",
+        "vi": "Thuộc tính nào host có thể đổi sau khi substrate được tạo?"
+      },
+      "options": {
+        "en": [
+          "AdditionalInfo",
+          "SubstLocID",
+          "SubstUsage",
+          "None of the above"
+        ],
+        "vi": [
+          "AdditionalInfo",
+          "SubstLocID",
+          "SubstUsage",
+          "Không cái nào"
+        ]
+      },
+      "answer": 2,
+      "exp": {
+        "en": "SubstUsage is read-write (RW). AdditionalInfo cannot be changed by the host after creation.",
+        "vi": "SubstUsage là đọc-ghi (RW). AdditionalInfo không thể bị host đổi sau khi tạo."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "Substrate",
+        "vi": "Substrate"
+      },
+      "def": {
+        "en": "The basic unit of material processed to make a product, such as a wafer, flat panel, mask or circuit board.",
+        "vi": "Đơn vị vật liệu cơ bản được xử lý để tạo sản phẩm, như wafer, tấm phẳng, mask hoặc bảng mạch."
+      }
+    },
+    {
+      "term": {
+        "en": "Substrate ID",
+        "vi": "Substrate ID"
+      },
+      "def": {
+        "en": "The identifier of a substrate; a default ID is carrier ID plus a period and the slot, for example xyz.05.",
+        "vi": "Mã định danh của substrate; mã mặc định là mã hộp, dấu chấm và số slot, ví dụ xyz.05."
+      }
+    },
+    {
+      "term": {
+        "en": "Substrate history",
+        "vi": "Lịch sử substrate"
+      },
+      "def": {
+        "en": "The ordered records of locations visited, each with TimeIn and TimeOut.",
+        "vi": "Các bản ghi có thứ tự về vị trí đã đi qua, mỗi bản có TimeIn và TimeOut."
+      }
+    },
+    {
+      "term": {
+        "en": "Substrate location",
+        "vi": "Vị trí substrate"
+      },
+      "def": {
+        "en": "A place that can hold a substrate: a process module, a robot end effector, a carrier slot and so on.",
+        "vi": "Nơi có thể giữ substrate: module xử lý, tay robot, slot hộp, v.v."
+      }
+    },
+    {
+      "term": {
+        "en": "Batch location",
+        "vi": "Vị trí batch"
+      },
+      "def": {
+        "en": "A place that holds a group of substrates processed together, such as a furnace boat in a chamber.",
+        "vi": "Nơi giữ một nhóm substrate xử lý cùng nhau, như thuyền trong buồng lò."
+      }
+    },
+    {
+      "term": {
+        "en": "NEEDS PROCESSING",
+        "vi": "NEEDS PROCESSING"
+      },
+      "def": {
+        "en": "The default entry state of processing: processing is required but has not started.",
+        "vi": "Trạng thái vào mặc định của xử lý: cần xử lý nhưng chưa bắt đầu."
+      }
+    },
+    {
+      "term": {
+        "en": "PROCESSING COMPLETE",
+        "vi": "PROCESSING COMPLETE"
+      },
+      "def": {
+        "en": "A superstate of the final states PROCESSED, ABORTED, STOPPED, REJECTED, LOST and SKIPPED.",
+        "vi": "Siêu trạng thái của các trạng thái cuối PROCESSED, ABORTED, STOPPED, REJECTED, LOST và SKIPPED."
+      }
+    },
+    {
+      "term": {
+        "en": "ProceedWithSubstrate / CancelSubstrate",
+        "vi": "ProceedWithSubstrate / CancelSubstrate"
+      },
+      "def": {
+        "en": "Host services that answer a WAITING FOR HOST state: accept the substrate, or cancel it and mark it SKIPPED.",
+        "vi": "Dịch vụ host trả lời trạng thái WAITING FOR HOST: chấp nhận substrate, hoặc hủy và đánh dấu SKIPPED."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e90-e87",
+      "name": {
+        "en": "SEMI E87 (Carrier Management)",
+        "vi": "SEMI E87 (Quản lý hộp)"
+      },
+      "desc": {
+        "en": "Defines carriers and their identifiers, which substrate tracking must recognise.",
+        "vi": "Định nghĩa hộp và mã định danh; theo dõi substrate phải nhận ra các mã này."
+      }
+    },
+    {
+      "id": "related-e90-e39",
+      "name": {
+        "en": "SEMI E39 (Object Services)",
+        "vi": "SEMI E39 (Dịch vụ đối tượng)"
+      },
+      "desc": {
+        "en": "GetAttr, SetAttr and Create, used to read and write substrate objects.",
+        "vi": "GetAttr, SetAttr và Create, dùng để đọc và ghi đối tượng substrate."
+      }
+    },
+    {
+      "id": "related-e90-e30",
+      "name": {
+        "en": "SEMI E30 (GEM)",
+        "vi": "SEMI E30 (GEM)"
+      },
+      "desc": {
+        "en": "Event reporting that carries the state transitions.",
+        "vi": "Báo cáo sự kiện mang các chuyển trạng thái."
+      }
+    },
+    {
+      "id": "related-e90-e901",
+      "name": {
+        "en": "SEMI E90.1 (SECS-II mapping)",
+        "vi": "SEMI E90.1 (Ánh xạ SECS-II)"
+      },
+      "desc": {
+        "en": "Maps these services and data to SECS-II streams.",
+        "vi": "Ánh xạ các dịch vụ và dữ liệu này sang stream SECS-II."
+      }
+    }
+  ]
+}

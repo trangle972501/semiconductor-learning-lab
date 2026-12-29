@@ -1,0 +1,214 @@
+{
+  "_readme": "Nội dung SEMI E40.1 (ánh xạ dịch vụ Processing Management sang SECS-II). Trình bày như bản tóm tắt để học, diễn đạt bằng lời riêng. Bảng ánh xạ và định dạng lấy từ các bảng của chuẩn gốc, nên hãy đối chiếu bản gốc trước khi triển khai. Chuẩn cha là E40 (parent = e40).",
+  "id": "e40-1",
+  "code": "SEMI E40.1",
+  "name": {
+    "en": "Processing Management · SECS-II protocol",
+    "vi": "Quản lý xử lý · Giao thức SECS-II"
+  },
+  "revision": "E40.1-1218 (Reapproved 0324), source file SEMI-E040-01-1218",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. The stream/function pairs and data items come from the mapping tables of the original; check the SEMI E40.1 document before implementing.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Các cặp stream/function và data item lấy từ các bảng ánh xạ của bản gốc; hãy kiểm tra tài liệu SEMI E40.1 trước khi triển khai."
+  },
+  "tabs": ["overview", "mapping", "dataitems", "formats", "attributes", "quiz"],
+  "overview": {
+    "en": "E40.1 says how the E40 services are carried over SECS-II (SEMI E5). Every E40 service becomes a SECS-II request/reply pair in Stream 16, and every E40 parameter becomes a SECS-II data item. Some alerts and events may instead be sent in the E30 style, using the standard collection-event messages of Stream 6.",
+    "vi": "E40.1 quy định cách các dịch vụ của E40 được chuyển qua SECS-II (SEMI E5). Mỗi dịch vụ E40 trở thành một cặp request/reply SECS-II trong Stream 16, và mỗi tham số E40 trở thành một data item SECS-II. Một số cảnh báo và sự kiện có thể được gửi theo kiểu E30, dùng message báo cáo sự kiện chuẩn của Stream 6."
+  },
+  "analogy": {
+    "en": "E40 is the menu, and E40.1 is the order slip format. The menu says what can be ordered; the order slip says which box each item goes in and how to write it, so the kitchen and the waiter speak the same way.",
+    "vi": "E40 là thực đơn, còn E40.1 là mẫu phiếu gọi món. Thực đơn cho biết có thể gọi món gì; mẫu phiếu cho biết mỗi món điền vào ô nào và viết ra sao, để bếp và phục vụ nói cùng một ngôn ngữ."
+  },
+  "lessons": [
+    {
+      "id": "e401-purpose",
+      "title": { "en": "1. Purpose and relation to E40", "vi": "1. Mục đích và quan hệ với E40" },
+      "body": {
+        "en": "<p>This standard is the SECS-II way to implement Processing Management. It maps the services and data of E40 onto SECS-II streams, functions and data items. The services themselves are defined in E40; this standard only says how to write them in SECS-II.</p>",
+        "vi": "<p>Chuẩn này là cách triển khai Quản lý xử lý bằng SECS-II. Nó ánh xạ các dịch vụ và dữ liệu của E40 lên stream, function và data item SECS-II. Bản thân dịch vụ được định nghĩa trong E40; chuẩn này chỉ cho biết cách viết chúng bằng SECS-II.</p>"
+      }
+    },
+    {
+      "id": "e401-streams",
+      "title": { "en": "2. Which stream carries what", "vi": "2. Stream nào mang gì" },
+      "body": {
+        "en": "<p>Stream 16 carries the processing management requests, alerts, and events:</p><ul><li><b>S16F3/F4</b> process job create request and acknowledge;</li><li><b>S16F5/F6</b> process job command (abort, stop, pause and so on);</li><li><b>S16F7/F8</b> process job alert (milestones), used in the E40 style;</li><li><b>S16F9/F10</b> process job event (waiting for material, state change), used in the E40 style;</li><li><b>S16F11–F26</b> the extended services: enhanced create, multi-create, dequeue, get all jobs, get space, recipe variables, start method.</li></ul><p>In the E30 style, alerts and events use the Stream 6 event report (S6F11/F12) instead, with the collection event ID carrying the meaning.</p>",
+        "vi": "<p>Stream 16 mang các yêu cầu, cảnh báo và sự kiện của quản lý xử lý:</p><ul><li><b>S16F3/F4</b> yêu cầu tạo process job và xác nhận;</li><li><b>S16F5/F6</b> lệnh job (abort, stop, pause...);</li><li><b>S16F7/F8</b> cảnh báo mốc tiến độ của job, dùng ở kiểu E40;</li><li><b>S16F9/F10</b> sự kiện của job (chờ vật liệu, đổi trạng thái), dùng ở kiểu E40;</li><li><b>S16F11–F26</b> các dịch vụ mở rộng: tạo nâng cao, tạo nhiều job, gỡ hàng đợi, lấy toàn bộ job, lấy không gian, biến công thức, chế độ khởi động.</li></ul><p>Ở kiểu E30, cảnh báo và sự kiện dùng báo cáo sự kiện Stream 6 (S6F11/F12) thay thế, với mã collection event mang ý nghĩa.</p>"
+      }
+    },
+    {
+      "id": "e401-data",
+      "title": { "en": "3. Mapping parameters to data items", "vi": "3. Ánh xạ tham số sang data item" },
+      "body": {
+        "en": "<p>Each E40 parameter has a SECS-II data item name in upper case, for example PRJOBID for the job identifier, PRSTATE for the job state, RCPSPEC or PPID for the recipe, and RCPPARNM and RCPPARVAL for a recipe variable name and value. Two rules matter most:</p><ul><li>If the recipe ID is a PPID, the PPID must be in ASCII format, because the recipe ID is text in E40.</li><li>Where the E30 style is used, the milestone and event ID become a CEID (collection event ID) rather than their own data item.</li></ul>",
+        "vi": "<p>Mỗi tham số E40 có một tên data item SECS-II viết hoa, ví dụ PRJOBID cho mã job, PRSTATE cho trạng thái job, RCPSPEC hoặc PPID cho công thức, RCPPARNM và RCPPARVAL cho tên và giá trị biến công thức. Hai quy tắc quan trọng nhất:</p><ul><li>Nếu mã công thức là PPID, PPID phải ở định dạng ASCII, vì mã công thức là văn bản trong E40.</li><li>Khi dùng kiểu E30, mốc tiến độ và mã sự kiện trở thành CEID (mã collection event) thay vì có data item riêng.</li></ul>"
+      }
+    },
+    {
+      "id": "e401-structures",
+      "title": { "en": "4. Structures: lists inside messages", "vi": "4. Cấu trúc: danh sách lồng trong message" },
+      "body": {
+        "en": "<p>Several parameters are lists or structures. They are written as nested SECS-II lists, <code>L,n</code>. Examples: a recipe is a list of three items (method, recipe ID, list of variables); each recipe variable is a list of two (name, value); the create-multiple request is a list where each job is a list of six items. The list length <code>n</code> is always sent first.</p>",
+        "vi": "<p>Một số tham số là danh sách hoặc cấu trúc. Chúng được viết thành danh sách SECS-II lồng nhau, <code>L,n</code>. Ví dụ: công thức là một danh sách ba phần tử (phương pháp, mã công thức, danh sách biến); mỗi biến công thức là danh sách hai phần tử (tên, giá trị); yêu cầu tạo nhiều job là một danh sách, trong đó mỗi job là danh sách sáu phần tử. Độ dài <code>n</code> luôn được gửi trước.</p>"
+      }
+    },
+    {
+      "id": "e401-material",
+      "title": { "en": "5. Material identifiers: carriers and substrates", "vi": "5. Mã vật liệu: hộp và wafer" },
+      "body": {
+        "en": "<p>The material type (PRMtlType, data item MF) is either <b>13</b> for carriers (such as a FOUP or cassette) or <b>14</b> for substrates (such as a wafer). For carriers, the material list is a list of carrier IDs, each with a list of slot IDs. For substrates, the list is simply a list of material IDs (MID).</p>",
+        "vi": "<p>Loại vật liệu (PRMtlType, data item MF) là <b>13</b> cho hộp (như FOUP hoặc cassette) hoặc <b>14</b> cho wafer (hoặc mask, tấm phẳng). Với hộp, danh sách vật liệu là danh sách mã hộp, mỗi mã đi kèm danh sách mã slot. Với wafer, danh sách chỉ là danh sách mã vật liệu (MID).</p>"
+      }
+    },
+    {
+      "id": "e401-attributes",
+      "title": { "en": "6. Process job object over SECS-II", "vi": "6. Đối tượng process job trên SECS-II" },
+      "body": {
+        "en": "<p>Once a job exists, its attributes are read and written with the Object Services messages of E39.1 (GetAttr and SetAttr). The state is an unsigned 1-byte value: 0 queued/pooled, 1 setting up, 2 waiting for start, 3 processing, 4 process complete, 6 pausing, 7 paused, 8 stopping, 9 aborting, 10 stopped, 11 aborted. Value 5 is reserved. In a multi-block exchange, S16F1/F2 must first grant access before S16F3 or F5 is sent.</p>",
+        "vi": "<p>Khi job đã tồn tại, các thuộc tính của nó được đọc và ghi bằng message Dịch vụ đối tượng của E39.1 (GetAttr và SetAttr). Trạng thái là giá trị 1 byte không dấu: 0 xếp hàng/pool, 1 đang thiết lập, 2 chờ khởi động, 3 đang xử lý, 4 xử lý xong, 6 đang tạm dừng, 7 đã tạm dừng, 8 đang dừng, 9 đang abort, 10 đã dừng, 11 đã abort. Giá trị 5 được dành riêng. Với trao đổi nhiều block, S16F1/F2 phải cấp quyền truy cập trước khi gửi S16F3 hoặc F5.</p>"
+      }
+    },
+    {
+      "id": "e401-checks",
+      "title": { "en": "7. Practical checks", "vi": "7. Kiểm tra thực tế" },
+      "body": {
+        "en": "<ul><li>Check the stream and function pair first: request F odd, reply F even (for example F3 and F4).</li><li>Check the data item format too: a wrong format (for example ASCII for an ID that must be text) is a common cause of rejected messages.</li><li>Some pairs are shared between services in the source table. Treat those rows as a check point, and confirm the pair in the original before writing code.</li></ul>",
+        "vi": "<ul><li>Kiểm tra cặp stream và function trước: request F lẻ, reply F chẵn (ví dụ F3 và F4).</li><li>Kiểm tra cả định dạng data item: định dạng sai (ví dụ ASCII cho mã phải là văn bản) là nguyên nhân phổ biến khiến message bị từ chối.</li><li>Một số cặp được dùng chung giữa các dịch vụ trong bảng nguồn. Hãy xem các dòng đó là điểm cần kiểm tra, và xác nhận cặp trong bản gốc trước khi viết code.</li></ul>"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "tab": "mapping",
+      "title": { "en": "Service to SECS-II message (Table 1)", "vi": "Dịch vụ sang message SECS-II (Bảng 1)" },
+      "head": [{ "en": "Service", "vi": "Dịch vụ" }, { "en": "Direction", "vi": "Chiều" }, { "en": "Stream, function", "vi": "Stream, function" }, { "en": "SECS-II name", "vi": "Tên SECS-II" }],
+      "rows": [
+        ["PRJobCreate", "request", "S16F3, F4", { "en": "Process Job Create Request / Acknowledge", "vi": "Yêu cầu tạo process job / Xác nhận" }],
+        ["PRJobCommand", "request", "S16F5, F6", { "en": "Process Job Command Request / Acknowledge", "vi": "Lệnh process job / Xác nhận" }],
+        ["PRJobAlert", "notify", { "en": "E30 style: S6F11, F12 · E40 style: S16F7, F8", "vi": "Kiểu E30: S6F11, F12 · Kiểu E40: S16F7, F8" }, { "en": "E30: Event Report Send/Ack · E40: Process Job Alert Notify/Confirm", "vi": "E30: Event Report Send/Ack · E40: Process Job Alert Notify/Confirm" }],
+        ["PRJobEvent", "notify", { "en": "E30 style: S6F11, F12 · E40 style: S16F9, F10", "vi": "Kiểu E30: S6F11, F12 · Kiểu E40: S16F9, F10" }, { "en": "E30: Event Report Send/Ack · E40: Process Job Event Notify/Confirm", "vi": "E30: Event Report Send/Ack · E40: Process Job Event Notify/Confirm" }],
+        ["PRSetMtrlOrder", "request", "S16F29, F30", { "en": "Process Job Set Material Order", "vi": "Đặt thứ tự vật liệu" }],
+        ["PRJobCreateEnh", "request", "S16F11, F12", "PRJobCreateEnh"],
+        ["PRJobMultiCreate", "request", "S16F15, F16", "PRJobMultiCreate"],
+        ["PRJobDequeue", "request", "S16F17, F18", "PRJobDequeue"],
+        ["PRGetAllJobs", "request", "S16F19, F20", "PRGetAllJobs"],
+        ["PRGetSpace", "request", "S16F21, F22", "PRGetSpace"],
+        ["PRJobSetRecipeVariable", "request", "S16F23, F24", "PRJobSetRecipeVariable"],
+        ["PRJobSetStartMethod", "request", "S16F25, F26", "PRJobSetStartMethod"]
+      ]
+    },
+    {
+      "tab": "dataitems",
+      "title": { "en": "Parameter to data item (Table 2)", "vi": "Tham số sang data item (Bảng 2)" },
+      "head": [{ "en": "E40 parameter", "vi": "Tham số E40" }, { "en": "SECS-II data item", "vi": "Data item SECS-II" }, { "en": "Note", "vi": "Ghi chú" }],
+      "rows": [
+        ["PRJobID", "PRJOBID", ""],
+        ["PRMtlType", "MF", { "en": "13 carrier, 14 substrate", "vi": "13 hộp, 14 wafer" }],
+        ["PRMtlName", "MID", ""],
+        ["PRAck", "ACKA", { "en": "Success flag", "vi": "Cờ thành công" }],
+        ["PRRecipeMethod", "PRRECIPEMETHOD", ""],
+        ["RecID", "RCPSPEC or PPID", { "en": "PPID only in ASCII format", "vi": "PPID chỉ ở định dạng ASCII" }],
+        ["RecipeVarName", "RCPPARNM", ""],
+        ["RecipeVarValue", "RCPPARVAL", ""],
+        ["PRProcessStart", "PRPROCESSSTART", ""],
+        ["PRCmdName", "PRCMDNAME", ""],
+        ["PRJobMilestone", "CEID (E30 style) or PRJOBMILESTONE (E40 style)", ""],
+        ["PRJobState", "PRSTATE", ""],
+        ["Timestamp", "TIMESTAMP", ""],
+        ["PREventID", "CEID (E30 style) or PREVENTID (E40 style)", ""],
+        ["CmdParmName", "CPNAME", ""],
+        ["CmdParmVal", "CPVAL", ""],
+        ["PRMtrlOrder", "PRMTRLORDER", ""],
+        ["ErrorCode", "ERRCODE", ""],
+        ["ErrorText", "ERRTEXT", ""],
+        ["PREventData", "V (SV, ECV, DVVAL)", { "en": "Depends on the variable reported", "vi": "Tùy biến được báo cáo" }],
+        ["PRJobSpace", "PRJOBSPACE", ""],
+        ["PRPauseEvent", "PRPAUSEEVENT", ""]
+      ]
+    },
+    {
+      "tab": "formats",
+      "title": { "en": "Structures and formats (Table 3)", "vi": "Cấu trúc và định dạng (Bảng 3)" },
+      "head": [{ "en": "Parameter", "vi": "Tham số" }, { "en": "SECS-II format", "vi": "Định dạng SECS-II" }],
+      "rows": [
+        ["CmdParameter", { "en": "L,n list of pairs: L,2 with CPNAME and CPVAL", "vi": "Danh sách L,n gồm các cặp L,2 với CPNAME và CPVAL" }],
+        ["PRJobIDList", { "en": "L,n of PRJOBID", "vi": "L,n gồm các PRJOBID" }],
+        ["PRJobList", { "en": "L,n of pairs: L,2 with PRJOBID and PRSTATE", "vi": "L,n gồm các cặp L,2 với PRJOBID và PRSTATE" }],
+        ["PRJobMultiSpec", { "en": "L,n of L,6: PRJOBID, MF, PRMtlNameList, PRRecipe, PRPROCESSSTART, PRPAUSEEVENT", "vi": "L,n gồm các L,6: PRJOBID, MF, PRMtlNameList, PRRecipe, PRPROCESSSTART, PRPAUSEEVENT" }],
+        ["PRRecipe", { "en": "L,3: PRRECIPEMETHOD, RCPSPEC or PPID, then L,n of RecipeVariable", "vi": "L,3: PRRECIPEMETHOD, RCPSPEC hoặc PPID, rồi L,n các RecipeVariable" }],
+        ["PRStatus", { "en": "L,2: ACKA, then L,n of Status", "vi": "L,2: ACKA, rồi L,n các Status" }],
+        ["RecipeVariable", { "en": "L,2: RCPPARNM, RCPPARVAL", "vi": "L,2: RCPPARNM, RCPPARVAL" }],
+        ["Status", { "en": "L,2: ERRCODE, ERRTEXT", "vi": "L,2: ERRCODE, ERRTEXT" }]
+      ]
+    },
+    {
+      "tab": "attributes",
+      "title": { "en": "Process job attribute structures (Table 4)", "vi": "Cấu trúc thuộc tính process job (Bảng 4)" },
+      "head": [{ "en": "Attribute", "vi": "Thuộc tính" }, { "en": "SECS-II structure", "vi": "Cấu trúc SECS-II" }],
+      "rows": [
+        ["ObjID", { "en": "PRJOBID (format as in E39.1)", "vi": "PRJOBID (định dạng như E39.1)" }],
+        ["ObjType", { "en": "The text 'ProcessJob'", "vi": "Văn bản 'ProcessJob'" }],
+        ["PauseEvent", { "en": "L,n of CEID, restricted to format U", "vi": "L,n gồm các CEID, giới hạn định dạng U" }],
+        ["PRJobState", { "en": "PRSTATE, an unsigned 1-byte value (U1): 0 to 11, 5 reserved", "vi": "PRSTATE, giá trị 1 byte không dấu (U1): 0 đến 11, 5 dành riêng" }],
+        ["PRMtlNameList", { "en": "MF 13: L,n of carriers with slot lists. MF 14: L,n of MID", "vi": "MF 13: L,n các hộp kèm danh sách slot. MF 14: L,n các MID" }],
+        ["PRMtlType", { "en": "MF, restricted to format B: 13 carrier, 14 substrate", "vi": "MF, giới hạn định dạng B: 13 hộp, 14 wafer" }],
+        ["PRProcessStart", { "en": "PRPROCESSSTART", "vi": "PRPROCESSSTART" }],
+        ["PRRecipeMethod", { "en": "PRRECIPEMETHOD", "vi": "PRRECIPEMETHOD" }],
+        ["RecID", { "en": "RCPSPEC, or PPID in ASCII format", "vi": "RCPSPEC, hoặc PPID ở định dạng ASCII" }],
+        ["RecVariableList", { "en": "L,n of L,2 pairs: RCPPARNM, RCPPARVAL", "vi": "L,n gồm các cặp L,2: RCPPARNM, RCPPARVAL" }]
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": { "en": "Which stream carries the process job create request?", "vi": "Stream nào mang yêu cầu tạo process job?" },
+      "options": { "en": ["Stream 6", "Stream 16", "Stream 1", "Stream 9"], "vi": ["Stream 6", "Stream 16", "Stream 1", "Stream 9"] },
+      "answer": 1,
+      "exp": { "en": "PRJobCreate maps to S16F3 (request) and S16F4 (reply) in E40.1.", "vi": "PRJobCreate ánh xạ thành S16F3 (yêu cầu) và S16F4 (phản hồi) trong E40.1." }
+    },
+    {
+      "q": { "en": "What is the value of PRMtlType for a wafer (substrate)?", "vi": "Giá trị PRMtlType cho wafer (substrate) là bao nhiêu?" },
+      "options": { "en": ["13", "14", "0", "11"], "vi": ["13", "14", "0", "11"] },
+      "answer": 1,
+      "exp": { "en": "MF 13 is a carrier (FOUP, cassette); MF 14 is a substrate (wafer, mask, flat panel).", "vi": "MF 13 là hộp (FOUP, cassette); MF 14 là wafer (substrate: wafer, mask, tấm phẳng)." }
+    },
+    {
+      "q": { "en": "In the PRSTATE value list, which value is reserved?", "vi": "Trong danh sách giá trị PRSTATE, giá trị nào được dành riêng?" },
+      "options": { "en": ["3", "5", "7", "10"], "vi": ["3", "5", "7", "10"] },
+      "answer": 1,
+      "exp": { "en": "Value 5 is reserved. PROCESSING is 3, PAUSED is 7, STOPPED is 10.", "vi": "Giá trị 5 được dành riêng. PROCESSING là 3, PAUSED là 7, STOPPED là 10." }
+    },
+    {
+      "q": { "en": "A recipe ID is sent as a PPID. What format must it use?", "vi": "Mã công thức được gửi dưới dạng PPID. Nó phải dùng định dạng nào?" },
+      "options": { "en": ["Binary", "ASCII (format 20)", "Any format", "Float"], "vi": ["Nhị phân", "ASCII (định dạng 20)", "Định dạng nào cũng được", "Số thực"] },
+      "answer": 1,
+      "exp": { "en": "Because the recipe ID is text in E40, a PPID used as RecID must be in ASCII format.", "vi": "Vì mã công thức là văn bản trong E40, PPID dùng làm RecID phải ở định dạng ASCII." }
+    }
+  ],
+  "flashcards": [
+    { "term": { "en": "Stream 16", "vi": "Stream 16" }, "def": { "en": "The SECS-II stream for processing management: job create, command, alert, event and extended services.", "vi": "Stream SECS-II cho quản lý xử lý: tạo job, lệnh, cảnh báo, sự kiện và dịch vụ mở rộng." } },
+    { "term": { "en": "PRJOBID", "vi": "PRJOBID" }, "def": { "en": "The data item for the process job identifier.", "vi": "Data item cho mã process job." } },
+    { "term": { "en": "PRSTATE", "vi": "PRSTATE" }, "def": { "en": "The data item for the job state, an unsigned 1-byte enumeration from 0 to 11, with 5 reserved.", "vi": "Data item trạng thái job, liệt kê không dấu 1 byte từ 0 đến 11, với 5 dành riêng." } },
+    { "term": { "en": "MF 13 / MF 14", "vi": "MF 13 / MF 14" }, "def": { "en": "Material form: 13 for carriers, 14 for substrates.", "vi": "Dạng vật liệu: 13 cho hộp, 14 cho wafer." } },
+    { "term": { "en": "CEID", "vi": "CEID" }, "def": { "en": "Collection event ID; in the E30 style it carries the milestone or event instead of a separate data item.", "vi": "Mã collection event; ở kiểu E30 nó mang mốc hoặc sự kiện thay vì một data item riêng." } },
+    { "term": { "en": "L,n", "vi": "L,n" }, "def": { "en": "A SECS-II list with n items; the count is sent first.", "vi": "Danh sách SECS-II có n phần tử; số lượng được gửi trước." } }
+  ],
+  "related": [
+    {
+      "id": "related-e401-e40",
+      "name": { "en": "SEMI E40 (Processing Management)", "vi": "SEMI E40 (Quản lý xử lý)" },
+      "desc": { "en": "The services and state model that this standard maps to SECS-II.", "vi": "Các dịch vụ và mô hình trạng thái mà chuẩn này ánh xạ sang SECS-II." }
+    },
+    {
+      "id": "related-e401-e5",
+      "name": { "en": "SEMI E5 (SECS-II)", "vi": "SEMI E5 (SECS-II)" },
+      "desc": { "en": "The message format used for every item and list in this mapping.", "vi": "Định dạng message dùng cho mọi item và danh sách trong ánh xạ này." }
+    },
+    {
+      "id": "related-e401-e39-1",
+      "name": { "en": "SEMI E39.1 (OSS over SECS-II)", "vi": "SEMI E39.1 (OSS qua SECS-II)" },
+      "desc": { "en": "The GetAttr and SetAttr messages used to read and write process job attributes.", "vi": "Message GetAttr và SetAttr dùng để đọc và ghi thuộc tính process job." }
+    }
+  ]
+}

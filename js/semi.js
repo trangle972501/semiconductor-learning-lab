@@ -42,6 +42,18 @@
       timing: { en: "Timers", vi: "Thời gian" },
       pins: { en: "Connector pins", vi: "Chân đầu nối" },
       connection: { en: "Connection states", vi: "Trạng thái kết nối" },
+      oss: { en: "Services", vi: "Dịch vụ" },
+      mapping: { en: "Stream mapping", vi: "Ánh xạ stream" },
+      dictionary: { en: "Parameter dictionary", vi: "Từ điển tham số" },
+      svctables: { en: "Service parameters", vi: "Tham số từng dịch vụ" },
+      scenarios: { en: "Applications", vi: "Ứng dụng" },
+      compliance: { en: "Compliance", vi: "Yêu cầu tuân thủ" },
+      dataitems: { en: "Data items & format", vi: "Data item & định dạng" },
+      transport: { en: "Header & transport", vi: "Header & truyền tải" },
+      items: { en: "Item formats", vi: "Định dạng item" },
+      streams: { en: "Stream map", vi: "Bản đồ stream" },
+      msgdetail: { en: "Key messages", vi: "Message chính" },
+      conversations: { en: "Conversations", vi: "Hội thoại" },
       procedures: { en: "Procedures", vi: "Thủ tục" },
       formats: { en: "Message format", vi: "Định dạng message" },
       timers: { en: "Timers & settings", vi: "Bộ đếm & thông số" },
@@ -50,6 +62,19 @@
       processing: { en: "Processing states", vi: "Trạng thái xử lý" },
       capabilities: { en: "Capabilities", vi: "Khả năng GEM" },
       messages: { en: "Message streams", vi: "Bảng message" },
+      hier: { en: "Recipe hierarchy", vi: "Phân cấp công thức" },
+      flow: { en: "Message flow", vi: "Luồng message" },
+      pjstates: { en: "State model", vi: "Mô hình trạng thái" },
+      transitions: { en: "Transitions", vi: "Chuyển trạng thái" },
+      attributes: { en: "Attributes", vi: "Thuộc tính" },
+      subdiag: { en: "Substrate diagram", vi: "Sơ đồ substrate" },
+      objstates: { en: "Object states", vi: "Trạng thái đối tượng" },
+      locations: { en: "Location models", vi: "Mô hình vị trí" },
+      locattrs: { en: "Location attributes", vi: "Thuộc tính vị trí" },
+      svcs: { en: "Services", vi: "Dịch vụ" },
+      svcparams: { en: "Service parameters", vi: "Tham số dịch vụ" },
+      variables: { en: "Key variables", vi: "Biến chính" },
+      varmap: { en: "Variable data items", vi: "Data item biến" },
       quiz: { en: "Quiz", vi: "Quiz" }
     },
     states: { en: "States", vi: "Các trạng thái" },
@@ -334,7 +359,7 @@
   // ---------- Overview (both standards) ----------
   function overviewHTML() {
     const family = data.id.split("-")[0];
-    const diagram = data.id === "e84" ? pioSVG() : family === "e30" ? gemSVG() : family === "e37" ? hsmsSVG() : systemSVG();
+    const diagram = data.id === "e84" ? pioSVG() : data.id === "e40" ? e40OverviewSVG() : data.id === "e40-1" ? e401SVG() : data.id === "e90" ? e90OverviewSVG() : data.id === "e90-1" ? e901SVG() : family === "e30" ? gemSVG() : family === "e37" ? hsmsSVG() : family === "e39" ? ossSVG() : systemSVG();
     const analogy = `<div class="card callout"><span class="tag">${lang() === "vi" ? "Ví dụ dễ hiểu" : "Easy analogy"}</span><p>${L(data.analogy)}</p></div>`;
     const lessons = data.lessons.map((ls) => `
       <article class="card lesson"><h2>${L(ls.title)}</h2><div class="lesson-body">${L(ls.body)}</div></article>`).join("");
@@ -755,6 +780,287 @@
       </svg>`;
   }
 
+  // ---------- E39: object tree with an object specifier ----------
+  function ossSVG() {
+    const vi = lang() === "vi";
+    const node = (x, y, t, s) => `
+      <rect x="${x}" y="${y}" width="170" height="54" rx="10" fill="#16243d" stroke="#22d3ee" stroke-width="1.5"/>
+      <text x="${x + 85}" y="${y + 24}" text-anchor="middle" fill="#e6edf7" font-size="13" font-weight="700">${t}</text>
+      <text x="${x + 85}" y="${y + 42}" text-anchor="middle" fill="#8aa0bf" font-size="10">${s}</text>`;
+    return `
+      <svg viewBox="0 0 800 190" role="img" aria-label="OSS object tree">${ARROW}
+        ${node(20, 60, vi ? "Đối tượng sở hữu" : "Owner object", "Factory:F1")}
+        ${node(300, 20, vi ? "Đối tượng con A" : "Owned object A", "Line:L2")}
+        ${node(300, 110, vi ? "Đối tượng con B" : "Owned object B", "Line:L3")}
+        ${node(580, 20, vi ? "Thành phần" : "Component", "Tool:T3")}
+        <line x1="190" y1="80" x2="298" y2="50" stroke="#fbbf24" stroke-width="2" marker-end="url(#semiArr)"/>
+        <line x1="190" y1="90" x2="298" y2="130" stroke="#fbbf24" stroke-width="2" marker-end="url(#semiArr)"/>
+        <line x1="470" y1="45" x2="578" y2="45" stroke="#fbbf24" stroke-width="2" marker-end="url(#semiArr)"/>
+        <text x="400" y="182" text-anchor="middle" fill="#e6edf7" font-size="12">${vi ? "Đường dẫn (object specifier): Factory:F1>Line:L2>Tool:T3>" : "Object specifier: Factory:F1>Line:L2>Tool:T3>"}</text>
+        <text x="400" y="170" text-anchor="middle" fill="#8aa0bf" font-size="11">${vi ? "Mỗi đối tượng do đối tượng đứng trước sở hữu" : "Each object is owned by the one before it"}</text>
+      </svg>`;
+  }
+
+  // ---------- E40: shared SVG helpers ----------
+  const e40Box = (x, y, w, h, label, sub, hi) => `
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hi ? "#1e3a5f" : "#16243d"}" stroke="${hi ? "#fbbf24" : "#22d3ee"}" stroke-width="1.4"/>
+      <text x="${x + w / 2}" y="${sub ? y + h / 2 - 2 : y + h / 2 + 4}" text-anchor="middle" fill="#e6edf7" font-size="12" font-weight="700">${label}</text>
+      ${sub ? `<text x="${x + w / 2}" y="${y + h / 2 + 12}" text-anchor="middle" fill="#8aa0bf" font-size="10">${sub}</text>` : ""}`;
+  const e40Grp = (x, y, w, h, label) => `
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="rgba(34,211,238,0.05)" stroke="#22d3ee" stroke-dasharray="5 4" stroke-width="1.2"/>
+      <text x="${x + 10}" y="${y + 16}" fill="#8aa0bf" font-size="11" font-weight="700">${label}</text>`;
+  const e40Path = (d) => `<path d="${d}" fill="none" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#semiArr)"/>`;
+  const e40Num = (x, y, n) => `<text x="${x}" y="${y}" fill="#fbbf24" font-size="12" font-weight="700">${n}</text>`;
+  const e40Seg = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#22d3ee" stroke-width="1.4"/>`;
+
+  // Figure 1: cluster tool hierarchical recipe relationships (E40 §7.5)
+  function e40HierSVG() {
+    const vi = lang() === "vi";
+    const rows = [
+      { c: ["Sequence", "Erma"], s: null },
+      { c: ["Sequence Step (SS)", "AB"], s: ["SS:AA", "SS:AC"] },
+      { c: ["Process Recipe (PR)", "BB"], s: ["PR:BA", "PR:BC"] },
+      { c: ["Process Step (PS)", "CB"], s: ["PS:CA", "PS:CC"] },
+      { c: ["Process Parameter (PP)", "DB"], s: ["PP:DA", "PP:DC"] }
+    ];
+    const Y = (i) => 14 + i * 70;
+    let out = "";
+    rows.forEach((r, i) => {
+      const y = Y(i);
+      if (i > 0) {
+        out += e40Seg(400, y - 26, 400, y) + e40Seg(205, y - 13, 595, y - 13) + e40Seg(205, y - 13, 205, y) + e40Seg(595, y - 13, 595, y);
+      }
+      out += e40Box(320, y, 160, 44, r.c[0], r.c[1], true);
+      if (r.s) {
+        const [l, rr] = r.s.map((t) => t.split(":"));
+        out += e40Box(150, y, 110, 44, l[0], l[1]) + e40Box(540, y, 110, 44, rr[0], rr[1]);
+      }
+    });
+    const legend = vi
+      ? "Chuỗi ví dụ: Erma > AB > BB > CB > DB (mỗi cấp chứa các cấp con bên dưới)"
+      : "Example chain: Erma > AB > BB > CB > DB (each level contains the levels below)";
+    return `
+      <svg viewBox="0 0 800 380" role="img" aria-label="E40 cluster tool recipe hierarchy">${ARROW}
+        ${out}
+        <text x="400" y="362" text-anchor="middle" fill="#8aa0bf" font-size="12">${legend}</text>
+      </svg>`;
+  }
+
+  // Figure 4: process job state model (E40 §8.3). Transition numbers follow Table 1.
+  function e40StateSVG() {
+    return `
+      <svg viewBox="0 0 820 540" role="img" aria-label="E40 process job state model">${ARROW}
+        <rect x="10" y="10" width="800" height="520" rx="14" fill="none" stroke="#8aa0bf" stroke-width="1.2"/>
+        <text x="800" y="30" text-anchor="end" fill="#8aa0bf" font-size="11" font-weight="700">PROCESS JOB</text>
+        ${e40Grp(170, 40, 560, 270, "ACTIVE")}
+        ${e40Grp(190, 66, 260, 204, "EXECUTING")}
+        ${e40Grp(480, 116, 170, 124, "PAUSE")}
+        ${e40Grp(190, 355, 530, 110, "POST ACTIVE")}
+        <circle cx="95" cy="44" r="6" fill="#e6edf7"/>
+        ${e40Box(40, 100, 110, 40, "QUEUED/POOLED")}
+        ${e40Box(200, 100, 160, 36, "SETTING UP")}
+        ${e40Box(200, 165, 160, 36, "WAITING FOR START")}
+        ${e40Box(200, 225, 160, 36, "PROCESSING")}
+        ${e40Box(495, 142, 130, 32, "PAUSING")}
+        ${e40Box(495, 190, 130, 32, "PAUSED")}
+        <circle cx="420" cy="206" r="12" fill="#16243d" stroke="#fbbf24" stroke-width="1.4"/>
+        <text x="420" y="210" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="700">H</text>
+        ${e40Box(500, 60, 150, 36, "STOPPING")}
+        ${e40Box(500, 255, 150, 36, "ABORTING")}
+        ${e40Box(200, 390, 160, 40, "PROCESS COMPLETE")}
+        ${e40Box(540, 375, 150, 38, "ABORTED")}
+        ${e40Box(540, 420, 150, 38, "STOPPED")}
+        <circle cx="400" cy="503" r="10" fill="none" stroke="#e6edf7" stroke-width="1.5"/>
+        <circle cx="400" cy="503" r="5" fill="#e6edf7"/>
+        ${e40Path("M95 50 V100")}${e40Num(104, 78, "1")}
+        ${e40Path("M150 118 H200")}${e40Num(166, 112, "2")}
+        ${e40Path("M280 136 V165")}${e40Num(288, 152, "3")}
+        ${e40Path("M200 130 H182 V243 H200")}${e40Num(160, 190, "4")}
+        ${e40Path("M280 201 V225")}${e40Num(288, 215, "5")}
+        ${e40Path("M280 261 V390")}${e40Num(288, 330, "6")}
+        ${e40Path("M400 465 V494")}${e40Num(408, 486, "7")}
+        ${e40Path("M450 158 H495")}${e40Num(458, 152, "8")}
+        ${e40Path("M560 174 V190")}${e40Num(568, 184, "9")}
+        ${e40Path("M495 206 H432")}${e40Num(452, 200, "10")}
+        ${e40Path("M408 206 H362")}
+        ${e40Path("M450 78 H500")}${e40Num(458, 72, "11")}
+        ${e40Path("M560 116 V96")}${e40Num(568, 110, "12")}
+        ${e40Path("M450 265 H500")}${e40Num(458, 259, "13")}
+        ${e40Path("M650 72 H700 V273 H650")}${e40Num(706, 170, "14")}
+        ${e40Path("M560 240 V255")}${e40Num(568, 250, "15")}
+        ${e40Path("M615 291 V375")}${e40Num(624, 336, "16")}
+        ${e40Path("M650 88 H722 V439 H690")}${e40Num(730, 300, "17")}
+        ${e40Path("M95 140 V503 H391")}${e40Num(104, 320, "18")}
+      </svg>`;
+  }
+
+  // Figure 2 (normal message flow) and Figure 3 (manual start), E40 §8.2
+  function e40FlowSVG() {
+    const vi = lang() === "vi";
+    const life = (x, title, h) => `
+      <line x1="${x}" y1="34" x2="${x}" y2="${h}" stroke="#22d3ee" stroke-dasharray="4 4" stroke-width="1.2"/>
+      <text x="${x}" y="22" text-anchor="middle" fill="#e6edf7" font-size="12" font-weight="700">${title}</text>`;
+    const msg = (x1, x2, y, label) => `
+      <line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#semiArr)"/>
+      <text x="${(x1 + x2) / 2}" y="${y - 6}" text-anchor="middle" fill="#e6edf7" font-size="12">${label}</text>`;
+    const ph = (y, lines) => `<text fill="#8aa0bf" font-size="11">${lines.map((t, i) => `<tspan x="12" y="${y + i * 13}">${t}</tspan>`).join("")}</text>`;
+    const agent = vi ? "PROCESSING AGENT" : "PROCESSING AGENT";
+    const sup = "SUPERVISOR";
+    const fig2 = `
+      <svg viewBox="0 0 800 330" role="img" aria-label="E40 process job message flow">${ARROW}
+        ${life(200, agent, 320)}${life(600, sup, 320)}
+        ${msg(600, 200, 70, "PR JOB CREATE")}
+        ${msg(200, 600, 110, "PR JOB CREATE ACK")}
+        ${msg(200, 600, 160, "PR JOB SETUP")}
+        ${msg(200, 600, 205, "PR JOB PROCESSING")}
+        ${msg(200, 600, 250, "PR JOB PROC COMPLETE")}
+        ${msg(200, 600, 295, "PR JOB COMPLETE")}
+        ${ph(112, [vi ? "xếp hàng (queued)" : "queued"])}
+        ${ph(176, [vi ? "tiền xử lý," : "pre-conditioning,", vi ? "vật liệu đến" : "material arrival"])}
+        ${ph(236, [vi ? "đang xử lý" : "processing", vi ? "vật liệu" : "the material"])}
+        ${ph(286, [vi ? "vật liệu rời đi," : "material departure,", vi ? "hậu xử lý" : "post-conditioning"])}
+      </svg>`;
+    const fig3 = `
+      <svg viewBox="0 0 800 300" role="img" aria-label="E40 manual start message flow">${ARROW}
+        ${life(200, agent, 280)}${life(600, sup, 280)}
+        ${msg(200, 600, 70, "PR JOB SETUP")}
+        ${msg(200, 600, 110, "PR JOB WAITING START")}
+        ${msg(600, 200, 150, "PR JOB START PROC")}
+        ${msg(200, 600, 190, "PR JOB START ACK")}
+        ${msg(200, 600, 235, "PR JOB PROCESSING")}
+        ${ph(66, [vi ? "tiền xử lý," : "pre-conditioning,", vi ? "vật liệu đến" : "material arrival"])}
+        ${ph(146, [vi ? "chờ lệnh" : "waiting for", vi ? "khởi động" : "start command"])}
+        ${ph(186, [vi ? "bắt đầu" : "initiate", vi ? "xử lý" : "processing"])}
+        ${ph(232, [vi ? "xử lý vật liệu" : "processing material"])}
+      </svg>`;
+    return `
+      <h2 class="section-title">${vi ? "Hình 2 · Luồng message chuẩn" : "Figure 2 · Normal message flow"}</h2>
+      <div class="card lab-card">${fig2}</div>
+      <h2 class="section-title">${vi ? "Hình 3 · Khởi động thủ công" : "Figure 3 · Manual start flow"}</h2>
+      <div class="card lab-card">${fig3}</div>`;
+  }
+
+  // E40 overview: supervisor -> process job -> processing agent
+  function e40OverviewSVG() {
+    const vi = lang() === "vi";
+    return `
+      <svg viewBox="0 0 800 150" role="img" aria-label="E40 overview">${ARROW}
+        ${e40Box(10, 40, 200, 70, "Supervisor", vi ? "Tạo và điều khiển job" : "Creates and controls jobs")}
+        ${e40Box(300, 40, 200, 70, "PROCESS JOB", vi ? "Đối tượng động" : "Dynamic object", true)}
+        ${e40Box(590, 40, 200, 70, "Processing agent", vi ? "Chạy xử lý vật liệu" : "Runs material processing")}
+        ${e40Path("M212 62 H298")}${e40Path("M502 62 H588")}
+        <text x="255" y="54" text-anchor="middle" fill="#8aa0bf" font-size="11">${vi ? "tạo · lệnh" : "create · command"}</text>
+        <text x="545" y="54" text-anchor="middle" fill="#8aa0bf" font-size="11">${vi ? "tạo · lệnh" : "create · command"}</text>
+        ${e40Path("M298 92 H212")}${e40Path("M588 92 H502")}
+        <text x="255" y="112" text-anchor="middle" fill="#8aa0bf" font-size="11">${vi ? "mốc · sự kiện" : "milestones · events"}</text>
+        <text x="545" y="112" text-anchor="middle" fill="#8aa0bf" font-size="11">${vi ? "mốc · sự kiện" : "milestones · events"}</text>
+        <text x="400" y="140" text-anchor="middle" fill="#8aa0bf" font-size="12">${vi ? "Một job = một vật liệu + một công thức + chế độ khởi động" : "One job = one material + one recipe + one start mode"}</text>
+      </svg>`;
+  }
+
+  // E40.1 overview: which SECS-II streams carry the services
+  function e401SVG() {
+    const vi = lang() === "vi";
+    return `
+      <svg viewBox="0 0 800 210" role="img" aria-label="E40.1 SECS-II mapping overview">${ARROW}
+        ${e40Box(10, 60, 180, 80, "Host", vi ? "Supervisor (SECS-II)" : "Supervisor (SECS-II)")}
+        ${e40Box(610, 60, 180, 80, vi ? "Thiết bị" : "Equipment", vi ? "Processing agent" : "Processing agent")}
+        ${e40Path("M192 100 H608")}
+        <text x="400" y="92" text-anchor="middle" fill="#e6edf7" font-size="12">Stream 16 · SECS-II</text>
+        <text x="400" y="164" text-anchor="middle" fill="#8aa0bf" font-size="12">S16F3/F4 ${vi ? "tạo job" : "create job"} · S16F5/F6 ${vi ? "lệnh job" : "job command"} · S16F29/F30 ${vi ? "thứ tự vật liệu" : "material order"}</text>
+        <text x="400" y="184" text-anchor="middle" fill="#8aa0bf" font-size="12">S16F7/F8 ${vi ? "cảnh báo" : "alert"} · S16F9/F10 ${vi ? "sự kiện" : "event"} · S6F11/F12 ${vi ? "(kiểu E30)" : "(E30 style)"}</text>
+        <text x="400" y="204" text-anchor="middle" fill="#8aa0bf" font-size="12">S16F11–F26 ${vi ? "dịch vụ mở rộng (tạo nhiều job, gỡ hàng đợi, đổi tham số...)" : "extended services (multi-create, dequeue, recipe variables...)"}</text>
+      </svg>`;
+  }
+
+  // ---------- E90: substrate state model (Figure 3) ----------
+  // Three concurrent parts inside SUBSTRATE: transport, processing, reading status.
+  function e90SubSVG() {
+    const node = (x, y, w, h, label, hi) => e40Box(x, y, w, h, label, "", hi);
+    return `
+      <svg viewBox="0 0 820 490" role="img" aria-label="E90 substrate object state model">${ARROW}
+        <rect x="10" y="40" width="800" height="440" rx="12" fill="none" stroke="#8aa0bf" stroke-width="1.2"/>
+        <rect x="10" y="12" width="170" height="28" rx="4" fill="#16243d" stroke="#8aa0bf"/>
+        <text x="95" y="31" text-anchor="middle" fill="#e6edf7" font-size="12" font-weight="700">SUBSTRATE</text>
+        <line x1="265" y1="46" x2="265" y2="474" stroke="#8aa0bf" stroke-dasharray="4 3"/>
+        <line x1="565" y1="46" x2="565" y2="474" stroke="#8aa0bf" stroke-dasharray="4 3"/>
+        <text x="30" y="66" fill="#8aa0bf" font-size="11" font-weight="700">SUBSTRATE TRANSPORT</text>
+        <text x="280" y="66" fill="#8aa0bf" font-size="11" font-weight="700">SUBSTRATE PROCESSING</text>
+        <text x="580" y="66" fill="#8aa0bf" font-size="11" font-weight="700">SUBSTRATE READING STATUS</text>
+        <circle cx="140" cy="84" r="5" fill="#e6edf7"/>
+        <circle cx="300" cy="84" r="5" fill="#e6edf7"/>
+        <circle cx="600" cy="88" r="5" fill="#e6edf7"/>
+        ${node(75, 110, 130, 34, "AT SOURCE")}
+        ${node(75, 212, 130, 34, "AT WORK")}
+        ${node(75, 314, 130, 34, "AT DESTINATION")}
+        ${e40Path("M140 90 V110")}
+        ${e40Path("M95 144 V212")}${e40Num(86, 182, "2")}
+        ${e40Path("M125 212 V144")}${e40Num(132, 182, "3")}
+        ${e40Path("M205 226 C 240 216, 240 240, 205 236")}${e40Num(232, 231, "4")}
+        ${e40Path("M95 246 V314")}${e40Num(86, 284, "5")}
+        ${e40Path("M125 314 V246")}${e40Num(132, 284, "6")}
+        ${e40Path("M140 348 V453")}${e40Num(148, 404, "7")}
+        ${e40Path("M75 327 C 40 320, 40 140, 75 135")}${e40Num(36, 232, "8")}
+        <circle cx="140" cy="462" r="9" fill="none" stroke="#e6edf7" stroke-width="1.5"/>
+        <circle cx="140" cy="462" r="4" fill="#e6edf7"/>
+        ${node(340, 110, 150, 34, "NEEDS PROCESSING")}
+        ${node(340, 212, 150, 34, "IN PROCESS")}
+        ${e40Path("M300 90 V127 H340")}${e40Num(308, 104, "10")}
+        ${e40Path("M375 144 V212")}${e40Num(381, 182, "11")}
+        ${e40Path("M455 212 V144")}${e40Num(461, 182, "13")}
+        ${e40Path("M415 246 V290")}${e40Num(423, 272, "12")}
+        ${e40Path("M490 127 H530 V290")}${e40Num(538, 205, "14")}
+        <rect x="285" y="290" width="260" height="150" rx="12" fill="rgba(34,211,238,0.05)" stroke="#22d3ee" stroke-dasharray="5 4"/>
+        <text x="295" y="306" fill="#8aa0bf" font-size="11" font-weight="700">PROCESSING COMPLETE</text>
+        ${node(300, 320, 110, 26, "PROCESSED")}
+        ${node(430, 320, 110, 26, "ABORTED")}
+        ${node(300, 354, 110, 26, "REJECTED")}
+        ${node(430, 354, 110, 26, "LOST")}
+        ${node(300, 388, 110, 26, "STOPPED")}
+        ${node(430, 388, 110, 26, "SKIPPED")}
+        <circle cx="420" cy="371" r="7" fill="#16243d" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="420" y="375" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="700">C</text>
+        ${e40Path("M420 440 V462 H151")}${e40Num(300, 456, "9")}
+        ${node(600, 100, 130, 34, "NOT CONFIRMED")}
+        ${node(600, 220, 130, 34, "WAITING FOR HOST")}
+        ${node(575, 330, 90, 34, "CONFIRMED")}
+        ${e40Box(680, 330, 120, 34, "CONFIRMATION", "FAILED")}
+        ${e40Path("M600 90 V117")}${e40Num(586, 108, "16")}
+        ${e40Path("M600 117 H572 V347 H575")}${e40Num(578, 230, "17")}
+        ${e40Path("M640 134 V220")}${e40Num(646, 180, "18")}
+        ${e40Path("M720 134 V220")}${e40Num(726, 180, "19")}
+        ${e40Path("M640 254 V330")}${e40Num(646, 296, "20")}
+        ${e40Path("M750 254 H740 V330")}${e40Num(746, 296, "21")}
+      </svg>`;
+  }
+
+  function e90OverviewSVG() {
+    const vi = lang() === "vi";
+    return `
+      <svg viewBox="0 0 800 160" role="img" aria-label="E90 overview">${ARROW}
+        ${e40Box(10, 45, 200, 70, vi ? "Hệ thống nhà máy" : "Factory system", vi ? "Sở hữu thông tin substrate" : "Owns substrate information")}
+        ${e40Box(300, 45, 200, 70, vi ? "Thiết bị" : "Equipment", vi ? "Giữ và theo dõi substrate" : "Holds and tracks substrates", true)}
+        ${e40Box(590, 45, 200, 70, vi ? "Vị trí" : "Locations", vi ? "Vị trí substrate và batch" : "Substrate and batch locations")}
+        ${e40Path("M212 70 H298")}${e40Path("M502 70 H588")}
+        <text x="255" y="62" text-anchor="middle" fill="#8aa0bf" font-size="11">${vi ? "dịch vụ · GetAttr" : "services · GetAttr"}</text>
+        <text x="545" y="62" text-anchor="middle" fill="#8aa0bf" font-size="11">${vi ? "trạng thái" : "state"}</text>
+        <text x="400" y="145" text-anchor="middle" fill="#8aa0bf" font-size="12">${vi ? "Mỗi chuyển trạng thái được báo bằng sự kiện thu thập (E30)" : "Each state transition is reported as a collection event (E30)"}</text>
+      </svg>`;
+  }
+
+  function e901SVG() {
+    const vi = lang() === "vi";
+    return `
+      <svg viewBox="0 0 800 200" role="img" aria-label="E90.1 SECS-II mapping overview">${ARROW}
+        ${e40Box(10, 60, 180, 80, "Host", vi ? "Hệ thống nhà máy" : "Factory system")}
+        ${e40Box(610, 60, 180, 80, vi ? "Thiết bị" : "Equipment", "Substrate tracking")}
+        ${e40Path("M192 100 H608")}
+        <text x="400" y="92" text-anchor="middle" fill="#e6edf7" font-size="12">${vi ? "Stream 14 · dịch vụ" : "Stream 14 · services"}</text>
+        <text x="400" y="164" text-anchor="middle" fill="#8aa0bf" font-size="12">S14F9/F10 ${vi ? "đăng ký" : "register"} · S14F11/F12 ${vi ? "gỡ" : "remove"} · S14F19/F20 ${vi ? "cập nhật, chấp nhận, hủy" : "update, proceed, cancel"}</text>
+        <text x="400" y="184" text-anchor="middle" fill="#8aa0bf" font-size="12">S6F11/F12 ${vi ? "sự kiện chuyển trạng thái (E30)" : "state transition events (E30)"}</text>
+      </svg>`;
+  }
+
   // ---------- E37 (and any table-based standard): reference tables by tab ----------
   function tablesHTML(tab) {
     return (data.tables || []).filter((t) => t.tab === tab).map((t) => `
@@ -769,6 +1075,18 @@
     overview: overviewHTML,
     connection: () => stateModelHTML("connection"),
     procedures: capabilitiesHTML,
+    oss: capabilitiesHTML,
+    mapping: () => tablesHTML("mapping"),
+    dictionary: () => tablesHTML("dictionary"),
+    svctables: () => tablesHTML("svctables"),
+    scenarios: () => tablesHTML("scenarios"),
+    compliance: () => tablesHTML("compliance"),
+    dataitems: () => tablesHTML("dataitems"),
+    transport: () => tablesHTML("transport"),
+    items: () => tablesHTML("items"),
+    streams: () => tablesHTML("streams"),
+    msgdetail: () => tablesHTML("msgdetail"),
+    conversations: () => tablesHTML("conversations"),
     formats: () => tablesHTML("formats"),
     timers: () => tablesHTML("timers"),
     lifecycle: lifecycleHTML,
@@ -785,6 +1103,19 @@
     processing: () => stateModelHTML("processing"),
     capabilities: capabilitiesHTML,
     messages: messagesHTML,
+    hier: () => `<div class="card lab-card">${e40HierSVG()}</div>`,
+    flow: e40FlowSVG,
+    pjstates: () => `<div class="card lab-card">${e40StateSVG()}</div>`,
+    transitions: () => tablesHTML("transitions"),
+    attributes: () => tablesHTML("attributes"),
+    subdiag: () => `<div class="card lab-card">${e90SubSVG()}</div>`,
+    objstates: () => stateModelHTML("substrate"),
+    locations: () => stateModelHTML("substloc") + stateModelHTML("batchloc"),
+    locattrs: () => tablesHTML("locattrs"),
+    svcs: () => tablesHTML("svcs"),
+    svcparams: () => tablesHTML("svcparams"),
+    variables: () => tablesHTML("variables"),
+    varmap: () => tablesHTML("varmap"),
     quiz: quizHTML
   };
 })();

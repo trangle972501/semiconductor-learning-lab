@@ -1,0 +1,227 @@
+{
+  "_readme": "Nội dung SEMI E39.1 (SECS-II protocol for OSS), chuẩn con của E39. Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng. Các bảng 'mapping' (dịch vụ sang stream/function), 'dataitems' (tham số sang data item, quy tắc định dạng) lập từ bảng gốc. parent trong content/standards/index.json trỏ về e39.",
+  "id": "e39-1",
+  "code": "SEMI E39.1",
+  "name": {
+    "en": "OSS over SECS-II · Stream and function mapping",
+    "vi": "OSS qua SECS-II · Ánh xạ stream và function"
+  },
+  "revision": "E39.1-1218 (Reapproved 0124) · parent: SEMI E39 (OSS)",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. Check the original SEMI E39.1 table before implementing. The source table has some stream and function numbers shared by two messages; those rows are marked with *.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Hãy kiểm tra bảng gốc SEMI E39.1 trước khi triển khai. Bảng gốc có một số cặp message dùng chung số stream và function; các dòng đó được đánh dấu *."
+  },
+  "tabs": ["overview", "mapping", "dataitems", "quiz"],
+  "overview": {
+    "en": "E39.1 makes OSS usable on a SECS-II link. OSS describes objects and services in general terms. E39.1 does three things: it says which SECS-II stream and function carries each service (the request and its reply), it names the SECS-II data item that each OSS parameter becomes, and it sets format limits on the text identifiers. Most object services use Stream 14, so a host and an equipment can recognise them quickly in a log.",
+    "vi": "E39.1 giúp OSS dùng được trên đường SECS-II. OSS mô tả đối tượng và dịch vụ theo nghĩa chung. E39.1 làm ba việc: cho biết mỗi dịch vụ (yêu cầu và phản hồi) đi trên stream và function SECS-II nào, đặt tên data item SECS-II mà mỗi tham số OSS trở thành, và đặt giới hạn định dạng cho các mã định danh dạng văn bản. Hầu hết dịch vụ đối tượng dùng Stream 14, nên host và thiết bị nhận ra chúng nhanh trong log."
+  },
+  "analogy": {
+    "en": "OSS is the list of things you can ask an object to do. E39.1 is the postal label: it says which box (stream and function) each request goes into, which slot each field goes in (the data item), and the size and character limits of the names written on it.",
+    "vi": "OSS là danh sách những việc bạn có thể nhờ một đối tượng làm. E39.1 là nhãn bưu điện: cho biết mỗi yêu cầu đi vào hộp nào (stream và function), mỗi trường nằm ở ô nào (data item), và giới hạn độ dài cùng ký tự của các tên ghi trên nhãn."
+  },
+  "lessons": [
+    {
+      "id": "e39-1-pairs",
+      "title": { "en": "1. Request and reply pairs", "vi": "1. Cặp yêu cầu và phản hồi" },
+      "body": {
+        "en": "<p>Each OSS message has a request (the odd number, often) and a reply (the next number). Both use Stream 14. For example, GetAttr is S14,F1 and its data reply is S14,F2. Create is S14,F9 with its acknowledge at S14,F10. Notifications have no reply: ObjectActionCompletion is S14,F21 and its acknowledge S14,F22 is the only confirmation. Following this pattern helps you guess the reply number when you read a log.</p>",
+        "vi": "<p>Mỗi message OSS có một yêu cầu và một phản hồi, cả hai dùng Stream 14 với số function kế tiếp. Ví dụ GetAttr là S14,F1 và phản hồi dữ liệu là S14,F2. Create là S14,F9 với xác nhận ở S14,F10. Thông báo ObjectActionCompletion là S14,F21, xác nhận của nó là S14,F22. Nắm quy luật này giúp bạn đoán số phản hồi khi đọc log.</p>"
+      }
+    },
+    {
+      "id": "e39-1-items",
+      "title": { "en": "2. From OSS parameter to SECS-II data item", "vi": "2. Từ tham số OSS sang data item SECS-II" },
+      "body": {
+        "en": "<p>Every OSS parameter has a fixed SECS-II data item name, written in capitals. Some examples:</p><ul><li>ObjSpec becomes OBJSPEC, ObjType becomes OBJTYPE and ObjID becomes OBJID.</li><li>AttrName becomes ATTRID, AttrData becomes ATTRVAL and AttrReln becomes ATTRRELN.</li><li>OperationID becomes OPID, and AttachToken becomes OBJTOKEN.</li><li>ErrCode becomes ERRCODE, ErrText becomes ERRTEXT and ObjAck becomes OBJACK.</li><li>ObjectAction becomes SVCNAME, and the action result uses SVCACK.</li></ul><p>Parameters that hold lists use a list item L,n. Status is a list of pairs: ERRCODE then ERRTEXT, repeated for each error. ObjectAction parameters are name/value pairs (SPNAME and SPVAL).</p>",
+        "vi": "<p>Mỗi tham số OSS có một tên data item SECS-II cố định, viết hoa. Vài ví dụ:</p><ul><li>ObjSpec thành OBJSPEC, ObjType thành OBJTYPE, ObjID thành OBJID.</li><li>AttrName thành ATTRID, AttrData thành ATTRVAL, AttrReln thành ATTRRELN.</li><li>OperationID thành OPID, AttachToken thành OBJTOKEN.</li><li>ErrCode thành ERRCODE, ErrText thành ERRTEXT, ObjAck thành OBJACK.</li><li>ObjectAction thành SVCNAME, và kết quả hành động dùng SVCACK.</li></ul><p>Tham số dạng danh sách dùng mục danh sách L,n. Status là danh sách cặp: ERRCODE rồi ERRTEXT, lặp lại cho từng lỗi. Tham số của ObjectAction là cặp tên/giá trị (SPNAME và SPVAL).</p>"
+      }
+    },
+    {
+      "id": "e39-1-format",
+      "title": { "en": "3. Format limits on names", "vi": "3. Giới hạn định dạng của các tên" },
+      "body": {
+        "en": "<p>Three text identifiers have strict rules, all written as ASCII format 20 (text):</p><ul><li><b>ATTRID, OBJTYPE:</b> at most 40 characters.</li><li><b>OBJID:</b> from 1 to 80 characters. A zero-length OBJID means no OBJID is given.</li></ul><p>For all three, the printable range is from 20 to 7E in hexadecimal. These characters are not allowed: '&gt;', ':', '?', '*' and '~'. A space may not be the first or last character. These limits matter because the object specifier uses '&gt;' and ':' as separators, and '?' and '*' are wildcards.</p>",
+        "vi": "<p>Ba mã định danh dạng văn bản có quy tắc chặt, đều là văn bản ASCII định dạng 20:</p><ul><li><b>ATTRID, OBJTYPE:</b> tối đa 40 ký tự.</li><li><b>OBJID:</b> từ 1 đến 80 ký tự. OBJID độ dài bằng 0 nghĩa là không có OBJID.</li></ul><p>Với cả ba, dải ký tự in được là từ 20 đến 7E theo hệ thập lục. Không được dùng các ký tự: '&gt;', ':', '?', '*', '~'. Dấu cách không được đứng đầu hoặc cuối. Các giới hạn này quan trọng vì object specifier dùng '&gt;' và ':' làm dấu phân cách, còn '?' và '*' là ký tự đại diện.</p>"
+      }
+    },
+    {
+      "id": "e39-1-extra",
+      "title": { "en": "4. Extra SECS-II items that OSS does not define", "vi": "4. Các data item SECS-II thêm mà OSS không định nghĩa" },
+      "body": {
+        "en": "<p>Some SECS-II items exist only to follow SECS-II rules for long or multi-block messages. OSS does not give them a meaning, and the receiver still needs them to join blocks correctly:</p><ul><li><b>DATAID:</b> links a multi-block inquiry to the message that follows it.</li><li><b>DATALENGTH:</b> tells the receiver the total length of a multi-block message.</li><li><b>GRANT:</b> the grant item used in the multi-block exchange. Check its exact use in the original table.</li></ul>",
+        "vi": "<p>Một số data item SECS-II chỉ có để theo quy tắc SECS-II cho message dài hoặc nhiều khối. OSS không gán ý nghĩa cho chúng, nhưng bên nhận vẫn cần để ghép khối đúng:</p><ul><li><b>DATAID:</b> liên kết một yêu cầu nhiều khối với message đi sau.</li><li><b>DATALENGTH:</b> cho bên nhận biết tổng độ dài của message nhiều khối.</li><li><b>GRANT:</b> item cấp phép dùng trong trao đổi nhiều khối. Hãy kiểm tra cách dùng chính xác trong bảng gốc.</li></ul>"
+      }
+    },
+    {
+      "id": "e39-1-status",
+      "title": { "en": "5. Reading status and action results", "vi": "5. Đọc trạng thái và kết quả hành động" },
+      "body": {
+        "en": "<p>Each response carries an OBJACK (for the whole reply) and a Status list. A failure is reported as an ERRCODE with its ERRTEXT. An action reply is an ObjectActionStatus list of two items: SVCACK (what happened to the action, such as 'performed successfully' or 'try later') and the Status list. Read SVCACK first, then Status, to find the cause.</p>",
+        "vi": "<p>Mỗi phản hồi mang OBJACK (cho cả phản hồi) và một danh sách Status. Lỗi được báo bằng ERRCODE kèm ERRTEXT. Phản hồi hành động là danh sách ObjectActionStatus gồm hai mục: SVCACK (điều gì đã xảy ra với hành động, ví dụ 'thực hiện thành công' hoặc 'thử lại sau') và danh sách Status. Hãy đọc SVCACK trước, rồi Status, để tìm nguyên nhân.</p>"
+      }
+    },
+    {
+      "id": "e39-1-check",
+      "title": { "en": "6. Check the table before you build", "vi": "6. Kiểm tra bảng trước khi triển khai" },
+      "body": {
+        "en": "<p>Some rows in the source mapping table show the same stream and function for two different messages: Detach and AttachSetAttr share S14,F15/F16, Reattach and Attach share S14,F13/F14, and DetachSupervisedObject and AttachSupervisedObject share S14,F17/F18. A real implementation must not guess. Read the original E39.1 table and the SECS-II standard (E5), and test with the supplier's message documentation.</p>",
+        "vi": "<p>Một số dòng trong bảng ánh xạ gốc ghi cùng stream và function cho hai message khác nhau: Detach và AttachSetAttr dùng chung S14,F15/F16; Reattach và Attach dùng chung S14,F13/F14; DetachSupervisedObject và AttachSupervisedObject dùng chung S14,F17/F18. Triển khai thật không được đoán. Hãy đọc bảng E39.1 gốc và chuẩn SECS-II (E5), rồi kiểm thử theo tài liệu message của nhà cung cấp.</p>"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "tab": "mapping",
+      "title": { "en": "Services to SECS-II stream and function", "vi": "Dịch vụ sang stream và function SECS-II" },
+      "head": [{ "en": "Message", "vi": "Message" }, { "en": "Stream, function", "vi": "Stream, function" }, { "en": "SECS-II name", "vi": "Tên SECS-II" }],
+      "rows": [
+        ["GetAttr.req", "S14,F1", "GetAttr Request"],
+        ["GetAttr.rsp", "S14,F2", "GetAttr Data"],
+        ["SetAttr.req", "S14,F3", "SetAttr Request"],
+        ["SetAttr.rsp", "S14,F4", "SetAttr Data"],
+        ["GetType.req", "S14,F5", "GetType Request"],
+        ["GetType.rsp", "S14,F6", "GetType Data"],
+        ["GetAttrName.req", "S14,F7", "GetAttrName Request"],
+        ["GetAttrName.rsp", "S14,F8", "GetAttrName Data"],
+        ["Create.req", "S14,F9", "Create Object Request"],
+        ["Create.rsp", "S14,F10", "Create Object Acknowledge"],
+        ["Delete.req", "S14,F11", "Delete Object Request"],
+        ["Delete.rsp", "S14,F12", "Delete Object Acknowledge"],
+        ["Attach.req", "S14,F13", "Object Attach Request"],
+        ["Attach.rsp", "S14,F14", "Object Attach Acknowledge"],
+        ["AttachSetAttr.req", "S14,F15", "Attached Object Action Request"],
+        ["AttachSetAttr.rsp", "S14,F16", "Attached Object Action Acknowledge"],
+        ["AttachSupervisedObject.req", "S14,F17", "Supervised Object Action Request"],
+        ["AttachSupervisedObject.rsp", "S14,F18", "Supervised Object Action Acknowledge"],
+        ["Detach.req", "S14,F15 *", "Attached Object Action Request"],
+        ["Detach.rsp", "S14,F16 *", "Attached Object Action Acknowledge"],
+        ["DetachSupervisedObject.req", "S14,F17 *", "Supervised Object Action Request"],
+        ["DetachSupervisedObject.rsp", "S14,F18 *", "Supervised Object Action Acknowledge"],
+        ["Reattach.req", "S14,F13 *", "Object Attach Request"],
+        ["Reattach.rsp", "S14,F14 *", "Object Attach Acknowledge"],
+        ["GetServiceNames.req", "S14,F25", "Get Service Name Request"],
+        ["GetServiceNames.rsp", "S14,F26", "Get Service Name Data"],
+        ["GetServiceParameters.req", "S14,F27", "Get Service Parameter Name Request"],
+        ["GetServiceParameters.rsp", "S14,F28", "Get Service Parameter Name Data"],
+        ["ObjectAction.req", "S14,F19", "Generic Service Request"],
+        ["ObjectAction.rsp", "S14,F20", "Generic Service Acknowledge"],
+        ["ObjectActionCompletion.nfy", "S14,F21", "Generic Service Completion Information"],
+        ["ObjectActionCompletion.rsp", "S14,F22", "Generic Service Completion Acknowledge"]
+      ]
+    },
+    {
+      "tab": "mapping",
+      "title": { "en": "Note on the rows marked *", "vi": "Ghi chú các dòng đánh dấu *" },
+      "head": [{ "en": "Marker", "vi": "Dấu" }, { "en": "Meaning", "vi": "Ý nghĩa" }],
+      "rows": [
+        ["*", { "en": "The source table shows the same stream and function as another message. Verify against the original E39.1 before implementing.", "vi": "Bảng gốc ghi cùng stream và function với một message khác. Hãy kiểm tra bản E39.1 gốc trước khi triển khai." }]
+      ]
+    },
+    {
+      "tab": "dataitems",
+      "title": { "en": "Parameter to data item (Table 2)", "vi": "Tham số sang data item (Bảng 2)" },
+      "head": [{ "en": "OSS parameter", "vi": "Tham số OSS" }, { "en": "SECS-II data item", "vi": "Data item SECS-II" }],
+      "rows": [
+        ["AttachToken", "OBJTOKEN"],
+        ["AttrData", "ATTRVAL"],
+        ["AttrName", "ATTRID"],
+        ["AttrReln", "ATTRRELN"],
+        ["ErrCode", "ERRCODE"],
+        ["ErrText", "ERRTEXT"],
+        ["ObjAck", "OBJACK"],
+        ["ObjectAction", "SVCNAME"],
+        ["ObjectActionAcknowledgement", "SVCACK"],
+        ["ObjectActionParameterRequest", "L,2 with <SPNAME> and <SPVAL>"],
+        ["ObjectActionParameterResult", "L,2 with <SPNAME> and <SPVAL>"],
+        ["ObjectActionReportStatus", "DATAACK"],
+        ["ObjectActionStatus", "L,2 with <SVCACK> and Status"],
+        ["ObjID", "OBJID"],
+        ["ObjSpec", "OBJSPEC"],
+        ["ObjType", "OBJTYPE"],
+        ["OperationID", "OPID"],
+        ["ServiceParameterName", "SPNAME"],
+        ["ServiceParameterValue", "SPVAL"],
+        ["Status", "L,n: 1.<ERRCODE1> 2.<ERRTEXT1> … n. L,2 <ERRCODEn> <ERRTEXTn>"],
+        ["TargetSpec", "TARGETSPEC"]
+      ]
+    },
+    {
+      "tab": "dataitems",
+      "title": { "en": "Extra items not defined by OSS (Table 3)", "vi": "Data item thêm không do OSS định nghĩa (Bảng 3)" },
+      "head": [{ "en": "SECS-II item", "vi": "Data item SECS-II" }, { "en": "Why it is there", "vi": "Vì sao có" }],
+      "rows": [
+        ["DATAID", { "en": "Links a multi-block inquiry with the message that follows. Not required by OSS", "vi": "Liên kết yêu cầu nhiều khối với message đi sau. OSS không yêu cầu" }],
+        ["DATALENGTH", { "en": "Gives the total length for SECS-II multi-block rules. Not required by E39", "vi": "Cho biết tổng độ dài theo quy tắc nhiều khối SECS-II. E39 không yêu cầu" }],
+        ["GRANT", { "en": "Multi-block grant item. Not required by OSS", "vi": "Item cấp phép nhiều khối. OSS không yêu cầu" }]
+      ]
+    },
+    {
+      "tab": "dataitems",
+      "title": { "en": "Format rules for text identifiers (Section 6)", "vi": "Quy tắc định dạng mã văn bản (Mục 6)" },
+      "head": [{ "en": "Item", "vi": "Mục" }, { "en": "Max length", "vi": "Độ dài tối đa" }, { "en": "Excluded characters", "vi": "Ký tự không được dùng" }, { "en": "Other rule", "vi": "Quy tắc khác" }],
+      "rows": [
+        ["ATTRID", "40", "> : ? * ~", { "en": "No space as first or last character", "vi": "Không có dấu cách đầu hoặc cuối" }],
+        ["OBJTYPE", "40", "> : ? * ~", { "en": "No space as first or last character", "vi": "Không có dấu cách đầu hoặc cuối" }],
+        ["OBJID", "1 to 80", "> : ? * ~", { "en": "Zero length means no OBJID. No space as first or last character", "vi": "Độ dài 0 nghĩa là không có OBJID. Không có dấu cách đầu hoặc cuối" }]
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": { "en": "Which stream carries most OSS object services in SECS-II?", "vi": "Stream nào mang phần lớn dịch vụ đối tượng OSS trong SECS-II?" },
+      "options": { "en": ["Stream 1", "Stream 5", "Stream 14", "Stream 9"], "vi": ["Stream 1", "Stream 5", "Stream 14", "Stream 9"] },
+      "answer": 2,
+      "exp": { "en": "The OSS object services are mapped to Stream 14 in E39.1.", "vi": "Các dịch vụ đối tượng OSS được ánh xạ vào Stream 14 trong E39.1." }
+    },
+    {
+      "q": { "en": "What is the reply to GetAttr.req (S14,F1)?", "vi": "Phản hồi của GetAttr.req (S14,F1) là gì?" },
+      "options": { "en": ["S14,F2", "S14,F3", "S14,F1 again", "S9,F1"], "vi": ["S14,F2", "S14,F3", "S14,F1 lần nữa", "S9,F1"] },
+      "answer": 0,
+      "exp": { "en": "GetAttr Data is S14,F2, the reply to the GetAttr request.", "vi": "GetAttr Data là S14,F2, phản hồi cho yêu cầu GetAttr." }
+    },
+    {
+      "q": { "en": "What is the SECS-II data item for an OSS object type?", "vi": "Data item SECS-II cho loại đối tượng OSS là gì?" },
+      "options": { "en": ["OBJTYPE", "OBJID", "ATTRID", "OPID"], "vi": ["OBJTYPE", "OBJID", "ATTRID", "OPID"] },
+      "answer": 0,
+      "exp": { "en": "ObjType maps to OBJTYPE. OBJID is the identifier, and ATTRID is an attribute name.", "vi": "ObjType ánh xạ thành OBJTYPE. OBJID là mã định danh, còn ATTRID là tên thuộc tính." }
+    },
+    {
+      "q": { "en": "What is the maximum length of an OBJID?", "vi": "Độ dài tối đa của OBJID là bao nhiêu?" },
+      "options": { "en": ["40 characters", "80 characters", "20 characters", "No limit"], "vi": ["40 ký tự", "80 ký tự", "20 ký tự", "Không giới hạn"] },
+      "answer": 1,
+      "exp": { "en": "OBJID may be 1 to 80 characters. A zero-length OBJID means none is given. ATTRID and OBJTYPE are limited to 40.", "vi": "OBJID có từ 1 đến 80 ký tự. OBJID độ dài 0 nghĩa là không có. ATTRID và OBJTYPE giới hạn 40." }
+    },
+    {
+      "q": { "en": "Why should you check the E39.1 mapping table before implementing?", "vi": "Vì sao nên kiểm tra bảng ánh xạ E39.1 trước khi triển khai?" },
+      "options": {
+        "en": ["Some rows share a stream and function, so the original must be confirmed", "Stream 14 does not exist", "All messages are identical", "The table is only for history"],
+        "vi": ["Một số dòng dùng chung stream và function, nên phải xác nhận lại bản gốc", "Stream 14 không tồn tại", "Mọi message đều giống nhau", "Bảng chỉ để tham khảo lịch sử"]
+      },
+      "answer": 0,
+      "exp": { "en": "The source shows duplicated stream and function pairs for some messages, so the original standard must be checked.", "vi": "Bảng gốc ghi trùng cặp stream và function cho một số message, nên cần kiểm tra chuẩn gốc." }
+    }
+  ],
+  "flashcards": [
+    { "term": { "en": "E39.1", "vi": "E39.1" }, "def": { "en": "SECS-II protocol mapping for Object Services: which stream and function carries each service, and which data item holds each parameter.", "vi": "Ánh xạ giao thức SECS-II cho Object Services: stream và function nào mang từng dịch vụ, và data item nào giữ từng tham số." } },
+    { "term": { "en": "Stream 14", "vi": "Stream 14" }, "def": { "en": "The SECS-II stream used by most OSS object services (GetAttr, SetAttr, Create, and others).", "vi": "Stream SECS-II mà phần lớn dịch vụ đối tượng OSS dùng (GetAttr, SetAttr, Create, và các dịch vụ khác)." } },
+    { "term": { "en": "S14,F1 / F2", "vi": "S14,F1 / F2" }, "def": { "en": "GetAttr request and its data reply.", "vi": "Yêu cầu GetAttr và phản hồi dữ liệu của nó." } },
+    { "term": { "en": "ObjectActionCompletion", "vi": "ObjectActionCompletion" }, "def": { "en": "S14,F21: the notice that a delayed action has finished. Confirmed by S14,F22.", "vi": "S14,F21: thông báo một hành động trễ đã xong. Được xác nhận bởi S14,F22." } },
+    { "term": { "en": "OBJID", "vi": "OBJID" }, "def": { "en": "SECS-II item for ObjID: 1 to 80 characters; zero length means none.", "vi": "Data item SECS-II cho ObjID: 1 đến 80 ký tự; độ dài 0 nghĩa là không có." } },
+    { "term": { "en": "ATTRVAL / ATTRID", "vi": "ATTRVAL / ATTRID" }, "def": { "en": "ATTRID is the attribute name (max 40). ATTRVAL is the attribute value.", "vi": "ATTRID là tên thuộc tính (tối đa 40). ATTRVAL là giá trị thuộc tính." } },
+    { "term": { "en": "SVCACK", "vi": "SVCACK" }, "def": { "en": "The acknowledgement of an action request: performed, not found, try later, delayed, prohibited, or target unknown.", "vi": "Xác nhận của yêu cầu hành động: đã làm, không tồn tại, thử lại sau, sẽ làm sau, bị cấm, hoặc đích không rõ." } },
+    { "term": { "en": "DATAID / DATALENGTH", "vi": "DATAID / DATALENGTH" }, "def": { "en": "SECS-II items for multi-block messages. OSS does not define their meaning.", "vi": "Data item SECS-II cho message nhiều khối. OSS không định nghĩa ý nghĩa của chúng." } }
+  ],
+  "related": [
+    {
+      "id": "related-e39-1-e39",
+      "name": { "en": "SEMI E39 (OSS)", "vi": "SEMI E39 (OSS)" },
+      "desc": { "en": "The primary standard whose services and parameters E39.1 maps.", "vi": "Chuẩn gốc mà E39.1 ánh xạ dịch vụ và tham số của nó." }
+    },
+    {
+      "id": "related-e39-1-e5",
+      "name": { "en": "SEMI E5 (SECS-II)", "vi": "SEMI E5 (SECS-II)" },
+      "desc": { "en": "Defines the streams, functions, list items and data items used in this mapping.", "vi": "Định nghĩa stream, function, mục danh sách và data item dùng trong bảng ánh xạ này." }
+    }
+  ]
+}

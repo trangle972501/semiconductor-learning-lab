@@ -6,10 +6,7 @@
     "en": "E42.1 · SECS-II for recipe management",
     "vi": "E42.1 · SECS-II cho quản lý recipe"
   },
-  "revision": {
-    "en": "E42.1-0704 (Inactive status; still valid for use). Parent: E42.",
-    "vi": "E42.1-0704 (trạng thái Inactive; vẫn có hiệu lực sử dụng). Chuẩn cha: E42."
-  },
+  "revision": "E42.1-0704 (Inactive status; still valid for use). Parent: E42.",
   "verifyNote": {
     "en": "Selected rows only. Check the full mapping in SEMI E42.1 and E5 before implementing.",
     "vi": "Chỉ các dòng chọn lọc. Hãy kiểm tra ánh xạ đầy đủ trong SEMI E42.1 và E5 trước khi triển khai."

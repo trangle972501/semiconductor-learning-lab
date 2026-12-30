@@ -6,10 +6,7 @@
     "en": "E42 · Recipe Management (RMS)",
     "vi": "E42 · Quản lý recipe (RMS)"
   },
-  "revision": {
-    "en": "E42-0704 (Inactive status; still valid for use). Originally 1995; revised 2004. Companion: E42.1 (SECS-II mapping).",
-    "vi": "E42-0704 (trạng thái Inactive; vẫn có hiệu lực sử dụng). Ban đầu 1995; sửa đổi 2004. Chuẩn con: E42.1 (ánh xạ SECS-II)."
-  },
+  "revision": "E42-0704 (Inactive status; still valid for use). Originally 1995; revised 2004. Companion: E42.1 (SECS-II mapping).",
   "verifyNote": {
     "en": "Written as a learning summary, in our own words. The standard is long (121 pages); the state-transition table (Table 8.1) and several DRNS figures are summarized, not reproduced. Check SEMI E42 before relying on any detail in a real project.",
     "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Tiêu chuẩn dài (121 trang); bảng chuyển trạng thái (Bảng 8.1) và một số hình DRNS chỉ được tóm tắt, không chép lại. Hãy kiểm tra SEMI E42 trước khi dùng bất kỳ chi tiết nào trong dự án thật."

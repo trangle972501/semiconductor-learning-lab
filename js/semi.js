@@ -281,11 +281,26 @@
   const navBtn = (s, on, child) =>
     `<button class="std-btn${child ? " child" : ""}${on ? " on" : ""}" data-act="std" data-s="${s.id}">${L(s.label)}</button>`;
 
-  function draw(root) {
-    // Side navigation: one group per standard family. Only the open family
-    // (the one containing the current standard) shows its sub-standards.
+  // Search text in the side nav; kept across redraws so the box keeps its value.
+  let navQ = "";
+  const normQ = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d").replace(/Đ/g, "d").toLowerCase();
+  const escAttr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+  // Contents of the side nav list. With a query: flat list of every match
+  // (families and sub-standards). Without: one group per family, and only the
+  // open family (the one containing the current standard) shows its sub-standards.
+  function navListHTML() {
+    const q = normQ(navQ).trim();
+    if (q) {
+      const hits = index.standards.filter((s) =>
+        normQ(`${s.id} ${s.label.en} ${s.label.vi}`).includes(q));
+      return hits.length
+        ? hits.map((s) => navBtn(s, s.id === st.std, !!s.parent)).join("")
+        : `<p class="std-empty">${e32t("No standard matches.", "Không có tiêu chuẩn phù hợp.")}</p>`;
+    }
     const top = rootOf(st.std);
-    const nav = index.standards.filter((s) => !s.parent).map((fam) => {
+    return index.standards.filter((s) => !s.parent).map((fam) => {
       const kids = index.standards.filter((s) => s.parent === fam.id);
       const open = fam.id === top;
       const kidsHTML = open && kids.length
@@ -293,13 +308,22 @@
         : "";
       return `<div class="std-group${open ? " open" : ""}">${navBtn(fam, fam.id === st.std, false)}${kidsHTML}</div>`;
     }).join("");
+  }
+
+  function draw(root) {
+    const nav = navListHTML();
     const tabs = data.tabs.map((k) =>
       `<button class="${st.tab === k ? "active" : ""}" data-act="tab" data-tab="${k}">${L(T.tabs[k])}</button>`).join("");
     const body = RENDER[st.tab] ? RENDER[st.tab]() : "";
 
     root.innerHTML = `
       <div class="std-layout">
-        <aside class="std-nav" aria-label="SEMI standards">${nav}</aside>
+        <aside class="std-nav" aria-label="SEMI standards">
+          <input class="std-search" type="search" value="${escAttr(navQ)}"
+            placeholder="${e32t("Search SEMI (e.g. E30, GEM)", "Tìm SEMI (ví dụ E30, GEM)")}"
+            aria-label="${e32t("Search standards", "Tìm tiêu chuẩn")}">
+          <div class="std-list">${nav}</div>
+        </aside>
         <div class="std-main">
           <section class="semi-head">
             <span class="eyebrow">${data.code} · ${data.revision}</span>
@@ -311,6 +335,14 @@
           <div class="semi-body">${body}</div>
         </div>
       </div>`;
+
+    // Typing filters only the list, so the search box keeps focus.
+    root.oninput = (e) => {
+      if (!e.target.classList.contains("std-search")) return;
+      navQ = e.target.value;
+      const list = root.querySelector(".std-list");
+      if (list) { list.innerHTML = navListHTML(); list.scrollTop = 0; }
+    };
 
     root.onclick = (e) => {
       const el = e.target.closest("[data-act]");

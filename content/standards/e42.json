@@ -1,0 +1,2033 @@
+{
+  "_readme": "Nội dung SEMI E42 (Recipe Management Standard, RMS). Tiêu chuẩn đang Inactive (vẫn có hiệu lực sử dụng). Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng. Tiêu chuẩn gốc gồm 121 trang: các hình chính được vẽ lại; Bảng 8.1 (chuyển trạng thái đầy đủ), các hình DRNS khác và bảng thuộc tính đầy đủ chỉ được tóm tắt.",
+  "id": "e42",
+  "code": "E42",
+  "name": {
+    "en": "E42 · Recipe Management (RMS)",
+    "vi": "E42 · Quản lý recipe (RMS)"
+  },
+  "revision": {
+    "en": "E42-0704 (Inactive status; still valid for use). Originally 1995; revised 2004. Companion: E42.1 (SECS-II mapping).",
+    "vi": "E42-0704 (trạng thái Inactive; vẫn có hiệu lực sử dụng). Ban đầu 1995; sửa đổi 2004. Chuẩn con: E42.1 (ánh xạ SECS-II)."
+  },
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. The standard is long (121 pages); the state-transition table (Table 8.1) and several DRNS figures are summarized, not reproduced. Check SEMI E42 before relying on any detail in a real project.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Tiêu chuẩn dài (121 trang); bảng chuyển trạng thái (Bảng 8.1) và một số hình DRNS chỉ được tóm tắt, không chép lại. Hãy kiểm tra SEMI E42 trước khi dùng bất kỳ chi tiết nào trong dự án thật."
+  },
+  "tabs": [
+    "overview",
+    "rtypes",
+    "identify",
+    "advanced",
+    "rns",
+    "drns",
+    "exec",
+    "fsm",
+    "ops",
+    "nsops",
+    "exops",
+    "rmsvc",
+    "rmcomp",
+    "quiz"
+  ],
+  "overview": {
+    "en": "RMS manages recipes as objects with attributes. Managed recipes live in a namespace under a manager; execution recipes live in the executor that runs them; a distributed namespace spreads storage across agents under one manager. Recipe identity, approval, protection and certification keep the right recipe running on the right equipment.",
+    "vi": "RMS quản lý recipe như đối tượng có thuộc tính. Managed recipe nằm trong namespace dưới sự điều khiển của manager; execution recipe nằm trong executor chạy nó; namespace phân tán trải bộ nhớ trên nhiều agent dưới một manager. Định danh, phê duyệt, bảo vệ và chứng nhận recipe giúp đúng recipe chạy trên đúng thiết bị."
+  },
+  "analogy": {
+    "en": "A recipe namespace is like a controlled library of lab protocols. The librarian (manager) checks each protocol in, keeps a unique call number (identifier), and locks the approved ones. Before a technician uses one at the bench, it is checked against the bench's equipment (validation).",
+    "vi": "Recipe namespace giống thư viện giao thức phòng thí nghiệm được kiểm soát. Thủ thư (manager) kiểm tra từng giao thức khi nhập, giữ một số định danh duy nhất (identifier), và khóa các giao thức đã duyệt. Trước khi kỹ thuật viên dùng ở bàn thí nghiệm, nó được đối chiếu với thiết bị tại đó (validation)."
+  },
+  "lessons": [
+    {
+      "id": "e42-status",
+      "title": {
+        "en": "1. Status and purpose",
+        "vi": "1. Trạng thái và mục đích"
+      },
+      "body": {
+        "en": "<p>E42 (Recipe Management Standard, RMS) defines the concepts, behavior and message services for managing <b>recipes</b> in a factory. The version here is E42-0704, first published in 1995 and revised in 2004. It is <b>Inactive</b> but still valid for use. Its purpose is twofold: to let applications assume a common set of recipe concepts and services, and to let software be built that offers them.</p><p>Recipes are a major source of costly errors. Running the wrong recipe for a product (misprocessing) is prohibitively expensive, so RMS treats a recipe as an object with <b>attributes</b> that describe it, not only as text. Those attributes allow the recipe to be managed through its whole life.</p>",
+        "vi": "<p>E42 (Recipe Management Standard, RMS) định nghĩa khái niệm, hành vi và dịch vụ truyền thông để quản lý <b>recipe</b> trong nhà máy. Phiên bản ở đây là E42-0704, lần đầu công bố năm 1995 và sửa đổi năm 2004. Tiêu chuẩn ở trạng thái <b>Inactive</b> nhưng vẫn có hiệu lực sử dụng. Mục đích gồm hai phần: cho phép ứng dụng giả định một tập khái niệm và dịch vụ recipe chung, và cho phép phần mềm được xây dựng để cung cấp các khả năng đó.</p><p>Recipe là nguồn lỗi tốn kém. Chạy nhầm recipe cho một sản phẩm (misprocessing) có chi phí cực lớn, nên RMS coi recipe là một đối tượng có <b>thuộc tính</b> mô tả nó, chứ không chỉ là một đoạn văn bản. Các thuộc tính này cho phép quản lý recipe xuyên suốt vòng đời.</p>"
+      }
+    },
+    {
+      "id": "e42-scope",
+      "title": {
+        "en": "2. Scope: three hierarchies",
+        "vi": "2. Phạm vi: ba hệ thống phân cấp"
+      },
+      "body": {
+        "en": "<p>RMS applies to both <b>host / equipment</b> communication and <b>cluster tool controller / attached module</b> communication. It requires compliance to E39 (Object Services) for completeness, and it relies on E30 and E53 for related concepts. RMS places no restriction on where its services are implemented.</p><p>The standard describes three hierarchies that recur throughout: <b>supervisory agents</b> and their supervised agents; <b>recipes</b> and their subrecipes; and <b>recipe classes</b> and their subclasses. These match how real systems are organized, but RMS supports <i>logical</i> hierarchies, not a strict architecture.</p>",
+        "vi": "<p>RMS áp dụng cho cả truyền thông <b>host / equipment</b> và truyền thông <b>cluster tool controller / attached module</b>. Tiêu chuẩn yêu cầu tuân thủ E39 (Object Services) để đầy đủ, và dựa vào E30 và E53 cho các khái niệm liên quan. RMS không giới hạn nơi triển khai các dịch vụ.</p><p>Tiêu chuẩn mô tả ba hệ thống phân cấp lặp lại trong toàn văn bản: <b>agent giám sát</b> và các agent được giám sát; <b>recipe</b> và các subrecipe; và <b>lớp recipe</b> và các lớp con. Chúng khớp với cách tổ chức hệ thống thực, nhưng RMS hỗ trợ cấu trúc <i>logic</i>, không bắt buộc kiến trúc phân cấp nghiêm ngặt.</p>"
+      }
+    },
+    {
+      "id": "e42-needs",
+      "title": {
+        "en": "3. Why recipes need management",
+        "vi": "3. Vì sao recipe cần được quản lý"
+      },
+      "body": {
+        "en": "<p>Table 1.1 of the standard groups the requirements into functional areas. <b>Identification</b>: store, identify and select recipes uniquely. <b>Multiple access</b>: share recipes among equipment and change them in step. <b>History and traceability</b>: record usage and changes. <b>Life cycle</b>: approve recipes for development and for production. <b>Protection</b>: stop unexpected changes and operator mistakes. <b>Portability and reusability</b>: edit recipes off the equipment and adapt them to individual machines. <b>Execution safety</b>: never run an invalid recipe, and protect a running recipe from change. <b>Flexibility</b>: change parameters between runs in a controlled way. <b>System operation</b>: work with or without a network, and integrate stand-alone equipment into the factory later.</p>",
+        "vi": "<p>Bảng 1.1 của tiêu chuẩn nhóm yêu cầu theo lĩnh vực chức năng. <b>Nhận dạng</b>: lưu, định danh và chọn recipe một cách duy nhất. <b>Truy cập nhiều bên</b>: chia sẻ recipe giữa các thiết bị và thay đổi đồng bộ. <b>Lịch sử và truy vết</b>: ghi lại việc sử dụng và thay đổi. <b>Vòng đời</b>: phê duyệt recipe cho phát triển và sản xuất. <b>Bảo vệ</b>: ngăn thay đổi ngoài ý muốn và lỗi thao tác. <b>Tính di động và tái sử dụng</b>: chỉnh sửa recipe ngoài thiết bị và điều chỉnh cho từng máy. <b>An toàn khi chạy</b>: không bao giờ chạy recipe không hợp lệ, và bảo vệ recipe đang chạy khỏi thay đổi. <b>Linh hoạt</b>: thay đổi tham số giữa các lần chạy một cách có kiểm soát. <b>Vận hành hệ thống</b>: làm việc có hoặc không có mạng, và tích hợp thiết bị độc lập vào nhà máy sau này.</p>"
+      }
+    },
+    {
+      "id": "e42-objects",
+      "title": {
+        "en": "4. The main objects: recipe, namespace, manager, executor",
+        "vi": "4. Các đối tượng chính: recipe, namespace, manager, executor"
+      },
+      "body": {
+        "en": "<p>RMS has four major objects. The <b>recipe</b> carries a body and attributes. The <b>recipe namespace</b> is analogous to a smart file directory: it gives long-term storage, guarantees that identifiers are unique inside it, and supports copy, rename, create, update and delete. The namespace itself is <i>passive</i>; the <b>recipe namespace manager</b> is the active element that exposes it to the outside world and makes the decisions inside it. The <b>recipe executor</b> is the part of an agent that understands recipe contents, verifies their syntax, validates them for the current configuration, and executes them.</p><p>An <b>agent</b> is a system or subsystem with a physical aspect that provides or uses these resources. Equipment that executes recipes is an <b>executing agent</b>. A host may only provide a namespace, while a diskless cluster module may only execute recipes.</p>",
+        "vi": "<p>RMS có bốn đối tượng chính. <b>Recipe</b> mang phần thân và các thuộc tính. <b>Recipe namespace</b> giống một thư mục tệp thông minh: cung cấp lưu trữ lâu dài, đảm bảo định danh là duy nhất bên trong nó, và hỗ trợ sao chép, đổi tên, tạo, cập nhật và xóa. Bản thân namespace là <i>thụ động</i>; <b>recipe namespace manager</b> là thành phần chủ động, cung cấp giao diện ra bên ngoài và đưa ra quyết định bên trong. <b>Recipe executor</b> là phần của agent hiểu nội dung recipe, kiểm tra cú pháp, xác nhận cho cấu hình hiện tại, và thực thi.</p><p><b>Agent</b> là một hệ thống hoặc hệ thống con có khía cạnh vật lý, cung cấp hoặc sử dụng các tài nguyên này. Thiết bị thực thi recipe là một <b>executing agent</b>. Host có thể chỉ cung cấp namespace, còn một module cluster không có đĩa (diskless) có thể chỉ thực thi recipe.</p>"
+      }
+    },
+    {
+      "id": "e42-types",
+      "title": {
+        "en": "5. Two recipe types and the recipe body",
+        "vi": "5. Hai loại recipe và phần thân recipe"
+      },
+      "body": {
+        "en": "<p>RMS addresses two types. A <b>managed recipe</b> is stored in a recipe namespace and is where most of the standard's management work happens. An <b>execution recipe</b> is stored by the recipe executor for running. Both have a <b>body</b> (the instructions, settings and parameters the executor reads) and a set of <b>attributes</b>. A managed recipe becomes an execution recipe when it is downloaded, and the reverse happens on upload. The body is not a standardized object and is not reached through Object Services.</p><p>A body is either <b>source form</b>, which is human-readable text that any standard editor can edit, or <b>object form</b>, which is machine-oriented (for example a vision teach dataset). A recipe executor may compile a source recipe into a <b>derived object form</b>; the link back to the original is kept in the attribute SrcRcpID. The body in RMS corresponds to a 'process program' in E5 and E30.</p>",
+        "vi": "<p>RMS xử lý hai loại. <b>Managed recipe</b> được lưu trong recipe namespace và là nơi phần lớn công việc quản lý diễn ra. <b>Execution recipe</b> do recipe executor lưu để chạy. Cả hai đều có <b>phần thân</b> (chỉ dẫn, thiết lập và tham số mà executor đọc) và một tập <b>thuộc tính</b>. Managed recipe trở thành execution recipe khi được download, và ngược lại khi upload. Phần thân không phải đối tượng chuẩn hóa và không truy cập qua Object Services.</p><p>Phần thân ở một trong hai dạng: <b>dạng nguồn (source form)</b>, là văn bản người đọc được và chỉnh sửa bằng bất kỳ trình soạn thảo chuẩn nào; hoặc <b>dạng đối tượng (object form)</b>, hướng máy đọc (ví dụ tập dữ liệu teach từ hệ thống thị giác). Executor có thể biên dịch recipe nguồn thành <b>dạng đối tượng dẫn xuất (derived object form)</b>; liên kết về bản gốc được giữ trong thuộc tính SrcRcpID. Phần thân trong RMS tương ứng với 'process program' trong E5 và E30.</p>"
+      }
+    },
+    {
+      "id": "e42-identify",
+      "title": {
+        "en": "6. Recipe identification: class, name, version",
+        "vi": "6. Nhận dạng recipe: lớp, tên, phiên bản"
+      },
+      "body": {
+        "en": "<p>A recipe is uniquely identified in a namespace by three elements: <b>class</b>, <b>name</b> and <b>version</b>. The identifier has the form <code>/CLASS1/CLASS2/.../NAME;VERSION</code>. The name is user-defined text and is <i>not</i> unique alone. Classes form trees: the <b>PROCESS</b> class is required and holds recipes that increase the value of production material; the <b>SERVICE</b> class is optional and holds recipes that maintain, prepare, calibrate or test equipment (typical subclasses are CALIBRATION and CLEANING). Recipes outside PROCESS may not be used for production.</p><p>The standard's example is the recipe DryOx, version 4, in the NORMAL CYCLE class of a furnace: <code>/PROCESS/FURNACE/DIFFUSION/NORMAL CYCLE/DryOx;4</code>. When class names are unique in a namespace, the short form <code>/NORMAL CYCLE/DryOx;4</code> may also be accepted.</p><p>Version rules are strict. Numeric versions contain only digits and at most one decimal point; whole numbers may not start with zero followed by another digit, and decimals may not start or end with a point or end in a trailing zero. So '09', '1.' and '.5' are invalid, while '9', '1' and '0.5' are valid. Automatic versions start at 1 and increase by 1 for a given class and name.</p>",
+        "vi": "<p>Trong namespace, một recipe được định danh duy nhất bằng ba phần tử: <b>lớp (class)</b>, <b>tên (name)</b> và <b>phiên bản (version)</b>. Định danh có dạng <code>/CLASS1/CLASS2/.../NAME;VERSION</code>. Tên là văn bản do người dùng đặt và <i>không</i> duy nhất khi đứng riêng. Lớp tạo thành cây: lớp <b>PROCESS</b> là bắt buộc và chứa recipe làm tăng giá trị vật liệu sản xuất; lớp <b>SERVICE</b> là tùy chọn và chứa recipe bảo trì, chuẩn bị, hiệu chuẩn hoặc kiểm tra thiết bị (các lớp con điển hình là CALIBRATION và CLEANING). Recipe ngoài PROCESS không được dùng cho sản xuất.</p><p>Ví dụ của tiêu chuẩn là recipe DryOx phiên bản 4 trong lớp NORMAL CYCLE của lò: <code>/PROCESS/FURNACE/DIFFUSION/NORMAL CYCLE/DryOx;4</code>. Khi tên lớp là duy nhất trong namespace, dạng rút gọn <code>/NORMAL CYCLE/DryOx;4</code> cũng có thể được chấp nhận.</p><p>Quy tắc phiên bản rất chặt. Phiên bản số chỉ gồm chữ số và tối đa một dấu chấm thập phân; số nguyên không được bắt đầu bằng 0 theo sau bởi chữ số khác, và số thập phân không được bắt đầu hoặc kết thúc bằng dấu chấm hoặc kết thúc bằng số 0. Vì vậy '09', '1.' và '.5' không hợp lệ, còn '9', '1' và '0.5' hợp lệ. Phiên bản tự động bắt đầu từ 1 và tăng dần 1 cho mỗi cặp lớp và tên.</p>"
+      }
+    },
+    {
+      "id": "e42-default",
+      "title": {
+        "en": "7. Default identifiers and the best version",
+        "vi": "7. Định danh mặc định và phiên bản tốt nhất"
+      },
+      "body": {
+        "en": "<p>Full identifiers are always valid, but class and version may be left out when a recipe is selected or referenced. The <b>name is always required</b>. If no version is given, the namespace chooses the recipe of that class and name with the <b>highest approval level</b>; if several share that level, the highest version wins. The rule about approval comes before version, so a recipe approved for production is preferred to a newer but unapproved one.</p><p>A namespace may also be specified. The reference to the default namespace of an executor is written as the name <code>Default</code>.</p>",
+        "vi": "<p>Định danh đầy đủ luôn hợp lệ, nhưng lớp và phiên bản có thể bỏ qua khi chọn hoặc tham chiếu recipe. <b>Tên luôn phải có</b>. Nếu không có phiên bản, namespace chọn recipe cùng lớp và tên có <b>mức phê duyệt cao nhất</b>; nếu nhiều recipe cùng mức, phiên bản cao nhất thắng. Quy tắc phê duyệt được xét trước phiên bản, nên một recipe đã duyệt cho sản xuất được ưu tiên hơn recipe mới hơn nhưng chưa duyệt.</p><p>Có thể chỉ định namespace. Tham chiếu tới namespace mặc định của executor được viết bằng tên <code>Default</code>.</p>"
+      }
+    },
+    {
+      "id": "e42-advanced",
+      "title": {
+        "en": "8. Multi-part recipes: subrecipes, delegation, linked sets",
+        "vi": "8. Recipe nhiều phần: subrecipe, ủy quyền, tập liên kết"
+      },
+      "body": {
+        "en": "<p>Some executors need a set of recipes of different classes, and long recipes are easier to maintain in parts. A recipe may reference another with an <b>external reference</b>. A <b>subrecipe</b> is required for execution together with its <b>main recipe</b>; a main recipe may never be a subrecipe of its own subrecipes. A <b>delegated recipe</b> is in another namespace and is run by a component agent; referring to it behaves like an automatic select and start, and the agent may be named as <code>Agent&gt;Namespace&gt;CLASS/Name;Version</code>.</p><p>A <b>linked recipe set</b> is formed by the <b>link operation</b>: starting at the main recipe, all external references are collected until the set is complete. Linking fails if any recipe in the set is unverified or cannot be found.</p>",
+        "vi": "<p>Một số executor cần một tập recipe thuộc các lớp khác nhau, và recipe dài dễ bảo trì hơn khi chia phần. Một recipe có thể tham chiếu recipe khác bằng <b>tham chiếu ngoài (external reference)</b>. <b>Subrecipe</b> bắt buộc phải có khi chạy cùng <b>recipe chính (main recipe)</b>; recipe chính không bao giờ được là subrecipe của chính các subrecipe của nó. <b>Recipe được ủy quyền (delegated recipe)</b> nằm trong namespace khác và do một agent thành phần chạy; tham chiếu tới nó tương đương chuỗi select và start tự động, và có thể nêu agent theo dạng <code>Agent&gt;Namespace&gt;CLASS/Name;Version</code>.</p><p><b>Tập recipe liên kết (linked recipe set)</b> được tạo bởi <b>thao tác link</b>: bắt đầu từ recipe chính, mọi tham chiếu ngoài được thu thập cho đến khi tập đầy đủ. Link thất bại nếu có recipe nào trong tập chưa được verify hoặc không tìm thấy.</p>"
+      }
+    },
+    {
+      "id": "e42-varpar",
+      "title": {
+        "en": "9. Variable parameters and agent-specific tuning",
+        "vi": "9. Tham số biến và điều chỉnh riêng cho từng agent"
+      },
+      "body": {
+        "en": "<p>A <b>variable parameter</b> is a variable defined in the recipe body whose value can be supplied from outside, for example a temperature setpoint, a delay or a data-set name. It has a name, a default value and, where applicable, a <b>restriction</b> that any value must satisfy. Numeric restrictions use the intervals <code>(a,b) UNITS</code>, <code>[a,b)</code> and so on, with open ends allowed; non-numeric ones are sets (for example <code>{A,B,C,D,E,F}</code>) or logical expressions.</p><p>To make a recipe give the same result on every executor of the same type, an <b>agent-specific parameter</b> can change a parameter's initial value or restriction for one executor. Changing a restriction clears the <b>Certified</b> level, because the risk to the process has changed. Agent-specific definitions replace the generic ones in the downloaded copy, and at run time they are overridden by the values given at select.</p>",
+        "vi": "<p><b>Tham số biến (variable parameter)</b> là biến được định nghĩa trong phần thân recipe mà giá trị có thể được cung cấp từ bên ngoài, ví dụ điểm đặt nhiệt độ, khoảng trễ hoặc tên tập dữ liệu. Nó có tên, giá trị mặc định và, nếu có, một <b>ràng buộc (restriction)</b> mà mọi giá trị phải thỏa mãn. Ràng buộc số dùng khoảng như <code>(a,b) UNITS</code>, <code>[a,b)</code>, và cho phép đầu mở; ràng buộc không số là tập (ví dụ <code>{A,B,C,D,E,F}</code>) hoặc biểu thức logic.</p><p>Để một recipe cho cùng kết quả trên mọi executor cùng loại, một <b>tham số riêng cho agent (agent-specific parameter)</b> có thể đổi giá trị khởi tạo hoặc ràng buộc cho một executor. Thay đổi ràng buộc sẽ xóa mức <b>Certified</b>, vì rủi ro đối với quy trình đã thay đổi. Định nghĩa riêng cho agent thay thế định nghĩa chung trong bản download, và khi chạy chúng bị ghi đè bởi giá trị đưa ra lúc select.</p>"
+      }
+    },
+    {
+      "id": "e42-attrs",
+      "title": {
+        "en": "10. Attributes, timestamps and descriptors",
+        "vi": "10. Thuộc tính, dấu thời gian và bộ mô tả"
+      },
+      "body": {
+        "en": "<p>Attributes are named and reserved for their standard use. Mandatory and required attributes always have a non-default value. Attributes with no specified default are <i>null</i> (zero-length text, zero for numbers, FALSE for booleans, empty lists). Only attributes that differ from their default are transferred with a recipe, so lengths are computed over non-default attributes only. Non-standard attributes must start with the prefix <code>UD_</code>.</p><p>Timestamps have the form <code>yyyymmddhhmmsscc</code> and are maintained only by the namespace. <b>EditTime</b> records the body; <b>AttrChgTime</b> records the generic attributes; <b>AgentSpec_ChgTime</b> records each agent-specific dataset. A <b>descriptor</b> pairs a length with a timestamp, so two recipes can be compared quickly to see which is the same or newer.</p>",
+        "vi": "<p>Thuộc tính có tên và được dành riêng cho mục đích chuẩn. Thuộc tính bắt buộc và thuộc tính yêu cầu luôn có giá trị không mặc định. Thuộc tính không có mặc định được chỉ định là <i>giá trị null</i> (chuỗi rỗng, số 0, FALSE cho boolean, danh sách rỗng). Chỉ các thuộc tính khác mặc định mới được truyền cùng recipe, nên độ dài chỉ tính trên các thuộc tính không mặc định. Thuộc tính không chuẩn phải bắt đầu bằng tiền tố <code>UD_</code>.</p><p>Dấu thời gian có dạng <code>yyyymmddhhmmsscc</code> và chỉ namespace được cập nhật. <b>EditTime</b> ghi thời điểm phần thân; <b>AttrChgTime</b> ghi các thuộc tính chung; <b>AgentSpec_ChgTime</b> ghi từng tập dữ liệu riêng cho agent. Một <b>bộ mô tả (descriptor)</b> ghép độ dài với dấu thời gian, nên có thể so hai recipe nhanh chóng để biết chúng giống nhau hay cái nào mới hơn.</p>"
+      }
+    },
+    {
+      "id": "e42-namespace",
+      "title": {
+        "en": "11. The recipe namespace and its manager",
+        "vi": "11. Recipe namespace và manager"
+      },
+      "body": {
+        "en": "<p>A namespace is a domain within which a recipe identifier is guaranteed to be unique. It is analogous to a single directory where duplicate file names are not allowed. A <b>centralized</b> namespace stores everything in one place; a <b>distributed</b> one is covered in the next lesson. A namespace is <b>shared</b> when several agents use its recipes (its <b>Members</b> attribute lists them); otherwise it is <b>dedicated</b>. An empty Members list means the namespace is not yet set up, and verification cannot work.</p><p>The <b>manager</b> is the interface to the outside and the decision maker inside. It ensures integrity of the namespace, the recipes and their identifiers, and it refuses to change a read-only recipe. The <b>segment</b> is the internal storage element that does the actual manipulation under the manager's supervision. Stand-alone equipment must provide its own namespace on power-up; a diskless cluster module may rely on the supervisor's namespace.</p>",
+        "vi": "<p>Namespace là miền mà định danh recipe được đảm bảo là duy nhất. Nó giống một thư mục duy nhất nơi không cho phép trùng tên tệp. Namespace <b>tập trung (centralized)</b> lưu mọi thứ ở một nơi; namespace <b>phân tán (distributed)</b> được nói ở bài sau. Namespace là <b>dùng chung (shared)</b> khi nhiều agent dùng recipe của nó (thuộc tính <b>Members</b> liệt kê các agent); ngược lại là <b>riêng (dedicated)</b>. Danh sách Members rỗng nghĩa là namespace chưa được thiết lập, và kiểm tra (verify) không hoạt động.</p><p><b>Manager</b> là giao diện ra bên ngoài và là người ra quyết định bên trong. Nó đảm bảo tính toàn vẹn của namespace, của recipe và định danh, và từ chối thay đổi recipe chỉ đọc. <b>Segment</b> là phần tử lưu trữ bên trong, thực hiện thao tác thực tế dưới sự giám sát của manager. Thiết bị độc lập phải có namespace riêng khi bật nguồn; một module cluster không đĩa có thể dùng namespace của supervisor.</p>"
+      }
+    },
+    {
+      "id": "e42-drns",
+      "title": {
+        "en": "12. The distributed recipe namespace",
+        "vi": "12. Recipe namespace phân tán"
+      },
+      "body": {
+        "en": "<p>A distributed recipe namespace (DRNS) uses the storage of several agents. It reduces central storage needs, improves performance because recipes are near their users, and keeps one central management point so identifiers stay unique. Its objects are the <b>DRNS</b> (a subtype of the namespace), the <b>DRNS manager</b> (which knows every identifier in the whole namespace), <b>DRNS segments</b> (each provided by an agent and holding at most one copy of an identifier) and a <b>DRNS recorder</b> (an external backup of the segment list and of change requests in progress).</p><p>A <b>master segment</b> keeps a full copy of every logical recipe, including all agent-specific datasets; every manager must support at least one master. A <b>dedicated segment</b> keeps at most one agent-specific dataset per recipe, and equipment normally does not provide a master. Copies of one <b>logical recipe</b> may exist in several segments, but only if they are identical in body and generic attributes, which the manager must keep true.</p>",
+        "vi": "<p>Recipe namespace phân tán (DRNS) sử dụng bộ nhớ của nhiều agent. Nó giảm nhu cầu lưu trữ tập trung, cải thiện hiệu năng vì recipe ở gần người dùng, và vẫn giữ một điểm quản lý tập trung để định danh luôn duy nhất. Các đối tượng gồm <b>DRNS</b> (kiểu con của namespace), <b>DRNS manager</b> (biết mọi định danh trong toàn namespace), <b>DRNS segment</b> (do một agent cung cấp, mỗi segment giữ tối đa một bản cho mỗi định danh) và <b>DRNS recorder</b> (bản sao lưu bên ngoài của danh sách segment và các yêu cầu thay đổi đang xử lý).</p><p><b>Master segment</b> giữ bản đầy đủ của mọi <b>logical recipe</b>, gồm mọi tập dữ liệu riêng cho agent; mỗi manager phải hỗ trợ ít nhất một master. <b>Dedicated segment</b> giữ tối đa một tập dữ liệu riêng cho agent trên mỗi recipe, và thiết bị thường không cung cấp master. Có thể có nhiều bản của một <b>logical recipe</b> trong nhiều segment, nhưng chỉ khi chúng giống nhau về phần thân và thuộc tính chung, và manager phải đảm bảo điều đó.</p>"
+      }
+    },
+    {
+      "id": "e42-changes",
+      "title": {
+        "en": "13. Change control in the distributed namespace",
+        "vi": "13. Kiểm soát thay đổi trong namespace phân tán"
+      },
+      "body": {
+        "en": "<p>Change management is the most critical issue of the DRNS. The body and generic attributes of a recipe may change only with the explicit approval of the manager, because two segments may try to change the same recipe at once and every copy must be updated before the next change. A <b>dedicated</b> segment may change its own agent-specific dataset without asking, but must notify the manager at once. The manager also sets <b>RecipeReadOnlyLevel</b> on each segment, so a segment can refuse changes to protected recipes.</p><p>Each request becomes a <b>change request record</b> kept until the change completes or is discarded. External requests are delegated to the segment of the agent named in the request (for example a verify or upload), otherwise to a master segment. If a recipe is already locked by another change, the new request waits in a queue; the queue rules are outside the standard. The record and its queue are public, which gives some diagnostic value.</p>",
+        "vi": "<p>Quản lý thay đổi là vấn đề quan trọng nhất của DRNS. Phần thân và thuộc tính chung của recipe chỉ được thay đổi khi manager phê duyệt rõ ràng, vì hai segment có thể cùng cố thay đổi một recipe và mọi bản sao phải được cập nhật trước khi có thay đổi tiếp theo. Một <b>dedicated segment</b> có thể đổi tập dữ liệu riêng cho agent của nó mà không cần hỏi, nhưng phải báo manager ngay. Manager cũng đặt <b>RecipeReadOnlyLevel</b> cho từng segment, nên segment có thể từ chối thay đổi recipe được bảo vệ.</p><p>Mỗi yêu cầu trở thành một <b>bản ghi yêu cầu thay đổi (change request record)</b>, được giữ cho đến khi thay đổi hoàn tất hoặc bị hủy. Yêu cầu bên ngoài được ủy quyền cho segment của agent được nêu trong yêu cầu (ví dụ verify hoặc upload), nếu không thì cho master segment. Nếu recipe đã bị khóa bởi một thay đổi khác, yêu cầu mới phải chờ trong hàng đợi; quy tắc hàng đợi nằm ngoài tiêu chuẩn. Bản ghi và hàng đợi là công khai, nên có giá trị chẩn đoán.</p>"
+      }
+    },
+    {
+      "id": "e42-executor",
+      "title": {
+        "en": "14. The recipe executor: verify, validate, select",
+        "vi": "14. Recipe executor: kiểm tra, xác nhận, chọn"
+      },
+      "body": {
+        "en": "<p>The recipe executor stores <b>execution recipes</b> temporarily, verifies them when they arrive and after storage, and selects them for execution. Two checks must not be confused. <b>Verify</b> confirms the body is syntactically and lexically correct and reports external references and variable parameters; it says nothing about the current hardware. <b>Validate</b> checks settings and parameters against their restrictions and confirms the recipe, or linked set, is valid for the current configuration; it happens only at select time.</p><p>Storage has three logical areas: the <b>verification area</b> for unverified downloads, which must be discarded or moved after checking; the <b>recipe execution area</b>, holding the selected executable copy, which is fully protected; and the optional <b>execution recipe storage</b> for other recipes. Selecting a recipe fixes its identity in <code>RecipeSelectID</code> and its parameters in <code>RecipeSelectParam</code>; a selected recipe may not be deleted, overwritten or renamed, and a request to select an unlinked recipe is refused.</p>",
+        "vi": "<p>Recipe executor lưu <b>execution recipe</b> tạm thời, kiểm tra khi nhận và sau khi lưu, và chọn để chạy. Cần phân biệt hai bước kiểm tra. <b>Verify</b> xác nhận phần thân đúng cú pháp và từ vựng, và báo các tham chiếu ngoài và tham số biến; không nói gì về phần cứng hiện tại. <b>Validate</b> kiểm tra giá trị thiết lập và tham số so với ràng buộc, và xác nhận recipe hoặc tập liên kết hợp lệ cho cấu hình hiện tại; việc này chỉ xảy ra khi select.</p><p>Bộ nhớ có ba vùng logic: <b>vùng kiểm tra (verification area)</b> cho bản download chưa verify, phải bị hủy hoặc chuyển sau khi kiểm tra; <b>vùng thực thi recipe (recipe execution area)</b>, giữ bản sao thực thi đã chọn, được bảo vệ hoàn toàn; và <b>lưu trữ execution recipe</b> tùy chọn cho các recipe khác. Khi select, định danh được ghi trong <code>RecipeSelectID</code> và tham số trong <code>RecipeSelectParam</code>; recipe đã chọn không được xóa, ghi đè hoặc đổi tên, và yêu cầu chọn recipe chưa link bị từ chối.</p>"
+      }
+    },
+    {
+      "id": "e42-control",
+      "title": {
+        "en": "15. Change control at the executor and production approval",
+        "vi": "15. Kiểm soát thay đổi ở executor và phê duyệt sản xuất"
+      },
+      "body": {
+        "en": "<p>The executor normally does not change recipes. The attribute <b>ExecChgCtrl</b> lists which changes are permitted: a changed body, a saved last value of a parameter, or creation of a new derived object form. It can also require that the originating namespace be <b>notified</b> of any protected change. The executor may never set the <b>Linked</b> attribute to TRUE itself. A changed recipe cannot be selected again unless the change was explicitly allowed.</p><p>For equipment that works in the E10 <b>PRODUCTIVE</b> and <b>STANDBY</b> states, the factory sets minimum values in <b>ProdApprove</b> and <b>ProdCertify</b>. When a recipe is selected in either state, its ApprovalLevel must be at least ProdApprove and its Certified level at least ProdCertify, or the select fails. This is how a production line is kept from running unapproved recipes.</p>",
+        "vi": "<p>Executor thường không thay đổi recipe. Thuộc tính <b>ExecChgCtrl</b> liệt kê các thay đổi được phép: đổi phần thân, lưu giá trị cuối của tham số, hoặc tạo dạng đối tượng dẫn xuất mới. Nó cũng có thể yêu cầu namespace gốc được <b>thông báo</b> về mọi thay đổi được bảo vệ. Executor không bao giờ được tự đặt thuộc tính <b>Linked</b> thành TRUE. Recipe đã thay đổi không được chọn lại trừ khi thay đổi đó được cho phép rõ ràng.</p><p>Với thiết bị hoạt động ở trạng thái <b>PRODUCTIVE</b> và <b>STANDBY</b> của E10, nhà máy đặt giá trị tối thiểu trong <b>ProdApprove</b> và <b>ProdCertify</b>. Khi recipe được chọn ở một trong hai trạng thái, ApprovalLevel phải ít nhất bằng ProdApprove và mức Certified phải ít nhất bằng ProdCertify, nếu không việc chọn thất bại. Đây là cách ngăn dây chuyền sản xuất chạy recipe chưa được duyệt.</p>"
+      }
+    },
+    {
+      "id": "e42-lifecycle",
+      "title": {
+        "en": "16. Recipe lifecycle and authorization",
+        "vi": "16. Vòng đời và ủy quyền recipe"
+      },
+      "body": {
+        "en": "<p>A typical production recipe passes through stages: <b>create</b> (enter the body; the recipe starts UNVERIFIED, UNLINKED, UNAPPROVED, UNPROTECTED and UNCERTIFIED), <b>update</b> (replace the body of an unprotected recipe, which clears Verified and the optional attributes and discards agent-specific datasets), <b>verify</b>, <b>link</b>, optional <b>modify variable parameters</b>, <b>approve</b>, <b>protect</b>, <b>certify</b>. <b>Unlink</b>, <b>unprotect</b> and <b>de-certify</b> undo steps. Source-form recipes are verified only when the user asks; the namespace never does it on its own.</p><p>Approval uses the unsigned integer <b>ApprovalLevel</b>, which is zero when a recipe is created, updated or linked. It marks stages such as 'write-protected', 'authorized for engineering' and 'authorized for production' (the standard's example uses 1, 2 and 3). A linked recipe cannot be approved above the lowest level of its subrecipes. A recipe is <b>protected</b> when its approval level is at least <b>RecipeReadOnlyLevel</b>; if that level is zero, every recipe is protected. Certification is separate: <b>Certified</b> is a non-zero level per agent, set only on linked recipes by an authorized user, and cleared after maintenance until the recipe is retested.</p>",
+        "vi": "<p>Một recipe sản xuất điển hình đi qua các giai đoạn: <b>create</b> (nhập phần thân; recipe bắt đầu ở trạng thái UNVERIFIED, UNLINKED, UNAPPROVED, UNPROTECTED và UNCERTIFIED), <b>update</b> (thay phần thân của recipe chưa bảo vệ, xóa Verified và các thuộc tính tùy chọn, và bỏ các tập dữ liệu riêng cho agent), <b>verify</b>, <b>link</b>, <b>modify variable parameters</b> tùy chọn, <b>approve</b>, <b>protect</b>, <b>certify</b>. <b>Unlink</b>, <b>unprotect</b> và <b>de-certify</b> hoàn tác các bước. Recipe dạng nguồn chỉ được verify khi người dùng yêu cầu; namespace không tự làm việc này.</p><p>Phê duyệt dùng số nguyên không dấu <b>ApprovalLevel</b>, bằng 0 khi recipe được tạo, cập nhật hoặc link. Nó đánh dấu các giai đoạn như 'chỉ đọc', 'được phép cho kỹ thuật' và 'được phép cho sản xuất' (ví dụ của tiêu chuẩn dùng 1, 2 và 3). Recipe đã link không thể được duyệt cao hơn mức thấp nhất của subrecipe. Recipe được <b>bảo vệ (protected)</b> khi mức duyệt ít nhất bằng <b>RecipeReadOnlyLevel</b>; nếu mức này bằng 0 thì mọi recipe đều được bảo vệ. Chứng nhận là việc riêng: <b>Certified</b> là một mức khác 0 cho mỗi agent, chỉ đặt trên recipe đã link bởi người dùng được ủy quyền, và bị xóa sau bảo trì cho đến khi recipe được kiểm tra lại.</p>"
+      }
+    },
+    {
+      "id": "e42-compliance",
+      "title": {
+        "en": "17. Compliance and services summary",
+        "vi": "17. Tuân thủ và tóm tắt dịch vụ"
+      },
+      "body": {
+        "en": "<p>Section 15 gives one reference point for compliance. It defines seven areas: <b>managed recipe</b>, <b>recipe namespace management</b>, <b>distributed recipe namespace management</b>, the <b>DRNS segment</b>, the <b>DRNS recorder</b>, the <b>execution recipe</b> and the <b>recipe executor</b>. Each area lists <b>fundamental</b> requirements (Y in the Fund. column) and <b>additional</b> optional capabilities; optional features that do the same job must follow the RMS specification when they are implemented.</p><p>The services are defined in Sections 12 to 14 (namespace, DRNS and executor). Namespace requests are mostly <b>R</b> (request) with a matching response, and notifications such as RMNComplete report on each operation of a multi-recipe action. The standard is independent of the protocol; E42.1 maps these services to SECS-II.</p>",
+        "vi": "<p>Mục 15 cung cấp một điểm tham chiếu chung về tuân thủ. Nó định nghĩa bảy lĩnh vực: <b>managed recipe</b>, <b>quản lý recipe namespace</b>, <b>quản lý DRNS</b>, <b>DRNS segment</b>, <b>DRNS recorder</b>, <b>execution recipe</b> và <b>recipe executor</b>. Mỗi lĩnh vực liệt kê yêu cầu <b>cơ bản (fundamental)</b> (Y ở cột Fund.) và các khả năng <b>bổ sung</b> tùy chọn; tính năng tùy chọn cùng chức năng phải tuân theo đặc tả RMS khi được triển khai.</p><p>Dịch vụ được định nghĩa ở Mục 12 đến 14 (namespace, DRNS và executor). Yêu cầu namespace chủ yếu là <b>R</b> (yêu cầu) với phản hồi tương ứng, và thông báo như RMNComplete báo cáo từng thao tác trong hành động nhiều recipe. Tiêu chuẩn không phụ thuộc giao thức; E42.1 ánh xạ các dịch vụ này sang SECS-II.</p>"
+      }
+    }
+  ],
+  "stateModels": [],
+  "tables": [
+    {
+      "tab": "rtypes",
+      "title": {
+        "en": "Recipe types",
+        "vi": "Các loại recipe"
+      },
+      "head": [
+        {
+          "en": "Type",
+          "vi": "Loại"
+        },
+        {
+          "en": "Where it is stored",
+          "vi": "Nơi lưu"
+        },
+        {
+          "en": "Has body",
+          "vi": "Có phần thân"
+        },
+        {
+          "en": "Agent-specific datasets",
+          "vi": "Tập dữ liệu riêng cho agent"
+        },
+        {
+          "en": "Notes",
+          "vi": "Ghi chú"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Managed recipe",
+            "vi": "Managed recipe"
+          },
+          {
+            "en": "Recipe namespace",
+            "vi": "Recipe namespace"
+          },
+          {
+            "en": "Yes",
+            "vi": "Có"
+          },
+          {
+            "en": "Yes, one per executor",
+            "vi": "Có, mỗi executor một tập"
+          },
+          {
+            "en": "Most of the standard's management applies here",
+            "vi": "Phần lớn quản lý của tiêu chuẩn áp dụng ở đây"
+          }
+        ],
+        [
+          {
+            "en": "Execution recipe",
+            "vi": "Execution recipe"
+          },
+          {
+            "en": "Recipe executor storage",
+            "vi": "Bộ nhớ recipe executor"
+          },
+          {
+            "en": "Yes",
+            "vi": "Có"
+          },
+          {
+            "en": "No",
+            "vi": "Không"
+          },
+          {
+            "en": "Merged from the managed recipe at download",
+            "vi": "Được gộp từ managed recipe khi download"
+          }
+        ],
+        [
+          {
+            "en": "Recipe (supertype)",
+            "vi": "Recipe (supertype)"
+          },
+          {
+            "en": "Not implemented",
+            "vi": "Không triển khai"
+          },
+          {
+            "en": "Yes",
+            "vi": "Có"
+          },
+          {
+            "en": "Not applicable",
+            "vi": "Không áp dụng"
+          },
+          {
+            "en": "Abstract; shows the shared attributes",
+            "vi": "Trừu tượng; thể hiện các thuộc tính chung"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "rtypes",
+      "title": {
+        "en": "Timestamp and length attributes",
+        "vi": "Thuộc tính dấu thời gian và độ dài"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "Covers",
+          "vi": "Phạm vi"
+        },
+        {
+          "en": "Maintained by",
+          "vi": "Được cập nhật bởi"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "EditTime",
+            "vi": "EditTime"
+          },
+          {
+            "en": "Body (created or last modified)",
+            "vi": "Phần thân (tạo hoặc sửa lần cuối)"
+          },
+          {
+            "en": "Namespace",
+            "vi": "Namespace"
+          }
+        ],
+        [
+          {
+            "en": "AttrChgTime",
+            "vi": "AttrChgTime"
+          },
+          {
+            "en": "Generic attributes",
+            "vi": "Thuộc tính chung"
+          },
+          {
+            "en": "Namespace",
+            "vi": "Namespace"
+          }
+        ],
+        [
+          {
+            "en": "AgentSpec_ChgTime",
+            "vi": "AgentSpec_ChgTime"
+          },
+          {
+            "en": "One agent-specific dataset",
+            "vi": "Một tập dữ liệu riêng cho agent"
+          },
+          {
+            "en": "Namespace",
+            "vi": "Namespace"
+          }
+        ],
+        [
+          {
+            "en": "BodyLength / AttrLength",
+            "vi": "BodyLength / AttrLength"
+          },
+          {
+            "en": "Bytes, excluding protocol overhead; only non-default attributes",
+            "vi": "Byte, không tính phần đầu giao thức; chỉ thuộc tính khác mặc định"
+          },
+          {
+            "en": "Namespace",
+            "vi": "Namespace"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "identify",
+      "title": {
+        "en": "Identifier parts and rules",
+        "vi": "Thành phần định danh và quy tắc"
+      },
+      "head": [
+        {
+          "en": "Part",
+          "vi": "Thành phần"
+        },
+        {
+          "en": "Rule",
+          "vi": "Quy tắc"
+        },
+        {
+          "en": "Example",
+          "vi": "Ví dụ"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Class",
+            "vi": "Class"
+          },
+          {
+            "en": "Path of primary class and subclasses, delimited by '/'; PROCESS is required",
+            "vi": "Đường dẫn lớp chính và lớp con, phân cách bằng '/'; PROCESS là bắt buộc"
+          },
+          {
+            "en": "/PROCESS/FURNACE/DIFFUSION/NORMAL CYCLE/",
+            "vi": "/PROCESS/FURNACE/DIFFUSION/NORMAL CYCLE/"
+          }
+        ],
+        [
+          {
+            "en": "Name",
+            "vi": "Name"
+          },
+          {
+            "en": "User text; not unique alone; always required in a reference",
+            "vi": "Văn bản người dùng; không duy nhất khi đứng riêng; luôn cần khi tham chiếu"
+          },
+          {
+            "en": "DryOx",
+            "vi": "DryOx"
+          }
+        ],
+        [
+          {
+            "en": "Version",
+            "vi": "Version"
+          },
+          {
+            "en": "Text; numeric rules; automatic versions start at 1",
+            "vi": "Văn bản; quy tắc số; phiên bản tự động bắt đầu từ 1"
+          },
+          {
+            "en": ";4",
+            "vi": ";4"
+          }
+        ],
+        [
+          {
+            "en": "Full identifier",
+            "vi": "Full identifier"
+          },
+          {
+            "en": "Class, name and version joined as one ObjID",
+            "vi": "Lớp, tên và phiên bản ghép thành một ObjID"
+          },
+          {
+            "en": "/PROCESS/FURNACE/DIFFUSION/NORMAL CYCLE/DryOx;4",
+            "vi": "/PROCESS/FURNACE/DIFFUSION/NORMAL CYCLE/DryOx;4"
+          }
+        ],
+        [
+          {
+            "en": "Short form",
+            "vi": "Short form"
+          },
+          {
+            "en": "Allowed when the class name is unique in the namespace",
+            "vi": "Cho phép khi tên lớp là duy nhất trong namespace"
+          },
+          {
+            "en": "/NORMAL CYCLE/DryOx;4",
+            "vi": "/NORMAL CYCLE/DryOx;4"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "advanced",
+      "title": {
+        "en": "Advanced capabilities",
+        "vi": "Khả năng nâng cao"
+      },
+      "head": [
+        {
+          "en": "Capability",
+          "vi": "Khả năng"
+        },
+        {
+          "en": "What it does",
+          "vi": "Chức năng"
+        },
+        {
+          "en": "Key rule",
+          "vi": "Quy tắc chính"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Subrecipe",
+            "vi": "Subrecipe"
+          },
+          {
+            "en": "Referenced part of a main recipe",
+            "vi": "Phần được tham chiếu của recipe chính"
+          },
+          {
+            "en": "Both are needed to run; a main recipe is never its own subrecipe",
+            "vi": "Cả hai đều cần để chạy; recipe chính không bao giờ là subrecipe của chính nó"
+          }
+        ],
+        [
+          {
+            "en": "Delegated recipe",
+            "vi": "Delegated recipe"
+          },
+          {
+            "en": "Run by another agent through a namespace reference",
+            "vi": "Chạy bởi agent khác qua tham chiếu namespace"
+          },
+          {
+            "en": "Behaves like an automatic select and start",
+            "vi": "Hoạt động như select và start tự động"
+          }
+        ],
+        [
+          {
+            "en": "Linked recipe set",
+            "vi": "Linked recipe set"
+          },
+          {
+            "en": "All members collected by the link operation",
+            "vi": "Mọi thành phần được thu thập bởi thao tác link"
+          },
+          {
+            "en": "Fails if any member is unverified or missing",
+            "vi": "Thất bại nếu có thành phần chưa verify hoặc thiếu"
+          }
+        ],
+        [
+          {
+            "en": "Numeric parameter",
+            "vi": "Numeric parameter"
+          },
+          {
+            "en": "Value in an interval with units",
+            "vi": "Giá trị trong khoảng có đơn vị"
+          },
+          {
+            "en": "Low and high limits may not exceed executor limits",
+            "vi": "Giới hạn thấp và cao không được vượt giới hạn executor"
+          }
+        ],
+        [
+          {
+            "en": "Non-numeric parameter",
+            "vi": "Non-numeric parameter"
+          },
+          {
+            "en": "Set or logical restriction",
+            "vi": "Ràng buộc tập hoặc logic"
+          },
+          {
+            "en": "Restriction follows the recipe language if one is defined",
+            "vi": "Ràng buộc theo ngôn ngữ recipe nếu đã định nghĩa"
+          }
+        ],
+        [
+          {
+            "en": "Agent-specific parameter",
+            "vi": "Agent-specific parameter"
+          },
+          {
+            "en": "Tunes initial value or restriction for one executor",
+            "vi": "Điều chỉnh giá trị đầu hoặc ràng buộc cho một executor"
+          },
+          {
+            "en": "Changing the restriction clears Certified",
+            "vi": "Đổi ràng buộc sẽ xóa Certified"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "rns",
+      "title": {
+        "en": "Recipe namespace attributes (Tables 4.1 and 4.2)",
+        "vi": "Thuộc tính recipe namespace (Bảng 4.1 và 4.2)"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "Definition",
+          "vi": "Định nghĩa"
+        },
+        {
+          "en": "Access",
+          "vi": "Truy cập"
+        },
+        {
+          "en": "Required",
+          "vi": "Bắt buộc"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "ObjType",
+            "vi": "ObjType"
+          },
+          {
+            "en": "'RNS' for a namespace; 'RNS_Mgr' for a manager",
+            "vi": "'RNS' cho namespace; 'RNS_Mgr' cho manager"
+          },
+          {
+            "en": "RO",
+            "vi": "RO"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "ObjID",
+            "vi": "ObjID"
+          },
+          {
+            "en": "Namespace name; 'Default' is prohibited",
+            "vi": "Tên namespace; 'Default' bị cấm"
+          },
+          {
+            "en": "RO",
+            "vi": "RO"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "RecipeReadOnlyLevel",
+            "vi": "RecipeReadOnlyLevel"
+          },
+          {
+            "en": "Approval level at which recipes become read-only",
+            "vi": "Mức duyệt mà từ đó recipe chỉ đọc"
+          },
+          {
+            "en": "RW",
+            "vi": "RW"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "Members",
+            "vi": "Members"
+          },
+          {
+            "en": "Agents able to verify and execute recipes here",
+            "vi": "Agent có thể verify và thực thi recipe ở đây"
+          },
+          {
+            "en": "RW",
+            "vi": "RW"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "SynchOn",
+            "vi": "SynchOn"
+          },
+          {
+            "en": "Synchronization types: 1 body, 2 new execution recipe, 8 last value, 16 new derived form",
+            "vi": "Loại đồng bộ: 1 thân, 2 execution recipe mới, 8 giá trị cuối, 16 dạng dẫn xuất mới"
+          },
+          {
+            "en": "RW",
+            "vi": "RW"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          }
+        ],
+        [
+          {
+            "en": "SynchFail",
+            "vi": "SynchFail"
+          },
+          {
+            "en": "Specifiers where synchronization failed",
+            "vi": "Định danh nơi đồng bộ thất bại"
+          },
+          {
+            "en": "RW",
+            "vi": "RW"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          }
+        ],
+        [
+          {
+            "en": "NamespaceName (manager)",
+            "vi": "NamespaceName (manager)"
+          },
+          {
+            "en": "Name of the namespace the manager controls",
+            "vi": "Tên namespace mà manager điều khiển"
+          },
+          {
+            "en": "RO",
+            "vi": "RO"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "drns",
+      "title": {
+        "en": "Distributed namespace roles",
+        "vi": "Vai trò trong namespace phân tán"
+      },
+      "head": [
+        {
+          "en": "Object",
+          "vi": "Đối tượng"
+        },
+        {
+          "en": "Role",
+          "vi": "Vai trò"
+        },
+        {
+          "en": "Important rule",
+          "vi": "Quy tắc quan trọng"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "DRNS manager",
+            "vi": "DRNS manager"
+          },
+          {
+            "en": "Knows all identifiers; approves changes; coordinates segments",
+            "vi": "Biết mọi định danh; duyệt thay đổi; điều phối segment"
+          },
+          {
+            "en": "Must support at least one attached master segment",
+            "vi": "Phải hỗ trợ ít nhất một master segment"
+          }
+        ],
+        [
+          {
+            "en": "DRNS segment",
+            "vi": "DRNS segment"
+          },
+          {
+            "en": "Stores recipes; manipulates them on manager approval",
+            "vi": "Lưu recipe; thao tác theo phê duyệt manager"
+          },
+          {
+            "en": "One copy per identifier; read-only when unattached",
+            "vi": "Một bản cho mỗi định danh; chỉ đọc khi không gắn"
+          }
+        ],
+        [
+          {
+            "en": "Master segment",
+            "vi": "Master segment"
+          },
+          {
+            "en": "Full copy with all agent-specific datasets",
+            "vi": "Bản đầy đủ có mọi tập dữ liệu riêng cho agent"
+          },
+          {
+            "en": "Requires approval before changing an agent-specific dataset",
+            "vi": "Cần phê duyệt trước khi đổi tập dữ liệu riêng"
+          }
+        ],
+        [
+          {
+            "en": "Dedicated segment",
+            "vi": "Dedicated segment"
+          },
+          {
+            "en": "At most one agent-specific dataset per recipe",
+            "vi": "Tối đa một tập dữ liệu riêng cho mỗi recipe"
+          },
+          {
+            "en": "May change its own dataset but must notify the manager",
+            "vi": "Có thể đổi tập dữ liệu của mình nhưng phải báo manager"
+          }
+        ],
+        [
+          {
+            "en": "DRNS recorder",
+            "vi": "DRNS recorder"
+          },
+          {
+            "en": "Backup of segment list and change requests",
+            "vi": "Sao lưu danh sách segment và yêu cầu thay đổi"
+          },
+          {
+            "en": "Lets the namespace be rebuilt automatically",
+            "vi": "Cho phép tự động dựng lại namespace"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "drns",
+      "title": {
+        "en": "Change request lifecycle",
+        "vi": "Vòng đời yêu cầu thay đổi"
+      },
+      "head": [
+        {
+          "en": "Stage",
+          "vi": "Giai đoạn"
+        },
+        {
+          "en": "What happens",
+          "vi": "Điều xảy ra"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Received and examined",
+            "vi": "Received and examined"
+          },
+          {
+            "en": "Allowed or denied; denied changes are rejected at once",
+            "vi": "Được cho phép hoặc từ chối; thay đổi bị từ chối bị trả lại ngay"
+          }
+        ],
+        [
+          {
+            "en": "Record created, on hold",
+            "vi": "Record created, on hold"
+          },
+          {
+            "en": "Operation identifier set; queued for the recipe in non-volatile memory",
+            "vi": "Gán mã thao tác; xếp hàng cho recipe trong bộ nhớ không mất"
+          }
+        ],
+        [
+          {
+            "en": "Selected, then active",
+            "vi": "Selected, then active"
+          },
+          {
+            "en": "Manager adds the record to the recorder and negotiates with the segment",
+            "vi": "Manager ghi bản ghi vào recorder và thương lượng với segment"
+          }
+        ],
+        [
+          {
+            "en": "Completed or discarded",
+            "vi": "Completed or discarded"
+          },
+          {
+            "en": "The change record is deleted",
+            "vi": "Bản ghi thay đổi bị xóa"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "exec",
+      "title": {
+        "en": "Executor storage areas",
+        "vi": "Các vùng lưu trữ của executor"
+      },
+      "head": [
+        {
+          "en": "Area",
+          "vi": "Vùng"
+        },
+        {
+          "en": "Purpose",
+          "vi": "Mục đích"
+        },
+        {
+          "en": "Protection",
+          "vi": "Bảo vệ"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Verification area",
+            "vi": "Verification area"
+          },
+          {
+            "en": "Temporary place for unverified downloads",
+            "vi": "Nơi tạm cho bản download chưa verify"
+          },
+          {
+            "en": "Kept separate so executable and stored recipes stay safe",
+            "vi": "Tách riêng để recipe thực thi và đã lưu an toàn"
+          }
+        ],
+        [
+          {
+            "en": "Recipe execution area",
+            "vi": "Recipe execution area"
+          },
+          {
+            "en": "Selected, executable copy for the current cycle",
+            "vi": "Bản sao thực thi đã chọn cho chu kỳ hiện tại"
+          },
+          {
+            "en": "Fully protected from download, overwrite, delete and rename",
+            "vi": "Bảo vệ hoàn toàn khỏi download, ghi đè, xóa và đổi tên"
+          }
+        ],
+        [
+          {
+            "en": "Execution recipe storage",
+            "vi": "Execution recipe storage"
+          },
+          {
+            "en": "Optional extra storage for recipes not currently selected",
+            "vi": "Lưu trữ thêm tùy chọn cho recipe chưa chọn"
+          },
+          {
+            "en": "Bodies protected unless ExecChgCtrl allows a change",
+            "vi": "Phần thân được bảo vệ trừ khi ExecChgCtrl cho phép thay đổi"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "ops",
+      "title": {
+        "en": "Recipe management operations (Table 8.2)",
+        "vi": "Thao tác quản lý recipe (Bảng 8.2)"
+      },
+      "head": [
+        {
+          "en": "Operation",
+          "vi": "Thao tác"
+        },
+        {
+          "en": "What it does",
+          "vi": "Chức năng"
+        },
+        {
+          "en": "Required",
+          "vi": "Bắt buộc"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "create recipe",
+            "vi": "create recipe"
+          },
+          {
+            "en": "A new body is entered into the namespace",
+            "vi": "Phần thân mới được nhập vào namespace"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "update recipe",
+            "vi": "update recipe"
+          },
+          {
+            "en": "Replaces the body of an unprotected recipe",
+            "vi": "Thay phần thân của recipe chưa bảo vệ"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "verify recipe",
+            "vi": "verify recipe"
+          },
+          {
+            "en": "Checks syntax and format; collects references",
+            "vi": "Kiểm tra cú pháp và định dạng; thu thập tham chiếu"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "link recipe",
+            "vi": "link recipe"
+          },
+          {
+            "en": "Marks a main recipe ready and builds its linked set",
+            "vi": "Đánh dấu recipe chính sẵn sàng và dựng tập liên kết"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "unlink recipe",
+            "vi": "unlink recipe"
+          },
+          {
+            "en": "Clears the link attributes",
+            "vi": "Xóa các thuộc tính liên kết"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          }
+        ],
+        [
+          {
+            "en": "modify variable parameters",
+            "vi": "modify variable parameters"
+          },
+          {
+            "en": "Adds, deletes or changes parameter definitions for one agent",
+            "vi": "Thêm, xóa hoặc đổi định nghĩa tham số cho một agent"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          }
+        ],
+        [
+          {
+            "en": "approve recipe",
+            "vi": "approve recipe"
+          },
+          {
+            "en": "Sets ApprovalLevel to a non-zero value",
+            "vi": "Đặt ApprovalLevel thành giá trị khác 0"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          }
+        ],
+        [
+          {
+            "en": "protect recipe",
+            "vi": "protect recipe"
+          },
+          {
+            "en": "Sets ApprovalLevel to RecipeReadOnlyLevel",
+            "vi": "Đặt ApprovalLevel bằng RecipeReadOnlyLevel"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          }
+        ],
+        [
+          {
+            "en": "unprotect recipe",
+            "vi": "unprotect recipe"
+          },
+          {
+            "en": "Sets ApprovalLevel to zero",
+            "vi": "Đặt ApprovalLevel bằng 0"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          }
+        ],
+        [
+          {
+            "en": "certify recipe",
+            "vi": "certify recipe"
+          },
+          {
+            "en": "Sets the agent's Certified level to non-zero",
+            "vi": "Đặt mức Certified của agent khác 0"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          }
+        ],
+        [
+          {
+            "en": "decertify recipe",
+            "vi": "decertify recipe"
+          },
+          {
+            "en": "Sets the agent's Certified level to zero",
+            "vi": "Đặt mức Certified của agent bằng 0"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          }
+        ],
+        [
+          {
+            "en": "get recipe descriptor",
+            "vi": "get recipe descriptor"
+          },
+          {
+            "en": "Returns generic, body and agent-specific descriptors",
+            "vi": "Trả về bộ mô tả chung, phần thân và riêng cho agent"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "nsops",
+      "title": {
+        "en": "Namespace operations (Table 9.1)",
+        "vi": "Thao tác namespace (Bảng 9.1)"
+      },
+      "head": [
+        {
+          "en": "Operation",
+          "vi": "Thao tác"
+        },
+        {
+          "en": "What it does",
+          "vi": "Chức năng"
+        },
+        {
+          "en": "Required",
+          "vi": "Bắt buộc"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "create / delete / rename namespace",
+            "vi": "create / delete / rename namespace"
+          },
+          {
+            "en": "Define, remove or rename a namespace",
+            "vi": "Tạo, xóa hoặc đổi tên namespace"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          }
+        ],
+        [
+          {
+            "en": "get available storage",
+            "vi": "get available storage"
+          },
+          {
+            "en": "Remaining capacity in bytes",
+            "vi": "Dung lượng còn lại tính bằng byte"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "check recipe status",
+            "vi": "check recipe status"
+          },
+          {
+            "en": "Existence, read-only status and next numeric version",
+            "vi": "Sự tồn tại, trạng thái chỉ đọc và phiên bản số kế tiếp"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "get best version",
+            "vi": "get best version"
+          },
+          {
+            "en": "Default version for a class and name, optionally for an agent",
+            "vi": "Phiên bản mặc định cho lớp và tên, có thể theo agent"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "create recipe",
+            "vi": "create recipe"
+          },
+          {
+            "en": "Enter an off-line body with its descriptor",
+            "vi": "Nhập phần thân tạo ngoại tuyến cùng bộ mô tả"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "delete recipe",
+            "vi": "delete recipe"
+          },
+          {
+            "en": "Remove a recipe; read-only recipes cannot be deleted",
+            "vi": "Xóa recipe; recipe chỉ đọc không thể xóa"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "store recipe",
+            "vi": "store recipe"
+          },
+          {
+            "en": "Store a complete recipe with its datasets",
+            "vi": "Lưu một recipe đầy đủ cùng các tập dữ liệu"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "retrieve recipe",
+            "vi": "retrieve recipe"
+          },
+          {
+            "en": "Send a recipe, or only its attributes",
+            "vi": "Gửi recipe, hoặc chỉ các thuộc tính"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "copy recipe",
+            "vi": "copy recipe"
+          },
+          {
+            "en": "Create a new identifier with the same contents",
+            "vi": "Tạo định danh mới với nội dung giống hệt"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          }
+        ],
+        [
+          {
+            "en": "rename recipe",
+            "vi": "rename recipe"
+          },
+          {
+            "en": "Assign a new identifier",
+            "vi": "Gán định danh mới"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          }
+        ],
+        [
+          {
+            "en": "verify recipe",
+            "vi": "verify recipe"
+          },
+          {
+            "en": "Done by a member executor on the manager's request",
+            "vi": "Do executor thành viên thực hiện theo yêu cầu manager"
+          },
+          {
+            "en": "Y",
+            "vi": "Y"
+          }
+        ],
+        [
+          {
+            "en": "download recipe",
+            "vi": "download recipe"
+          },
+          {
+            "en": "Send a managed recipe to a named executor as an execution recipe",
+            "vi": "Gửi managed recipe tới executor chỉ định dưới dạng execution recipe"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          }
+        ],
+        [
+          {
+            "en": "upload recipe",
+            "vi": "upload recipe"
+          },
+          {
+            "en": "Bring an execution recipe under management; uploaded recipes are unlinked",
+            "vi": "Đưa execution recipe vào quản lý; recipe upload luôn ở trạng thái chưa link"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "exops",
+      "title": {
+        "en": "Executor operations",
+        "vi": "Thao tác của executor"
+      },
+      "head": [
+        {
+          "en": "Operation",
+          "vi": "Thao tác"
+        },
+        {
+          "en": "Service",
+          "vi": "Dịch vụ"
+        },
+        {
+          "en": "What it does",
+          "vi": "Chức năng"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Download and verify",
+            "vi": "Download and verify"
+          },
+          {
+            "en": "RMEDnldVer",
+            "vi": "RMEDnldVer"
+          },
+          {
+            "en": "Receive a recipe; verify it if not already verified; refuse duplicates unless forced",
+            "vi": "Nhận recipe; verify nếu chưa; từ chối trùng trừ khi ép ghi đè"
+          }
+        ],
+        [
+          {
+            "en": "Verify",
+            "vi": "Verify"
+          },
+          {
+            "en": "RMEVerify",
+            "vi": "RMEVerify"
+          },
+          {
+            "en": "Syntax check; returns references, parameters and estimated time",
+            "vi": "Kiểm tra cú pháp; trả về tham chiếu, tham số và thời gian ước tính"
+          }
+        ],
+        [
+          {
+            "en": "Upload",
+            "vi": "Upload"
+          },
+          {
+            "en": "RMEUpload",
+            "vi": "RMEUpload"
+          },
+          {
+            "en": "Return an execution recipe to the service user",
+            "vi": "Trả execution recipe về cho người dùng dịch vụ"
+          }
+        ],
+        [
+          {
+            "en": "Rename",
+            "vi": "Rename"
+          },
+          {
+            "en": "RMERename",
+            "vi": "RMERename"
+          },
+          {
+            "en": "New identifier; denied if the name exists or the recipe is selected",
+            "vi": "Định danh mới; bị từ chối nếu tên đã có hoặc recipe đang chọn"
+          }
+        ],
+        [
+          {
+            "en": "Get available storage",
+            "vi": "Get available storage"
+          },
+          {
+            "en": "RMESpaceInquire",
+            "vi": "RMESpaceInquire"
+          },
+          {
+            "en": "Remaining bytes for execution recipes",
+            "vi": "Số byte còn lại cho execution recipe"
+          }
+        ],
+        [
+          {
+            "en": "Delete",
+            "vi": "Delete"
+          },
+          {
+            "en": "RMEDelete",
+            "vi": "RMEDelete"
+          },
+          {
+            "en": "Remove recipes; a selected recipe cannot be deleted",
+            "vi": "Xóa recipe; không xóa recipe đang chọn"
+          }
+        ],
+        [
+          {
+            "en": "Select",
+            "vi": "Select"
+          },
+          {
+            "en": "RMESelect",
+            "vi": "RMESelect"
+          },
+          {
+            "en": "Locate, validate as a set and prepare for execution",
+            "vi": "Tìm, xác nhận theo tập và chuẩn bị chạy"
+          }
+        ],
+        [
+          {
+            "en": "Deselect",
+            "vi": "Deselect"
+          },
+          {
+            "en": "RMEDeselect",
+            "vi": "RMEDeselect"
+          },
+          {
+            "en": "Stop a recipe from being re-executed without a new select",
+            "vi": "Không cho chạy lại recipe nếu không select mới"
+          }
+        ],
+        [
+          {
+            "en": "Change notification",
+            "vi": "Change notification"
+          },
+          {
+            "en": "RMEChange",
+            "vi": "RMEChange"
+          },
+          {
+            "en": "Tells the originating namespace about a permitted change",
+            "vi": "Báo namespace gốc về một thay đổi được phép"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "rmsvc",
+      "title": {
+        "en": "Namespace services (Table 12.1)",
+        "vi": "Dịch vụ namespace (Bảng 12.1)"
+      },
+      "head": [
+        {
+          "en": "Service",
+          "vi": "Dịch vụ"
+        },
+        {
+          "en": "Type",
+          "vi": "Loại"
+        },
+        {
+          "en": "Purpose",
+          "vi": "Mục đích"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "RMNCreateNS / RMNDeleteNS / RMNRenameNS",
+            "vi": "RMNCreateNS / RMNDeleteNS / RMNRenameNS"
+          },
+          {
+            "en": "R",
+            "vi": "R"
+          },
+          {
+            "en": "Create, delete or rename a namespace",
+            "vi": "Tạo, xóa hoặc đổi tên namespace"
+          }
+        ],
+        [
+          {
+            "en": "RMNSpaceInquire",
+            "vi": "RMNSpaceInquire"
+          },
+          {
+            "en": "R",
+            "vi": "R"
+          },
+          {
+            "en": "Available storage",
+            "vi": "Dung lượng còn trống"
+          }
+        ],
+        [
+          {
+            "en": "RMNRcpStatInquire",
+            "vi": "RMNRcpStatInquire"
+          },
+          {
+            "en": "R",
+            "vi": "R"
+          },
+          {
+            "en": "Read-only status of a recipe",
+            "vi": "Trạng thái chỉ đọc của recipe"
+          }
+        ],
+        [
+          {
+            "en": "RMNVersionInquire",
+            "vi": "RMNVersionInquire"
+          },
+          {
+            "en": "R",
+            "vi": "R"
+          },
+          {
+            "en": "Best version",
+            "vi": "Phiên bản tốt nhất"
+          }
+        ],
+        [
+          {
+            "en": "RMNCreate / RMNUpdate",
+            "vi": "RMNCreate / RMNUpdate"
+          },
+          {
+            "en": "R",
+            "vi": "R"
+          },
+          {
+            "en": "Create a recipe; transfer a new body",
+            "vi": "Tạo recipe; truyền phần thân mới"
+          }
+        ],
+        [
+          {
+            "en": "RMNStore / RMNRetrieve",
+            "vi": "RMNStore / RMNRetrieve"
+          },
+          {
+            "en": "R",
+            "vi": "R"
+          },
+          {
+            "en": "Store a recipe; retrieve it",
+            "vi": "Lưu recipe; lấy recipe về"
+          }
+        ],
+        [
+          {
+            "en": "RMNCopy / RMNRename",
+            "vi": "RMNCopy / RMNRename"
+          },
+          {
+            "en": "R",
+            "vi": "R"
+          },
+          {
+            "en": "Copy to a new identifier; rename",
+            "vi": "Sao chép sang định danh mới; đổi tên"
+          }
+        ],
+        [
+          {
+            "en": "RMNAction",
+            "vi": "RMNAction"
+          },
+          {
+            "en": "R",
+            "vi": "R"
+          },
+          {
+            "en": "Verify, link, unlink, certify, decertify, download, upload, protect, delete",
+            "vi": "Verify, link, unlink, certify, decertify, download, upload, protect, delete"
+          }
+        ],
+        [
+          {
+            "en": "RMNVarPar",
+            "vi": "RMNVarPar"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          },
+          {
+            "en": "Change agent-specific variable parameters",
+            "vi": "Đổi tham số biến riêng cho agent"
+          }
+        ],
+        [
+          {
+            "en": "RMNGetDescriptor",
+            "vi": "RMNGetDescriptor"
+          },
+          {
+            "en": "R",
+            "vi": "R"
+          },
+          {
+            "en": "Get recipe descriptors",
+            "vi": "Lấy bộ mô tả recipe"
+          }
+        ],
+        [
+          {
+            "en": "RMNComplete",
+            "vi": "RMNComplete"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          },
+          {
+            "en": "Reports completion of each operation",
+            "vi": "Báo hoàn tất từng thao tác"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "rmcomp",
+      "title": {
+        "en": "Compliance areas (Section 15.1)",
+        "vi": "Các lĩnh vực tuân thủ (Mục 15.1)"
+      },
+      "head": [
+        {
+          "en": "Area",
+          "vi": "Lĩnh vực"
+        },
+        {
+          "en": "Covers",
+          "vi": "Bao gồm"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Managed recipe",
+            "vi": "Managed recipe"
+          },
+          {
+            "en": "Attributes, body and support for agent-specific datasets",
+            "vi": "Thuộc tính, phần thân và hỗ trợ tập dữ liệu riêng cho agent"
+          }
+        ],
+        [
+          {
+            "en": "Recipe namespace management",
+            "vi": "Recipe namespace management"
+          },
+          {
+            "en": "Namespace object and manager operations",
+            "vi": "Đối tượng namespace và thao tác manager"
+          }
+        ],
+        [
+          {
+            "en": "DRNS management",
+            "vi": "DRNS management"
+          },
+          {
+            "en": "Distributed namespace and manager",
+            "vi": "Namespace phân tán và manager"
+          }
+        ],
+        [
+          {
+            "en": "DRNS segment",
+            "vi": "DRNS segment"
+          },
+          {
+            "en": "Segment storage and change restrictions",
+            "vi": "Lưu trữ segment và ràng buộc thay đổi"
+          }
+        ],
+        [
+          {
+            "en": "DRNS recorder",
+            "vi": "DRNS recorder"
+          },
+          {
+            "en": "Backup of segments and change requests",
+            "vi": "Sao lưu segment và yêu cầu thay đổi"
+          }
+        ],
+        [
+          {
+            "en": "Execution recipe",
+            "vi": "Execution recipe"
+          },
+          {
+            "en": "Attributes of recipes stored by an executor",
+            "vi": "Thuộc tính recipe được executor lưu"
+          }
+        ],
+        [
+          {
+            "en": "Recipe executor",
+            "vi": "Recipe executor"
+          },
+          {
+            "en": "Verify, validate, select, storage and change control",
+            "vi": "Verify, validate, select, lưu trữ và kiểm soát thay đổi"
+          }
+        ]
+      ]
+    }
+  ],
+  "capabilities": [],
+  "quiz": [
+    {
+      "q": {
+        "en": "Which recipe type is stored in a recipe namespace?",
+        "vi": "Loại recipe nào được lưu trong recipe namespace?"
+      },
+      "options": {
+        "en": [
+          "Managed recipe",
+          "Execution recipe",
+          "Recipe supertype",
+          "Delegated recipe"
+        ],
+        "vi": [
+          "Managed recipe",
+          "Execution recipe",
+          "Recipe supertype",
+          "Delegated recipe"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Managed recipes live in a namespace; execution recipes live in the recipe executor.",
+        "vi": "Managed recipe nằm trong namespace; execution recipe nằm trong recipe executor."
+      }
+    },
+    {
+      "q": {
+        "en": "Is the version '09' valid?",
+        "vi": "Phiên bản '09' có hợp lệ không?"
+      },
+      "options": {
+        "en": [
+          "No; a whole number may not start with 0 followed by another digit",
+          "Yes, it equals 9",
+          "Yes, if the class is PROCESS",
+          "Only for automatic versions"
+        ],
+        "vi": [
+          "Không; số nguyên không được bắt đầu bằng 0 theo sau bởi chữ số khác",
+          "Có, bằng 9",
+          "Có, nếu lớp là PROCESS",
+          "Chỉ với phiên bản tự động"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "The standard prohibits such forms; '9' is the proper form.",
+        "vi": "Tiêu chuẩn cấm dạng này; '9' là dạng đúng."
+      }
+    },
+    {
+      "q": {
+        "en": "Which operation sets the Linked attribute to TRUE?",
+        "vi": "Thao tác nào đặt thuộc tính Linked thành TRUE?"
+      },
+      "options": {
+        "en": [
+          "Link",
+          "Verify",
+          "Approve",
+          "Certify"
+        ],
+        "vi": [
+          "Link",
+          "Verify",
+          "Approve",
+          "Certify"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Link marks a verified main recipe as ready and builds its linked set.",
+        "vi": "Link đánh dấu recipe chính đã verify là sẵn sàng và xây dựng tập liên kết."
+      }
+    },
+    {
+      "q": {
+        "en": "Can the recipe executor set Linked to TRUE itself?",
+        "vi": "Recipe executor có tự đặt Linked thành TRUE không?"
+      },
+      "options": {
+        "en": [
+          "No, it is prohibited from doing so",
+          "Yes, after every verify",
+          "Yes, if ExecChgCtrl allows",
+          "Yes, only for subrecipes"
+        ],
+        "vi": [
+          "Không, bị cấm",
+          "Có, sau mỗi lần verify",
+          "Có, nếu ExecChgCtrl cho phép",
+          "Có, chỉ với subrecipe"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Section 6.6 prohibits the executor from setting Linked to TRUE.",
+        "vi": "Mục 6.6 cấm executor đặt Linked thành TRUE."
+      }
+    },
+    {
+      "q": {
+        "en": "With RecipeReadOnlyLevel = 0, what happens?",
+        "vi": "Khi RecipeReadOnlyLevel = 0, điều gì xảy ra?"
+      },
+      "options": {
+        "en": [
+          "Every recipe is write-protected",
+          "No recipe is protected",
+          "Only linked recipes are protected",
+          "Only certified recipes are protected"
+        ],
+        "vi": [
+          "Mọi recipe đều bị bảo vệ ghi",
+          "Không recipe nào được bảo vệ",
+          "Chỉ recipe đã link được bảo vệ",
+          "Chỉ recipe đã certify được bảo vệ"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "A zero threshold protects all recipes regardless of ApprovalLevel.",
+        "vi": "Ngưỡng bằng 0 bảo vệ mọi recipe, bất kể ApprovalLevel."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "Managed recipe",
+        "vi": "Managed recipe"
+      },
+      "def": {
+        "en": "A recipe stored in a recipe namespace, with body, attributes and agent-specific datasets.",
+        "vi": "Recipe được lưu trong recipe namespace, có phần thân, thuộc tính và tập dữ liệu riêng cho agent."
+      }
+    },
+    {
+      "term": {
+        "en": "Execution recipe",
+        "vi": "Execution recipe"
+      },
+      "def": {
+        "en": "A recipe stored by the recipe executor for running; it has no agent-specific dataset.",
+        "vi": "Recipe do recipe executor lưu để chạy; không có tập dữ liệu riêng cho agent."
+      }
+    },
+    {
+      "term": {
+        "en": "Verify vs validate",
+        "vi": "Verify so với validate"
+      },
+      "def": {
+        "en": "Verify checks syntax; validate checks values and configuration at select time.",
+        "vi": "Verify kiểm tra cú pháp; validate kiểm tra giá trị và cấu hình khi select."
+      }
+    },
+    {
+      "term": {
+        "en": "Logical recipe",
+        "vi": "Logical recipe"
+      },
+      "def": {
+        "en": "A specific body with specific generic attributes; copies in several DRNS segments are instances of it.",
+        "vi": "Một phần thân cụ thể với thuộc tính chung cụ thể; các bản trong nhiều DRNS segment là các thể hiện của nó."
+      }
+    },
+    {
+      "term": {
+        "en": "ApprovalLevel",
+        "vi": "ApprovalLevel"
+      },
+      "def": {
+        "en": "An unsigned integer marking a recipe's life-cycle stage; non-zero means approved.",
+        "vi": "Số nguyên không dấu đánh dấu giai đoạn vòng đời của recipe; khác 0 nghĩa là đã duyệt."
+      }
+    },
+    {
+      "term": {
+        "en": "ExecChgCtrl",
+        "vi": "ExecChgCtrl"
+      },
+      "def": {
+        "en": "The execution-recipe attribute that lists which changes the executor may make and whether to notify the namespace.",
+        "vi": "Thuộc tính của execution recipe liệt kê các thay đổi executor được phép làm và có cần thông báo namespace không."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e42-e42-1",
+      "name": {
+        "en": "SEMI E42.1 (SECS-II mapping)",
+        "vi": "SEMI E42.1 (ánh xạ SECS-II)"
+      },
+      "desc": {
+        "en": "Maps the RMS services and data to SECS-II streams and data items.",
+        "vi": "Ánh xạ dịch vụ và dữ liệu RMS sang stream và data item SECS-II."
+      }
+    },
+    {
+      "id": "related-e42-e39",
+      "name": {
+        "en": "SEMI E39 (Object Services)",
+        "vi": "SEMI E39 (Object Services)"
+      },
+      "desc": {
+        "en": "Required for the object model, attach and detach behavior, and GetAttr/SetAttr.",
+        "vi": "Bắt buộc cho mô hình đối tượng, hành vi attach và detach, và GetAttr/SetAttr."
+      }
+    },
+    {
+      "id": "related-e42-e5",
+      "name": {
+        "en": "SEMI E5 (SECS-II)",
+        "vi": "SEMI E5 (SECS-II)"
+      },
+      "desc": {
+        "en": "The message format and the 'process program' that a recipe body corresponds to.",
+        "vi": "Định dạng thông điệp và 'process program' mà phần thân recipe tương ứng."
+      }
+    },
+    {
+      "id": "related-e42-e30",
+      "name": {
+        "en": "SEMI E30 (GEM)",
+        "vi": "SEMI E30 (GEM)"
+      },
+      "desc": {
+        "en": "Process programs and the host interface for recipe transfer.",
+        "vi": "Process program và giao diện host để truyền recipe."
+      }
+    },
+    {
+      "id": "related-e42-e10",
+      "name": {
+        "en": "SEMI E10 (RAM states)",
+        "vi": "SEMI E10 (trạng thái RAM)"
+      },
+      "desc": {
+        "en": "Defines PRODUCTIVE and STANDBY, used by the production approval rules.",
+        "vi": "Định nghĩa PRODUCTIVE và STANDBY, dùng trong quy tắc phê duyệt sản xuất."
+      }
+    }
+  ]
+}

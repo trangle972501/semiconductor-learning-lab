@@ -1,0 +1,826 @@
+{
+  "_readme": "Nội dung SEMI E42.1 (ánh xạ SECS-II cho Recipe Management). Tiêu chuẩn đang Inactive (vẫn có hiệu lực sử dụng). Bảng ánh xạ ở đây là bản chọn lọc; bảng đầy đủ nằm trong tiêu chuẩn.",
+  "id": "e42-1",
+  "code": "E42.1",
+  "name": {
+    "en": "E42.1 · SECS-II for recipe management",
+    "vi": "E42.1 · SECS-II cho quản lý recipe"
+  },
+  "revision": {
+    "en": "E42.1-0704 (Inactive status; still valid for use). Parent: E42.",
+    "vi": "E42.1-0704 (trạng thái Inactive; vẫn có hiệu lực sử dụng). Chuẩn cha: E42."
+  },
+  "verifyNote": {
+    "en": "Selected rows only. Check the full mapping in SEMI E42.1 and E5 before implementing.",
+    "vi": "Chỉ các dòng chọn lọc. Hãy kiểm tra ánh xạ đầy đủ trong SEMI E42.1 và E5 trước khi triển khai."
+  },
+  "tabs": [
+    "overview",
+    "e42map",
+    "e42data",
+    "e42rules",
+    "quiz"
+  ],
+  "overview": {
+    "en": "E42.1 says how each recipe management service is sent as SECS-II, which data item carries each parameter, and which messages share a stream and function.",
+    "vi": "E42.1 quy định mỗi dịch vụ quản lý recipe được gửi dưới dạng SECS-II như thế nào, data item nào mang tham số nào, và những thông điệp nào dùng chung stream và function."
+  },
+  "analogy": {
+    "en": "E42 is the list of what a recipe system must do. E42.1 is the dictionary that says which SECS-II word to use for each action.",
+    "vi": "E42 là danh sách những gì hệ thống recipe phải làm. E42.1 là từ điển cho biết dùng từ SECS-II nào cho mỗi hành động."
+  },
+  "lessons": [
+    {
+      "id": "e421-status",
+      "title": {
+        "en": "1. Status and purpose: the SECS-II mapping",
+        "vi": "1. Trạng thái và mục đích: ánh xạ SECS-II"
+      },
+      "body": {
+        "en": "<p>E42.1 (1996, revised 2004) maps the RMS services and data to <b>SECS-II</b> streams, functions and data items, so recipe management can be carried over the SECS-II protocol. It is <b>Inactive</b> but still valid for use. Its only content is the mapping; the concepts and behavior stay in E42.</p>",
+        "vi": "<p>E42.1 (1996, sửa đổi 2004) ánh xạ các dịch vụ và dữ liệu RMS sang <b>stream, function và data item</b> của SECS-II, để quản lý recipe có thể truyền qua giao thức SECS-II. Tiêu chuẩn ở trạng thái <b>Inactive</b> nhưng vẫn có hiệu lực sử dụng. Nội dung duy nhất của nó là ánh xạ; khái niệm và hành vi vẫn nằm ở E42.</p>"
+      }
+    },
+    {
+      "id": "e421-rules",
+      "title": {
+        "en": "2. Mapping rules",
+        "vi": "2. Quy tắc ánh xạ"
+      },
+      "body": {
+        "en": "<p>Requests and notifications map to <b>odd</b> (primary) SECS-II functions, and the response to the even (secondary) function. Several RMS services share a stream and function, and a data item tells them apart: RMNCreateNS and RMNDeleteNS both use S15,F3/F4; RMNCreate and RMNUpdate both use S15,F13/F14; RMNCopy and RMNRename both use S15,F19/F20. The notifications RMNComplete, RMEComplete, RMEChange, RMDComplete and RMDNotify all use S6,F25/F26.</p>",
+        "vi": "<p>Yêu cầu và thông báo ánh xạ sang các function <b>lẻ</b> (chính) của SECS-II, còn phản hồi sang function <b>chẵn</b> (phụ). Nhiều dịch vụ RMS dùng chung một stream và function, và một data item phân biệt chúng: RMNCreateNS và RMNDeleteNS đều dùng S15,F3/F4; RMNCreate và RMNUpdate đều dùng S15,F13/F14; RMNCopy và RMNRename đều dùng S15,F19/F20. Các thông báo RMNComplete, RMEComplete, RMEChange, RMDComplete và RMDNotify đều dùng S6,F25/F26.</p>"
+      }
+    },
+    {
+      "id": "e421-params",
+      "title": {
+        "en": "3. Parameters to data items",
+        "vi": "3. Tham số đến data item"
+      },
+      "body": {
+        "en": "<p>Each RMS parameter maps to a SECS-II data item. Many use names in capital letters such as RCPSECCODE, RCPDESCLTH, RCPBODY, RCPNAME, RCPVERS, RCPID and ERRCODE. Some items are fixed values, such as the section name 'Body' or 'Generic' and the description name 'BodyDesc' or 'REAttrDesc'. Attribute names go in ATTRID, and the change-control code goes in CHGCODE.</p>",
+        "vi": "<p>Mỗi tham số RMS ánh xạ sang một data item SECS-II. Nhiều tên viết hoa như RCPSECCODE, RCPDESCLTH, RCPBODY, RCPNAME, RCPVERS, RCPID và ERRCODE. Một số item là giá trị cố định, như tên phần 'Body' hoặc 'Generic' và tên mô tả 'BodyDesc' hoặc 'REAttrDesc'. Tên thuộc tính đặt trong ATTRID, và mã kiểm soát thay đổi đặt trong CHGCODE.</p>"
+      }
+    },
+    {
+      "id": "e421-use",
+      "title": {
+        "en": "4. Using the mapping",
+        "vi": "4. Sử dụng ánh xạ"
+      },
+      "body": {
+        "en": "<p>To build an implementation, look up each RMS message in the mapping table to find its stream and function, then build the data items from the parameter table. The mapping is independent of the implementation's internal design, so any SECS-II host and equipment that follow it can exchange recipes. Check the full tables in E42.1, since the lists here are summaries.</p>",
+        "vi": "<p>Để xây dựng triển khai, tra từng thông điệp RMS trong bảng ánh xạ để tìm stream và function, rồi tạo các data item từ bảng tham số. Ánh xạ không phụ thuộc thiết kế nội bộ, nên mọi host và thiết bị SECS-II tuân theo đều có thể trao đổi recipe. Hãy xem bảng đầy đủ trong E42.1, vì danh sách ở đây là bản tóm tắt.</p>"
+      }
+    }
+  ],
+  "stateModels": [],
+  "tables": [
+    {
+      "tab": "e42map",
+      "title": {
+        "en": "Services to SECS-II (selected from Table 1)",
+        "vi": "Dịch vụ sang SECS-II (chọn lọc từ Bảng 1)"
+      },
+      "head": [
+        {
+          "en": "RMS service",
+          "vi": "Dịch vụ RMS"
+        },
+        {
+          "en": "Stream, function",
+          "vi": "Stream, function"
+        },
+        {
+          "en": "SECS-II name",
+          "vi": "Tên SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "RMNCreateNS / RMNDeleteNS",
+            "vi": "RMNCreateNS / RMNDeleteNS"
+          },
+          {
+            "en": "S15,F3/F4",
+            "vi": "S15,F3/F4"
+          },
+          {
+            "en": "Recipe Namespace Action Request/Acknowledge",
+            "vi": "Recipe Namespace Action Request/Acknowledge"
+          }
+        ],
+        [
+          {
+            "en": "RMNRenameNS",
+            "vi": "RMNRenameNS"
+          },
+          {
+            "en": "S15,F5/F6",
+            "vi": "S15,F5/F6"
+          },
+          {
+            "en": "Recipe Namespace Rename Request/Acknowledge",
+            "vi": "Recipe Namespace Rename Request/Acknowledge"
+          }
+        ],
+        [
+          {
+            "en": "RMNSpaceInquire",
+            "vi": "RMNSpaceInquire"
+          },
+          {
+            "en": "S15,F7/F8",
+            "vi": "S15,F7/F8"
+          },
+          {
+            "en": "Recipe Space Request/Data",
+            "vi": "Recipe Space Request/Data"
+          }
+        ],
+        [
+          {
+            "en": "RMNRcpStatInquire",
+            "vi": "RMNRcpStatInquire"
+          },
+          {
+            "en": "S15,F9/F10",
+            "vi": "S15,F9/F10"
+          },
+          {
+            "en": "Recipe Status Request/Data",
+            "vi": "Recipe Status Request/Data"
+          }
+        ],
+        [
+          {
+            "en": "RMNVersionInquire",
+            "vi": "RMNVersionInquire"
+          },
+          {
+            "en": "S15,F11/F12",
+            "vi": "S15,F11/F12"
+          },
+          {
+            "en": "Recipe Version Request/Data",
+            "vi": "Recipe Version Request/Data"
+          }
+        ],
+        [
+          {
+            "en": "RMNCreate / RMNUpdate",
+            "vi": "RMNCreate / RMNUpdate"
+          },
+          {
+            "en": "S15,F13/F14",
+            "vi": "S15,F13/F14"
+          },
+          {
+            "en": "Recipe Create Request/Acknowledge",
+            "vi": "Recipe Create Request/Acknowledge"
+          }
+        ],
+        [
+          {
+            "en": "RMNStore",
+            "vi": "RMNStore"
+          },
+          {
+            "en": "S15,F15/F16",
+            "vi": "S15,F15/F16"
+          },
+          {
+            "en": "Recipe Store Request/Acknowledge",
+            "vi": "Recipe Store Request/Acknowledge"
+          }
+        ],
+        [
+          {
+            "en": "RMNRetrieve",
+            "vi": "RMNRetrieve"
+          },
+          {
+            "en": "S15,F17/F18",
+            "vi": "S15,F17/F18"
+          },
+          {
+            "en": "Recipe Retrieve Request/Data",
+            "vi": "Recipe Retrieve Request/Data"
+          }
+        ],
+        [
+          {
+            "en": "RMNCopy / RMNRename",
+            "vi": "RMNCopy / RMNRename"
+          },
+          {
+            "en": "S15,F19/F20",
+            "vi": "S15,F19/F20"
+          },
+          {
+            "en": "Recipe Rename Request/Acknowledge",
+            "vi": "Recipe Rename Request/Acknowledge"
+          }
+        ],
+        [
+          {
+            "en": "RMNAction",
+            "vi": "RMNAction"
+          },
+          {
+            "en": "S15,F21/F22",
+            "vi": "S15,F21/F22"
+          },
+          {
+            "en": "Recipe Action Request/Acknowledge",
+            "vi": "Recipe Action Request/Acknowledge"
+          }
+        ],
+        [
+          {
+            "en": "RMNGetDescriptor / RMEGetDescriptor",
+            "vi": "RMNGetDescriptor / RMEGetDescriptor"
+          },
+          {
+            "en": "S15,F23/F24",
+            "vi": "S15,F23/F24"
+          },
+          {
+            "en": "Recipe Descriptor Request/Data",
+            "vi": "Recipe Descriptor Request/Data"
+          }
+        ],
+        [
+          {
+            "en": "RMNVarPar",
+            "vi": "RMNVarPar"
+          },
+          {
+            "en": "S15,F25/F26",
+            "vi": "S15,F25/F26"
+          },
+          {
+            "en": "Recipe Parameter Update Request/Acknowledge",
+            "vi": "Recipe Parameter Update Request/Acknowledge"
+          }
+        ],
+        [
+          {
+            "en": "RMEDnldVer",
+            "vi": "RMEDnldVer"
+          },
+          {
+            "en": "S15,F27/F28",
+            "vi": "S15,F27/F28"
+          },
+          {
+            "en": "Recipe Download",
+            "vi": "Recipe Download"
+          }
+        ],
+        [
+          {
+            "en": "RMEVerify",
+            "vi": "RMEVerify"
+          },
+          {
+            "en": "S15,F29/F30",
+            "vi": "S15,F29/F30"
+          },
+          {
+            "en": "Recipe Verify",
+            "vi": "Recipe Verify"
+          }
+        ],
+        [
+          {
+            "en": "RMEUpload",
+            "vi": "RMEUpload"
+          },
+          {
+            "en": "S15,F31/F32",
+            "vi": "S15,F31/F32"
+          },
+          {
+            "en": "Recipe Upload",
+            "vi": "Recipe Upload"
+          }
+        ],
+        [
+          {
+            "en": "RMESelect",
+            "vi": "RMESelect"
+          },
+          {
+            "en": "S15,F33/F34",
+            "vi": "S15,F33/F34"
+          },
+          {
+            "en": "Recipe Select Request/Acknowledge",
+            "vi": "Recipe Select Request/Acknowledge"
+          }
+        ],
+        [
+          {
+            "en": "RMEDelete",
+            "vi": "RMEDelete"
+          },
+          {
+            "en": "S15,F35/F36",
+            "vi": "S15,F35/F36"
+          },
+          {
+            "en": "Recipe Delete Request/Acknowledge",
+            "vi": "Recipe Delete Request/Acknowledge"
+          }
+        ],
+        [
+          {
+            "en": "RMDSegChange",
+            "vi": "RMDSegChange"
+          },
+          {
+            "en": "S15,F45/F46",
+            "vi": "S15,F45/F46"
+          },
+          {
+            "en": "DRNS Manager Segment Change Approval Request/Grant",
+            "vi": "DRNS Manager Segment Change Approval Request/Grant"
+          }
+        ],
+        [
+          {
+            "en": "RMDRebuild",
+            "vi": "RMDRebuild"
+          },
+          {
+            "en": "S15,F47/F48",
+            "vi": "S15,F47/F48"
+          },
+          {
+            "en": "DRNS Manager Rebuild Request/Acknowledge",
+            "vi": "DRNS Manager Rebuild Request/Acknowledge"
+          }
+        ],
+        [
+          {
+            "en": "RMNComplete, RMEComplete, RMEChange, RMDComplete, RMDNotify",
+            "vi": "RMNComplete, RMEComplete, RMEChange, RMDComplete, RMDNotify"
+          },
+          {
+            "en": "S6,F25/F26",
+            "vi": "S6,F25/F26"
+          },
+          {
+            "en": "Notification Report Send",
+            "vi": "Notification Report Send"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "e42data",
+      "title": {
+        "en": "Parameters to data items (selected from Table 2)",
+        "vi": "Tham số đến data item (chọn lọc từ Bảng 2)"
+      },
+      "head": [
+        {
+          "en": "RMS parameter",
+          "vi": "Tham số RMS"
+        },
+        {
+          "en": "SECS-II data item",
+          "vi": "Data item SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "ErrorCode",
+            "vi": "ErrorCode"
+          },
+          {
+            "en": "ERRCODE",
+            "vi": "ERRCODE"
+          }
+        ],
+        [
+          {
+            "en": "ErrorText",
+            "vi": "ErrorText"
+          },
+          {
+            "en": "ERRTEXT",
+            "vi": "ERRTEXT"
+          }
+        ],
+        [
+          {
+            "en": "LinkID",
+            "vi": "LinkID"
+          },
+          {
+            "en": "LINKID",
+            "vi": "LINKID"
+          }
+        ],
+        [
+          {
+            "en": "NSAck / REAck",
+            "vi": "NSAck / REAck"
+          },
+          {
+            "en": "RMACK",
+            "vi": "RMACK"
+          }
+        ],
+        [
+          {
+            "en": "RcpClass",
+            "vi": "RcpClass"
+          },
+          {
+            "en": "RCPCLASS",
+            "vi": "RCPCLASS"
+          }
+        ],
+        [
+          {
+            "en": "RcpName",
+            "vi": "RcpName"
+          },
+          {
+            "en": "RCPNAME",
+            "vi": "RCPNAME"
+          }
+        ],
+        [
+          {
+            "en": "RcpVersion",
+            "vi": "RcpVersion"
+          },
+          {
+            "en": "RCPVERS",
+            "vi": "RCPVERS"
+          }
+        ],
+        [
+          {
+            "en": "RMAction",
+            "vi": "RMAction"
+          },
+          {
+            "en": "RCPCMD",
+            "vi": "RCPCMD"
+          }
+        ],
+        [
+          {
+            "en": "RMAgent",
+            "vi": "RMAgent"
+          },
+          {
+            "en": "AGENT",
+            "vi": "AGENT"
+          }
+        ],
+        [
+          {
+            "en": "RMChangeStatus",
+            "vi": "RMChangeStatus"
+          },
+          {
+            "en": "RMCHGSTAT",
+            "vi": "RMCHGSTAT"
+          }
+        ],
+        [
+          {
+            "en": "RMNewNS",
+            "vi": "RMNewNS"
+          },
+          {
+            "en": "RMNEWNS",
+            "vi": "RMNEWNS"
+          }
+        ],
+        [
+          {
+            "en": "RMNSSpec",
+            "vi": "RMNSSpec"
+          },
+          {
+            "en": "RMNSSPEC",
+            "vi": "RMNSSPEC"
+          }
+        ],
+        [
+          {
+            "en": "RMOpID",
+            "vi": "RMOpID"
+          },
+          {
+            "en": "OPID",
+            "vi": "OPID"
+          }
+        ],
+        [
+          {
+            "en": "RMRcpID / RcpDerivedID",
+            "vi": "RMRcpID / RcpDerivedID"
+          },
+          {
+            "en": "RCPID",
+            "vi": "RCPID"
+          }
+        ],
+        [
+          {
+            "en": "RMRcpSpec",
+            "vi": "RMRcpSpec"
+          },
+          {
+            "en": "RCPSPEC",
+            "vi": "RCPSPEC"
+          }
+        ],
+        [
+          {
+            "en": "RMRcpStat",
+            "vi": "RMRcpStat"
+          },
+          {
+            "en": "RCPSTAT",
+            "vi": "RCPSTAT"
+          }
+        ],
+        [
+          {
+            "en": "RMSpace",
+            "vi": "RMSpace"
+          },
+          {
+            "en": "RMSPACE",
+            "vi": "RMSPACE"
+          }
+        ],
+        [
+          {
+            "en": "RMSectionsCode",
+            "vi": "RMSectionsCode"
+          },
+          {
+            "en": "RCPSECCODE",
+            "vi": "RCPSECCODE"
+          }
+        ],
+        [
+          {
+            "en": "RMParamName",
+            "vi": "RMParamName"
+          },
+          {
+            "en": "RCPPARNM",
+            "vi": "RCPPARNM"
+          }
+        ],
+        [
+          {
+            "en": "RMParamSetting",
+            "vi": "RMParamSetting"
+          },
+          {
+            "en": "RCPPARVAL",
+            "vi": "RCPPARVAL"
+          }
+        ],
+        [
+          {
+            "en": "BodyData",
+            "vi": "BodyData"
+          },
+          {
+            "en": "RCPBODY",
+            "vi": "RCPBODY"
+          }
+        ],
+        [
+          {
+            "en": "AttrName",
+            "vi": "AttrName"
+          },
+          {
+            "en": "ATTRID",
+            "vi": "ATTRID"
+          }
+        ],
+        [
+          {
+            "en": "REChangeStatus",
+            "vi": "REChangeStatus"
+          },
+          {
+            "en": "CHGCODE",
+            "vi": "CHGCODE"
+          }
+        ],
+        [
+          {
+            "en": "REOpID",
+            "vi": "REOpID"
+          },
+          {
+            "en": "OPID",
+            "vi": "OPID"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "e42rules",
+      "title": {
+        "en": "Message grouping rules",
+        "vi": "Quy tắc nhóm thông điệp"
+      },
+      "head": [
+        {
+          "en": "Rule",
+          "vi": "Quy tắc"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Request / response pairs",
+            "vi": "Request / response pairs"
+          },
+          {
+            "en": "Requests on odd functions; responses on the following even function",
+            "vi": "Yêu cầu trên function lẻ; phản hồi trên function chẵn kế tiếp"
+          }
+        ],
+        [
+          {
+            "en": "Shared stream and function",
+            "vi": "Shared stream and function"
+          },
+          {
+            "en": "A data item distinguishes services that share one function",
+            "vi": "Một data item phân biệt các dịch vụ dùng chung một function"
+          }
+        ],
+        [
+          {
+            "en": "Completion notifications",
+            "vi": "Completion notifications"
+          },
+          {
+            "en": "One S6,F25/F26 notification reports completion of an action",
+            "vi": "Một thông báo S6,F25/F26 báo hoàn tất một hành động"
+          }
+        ]
+      ]
+    }
+  ],
+  "capabilities": [],
+  "quiz": [
+    {
+      "q": {
+        "en": "Which SECS-II stream and function carry RMNCreate and RMNUpdate?",
+        "vi": "Stream và function SECS-II nào mang RMNCreate và RMNUpdate?"
+      },
+      "options": {
+        "en": [
+          "S15,F13/F14",
+          "S15,F3/F4",
+          "S15,F19/F20",
+          "S6,F25/F26"
+        ],
+        "vi": [
+          "S15,F13/F14",
+          "S15,F3/F4",
+          "S15,F19/F20",
+          "S6,F25/F26"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Both services share S15,F13/F14 and are told apart by a data item.",
+        "vi": "Cả hai dịch vụ dùng chung S15,F13/F14 và được phân biệt bởi một data item."
+      }
+    },
+    {
+      "q": {
+        "en": "Which function type do responses use?",
+        "vi": "Phản hồi dùng loại function nào?"
+      },
+      "options": {
+        "en": [
+          "Even (secondary) functions",
+          "Odd (primary) functions",
+          "Both odd and even",
+          "Notifications only"
+        ],
+        "vi": [
+          "Function chẵn (phụ)",
+          "Function lẻ (chính)",
+          "Cả lẻ và chẵn",
+          "Chỉ thông báo"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Requests and notifications use odd functions; responses use the even function.",
+        "vi": "Yêu cầu và thông báo dùng function lẻ; phản hồi dùng function chẵn."
+      }
+    },
+    {
+      "q": {
+        "en": "Which data item carries the recipe ID (RMRcpID)?",
+        "vi": "Data item nào mang ID recipe (RMRcpID)?"
+      },
+      "options": {
+        "en": [
+          "RCPID",
+          "ERRCODE",
+          "CHGCODE",
+          "RMACK"
+        ],
+        "vi": [
+          "RCPID",
+          "ERRCODE",
+          "CHGCODE",
+          "RMACK"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "RMRcpID and RcpDerivedID map to RCPID.",
+        "vi": "RMRcpID và RcpDerivedID ánh xạ sang RCPID."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "S15",
+        "vi": "S15"
+      },
+      "def": {
+        "en": "The SECS-II stream used for recipe namespace and executor services.",
+        "vi": "Stream SECS-II dùng cho dịch vụ recipe namespace và executor."
+      }
+    },
+    {
+      "term": {
+        "en": "S6,F25",
+        "vi": "S6,F25"
+      },
+      "def": {
+        "en": "The notification function used for RMNComplete, RMEChange and similar messages.",
+        "vi": "Function thông báo dùng cho RMNComplete, RMEChange và các thông điệp tương tự."
+      }
+    },
+    {
+      "term": {
+        "en": "RCPBODY",
+        "vi": "RCPBODY"
+      },
+      "def": {
+        "en": "The data item that carries a recipe body.",
+        "vi": "Data item mang phần thân recipe."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e421-e42",
+      "name": {
+        "en": "SEMI E42 (parent)",
+        "vi": "SEMI E42 (chuẩn cha)"
+      },
+      "desc": {
+        "en": "The services and concepts this mapping implements.",
+        "vi": "Các dịch vụ và khái niệm mà ánh xạ này triển khai."
+      }
+    },
+    {
+      "id": "related-e421-e5",
+      "name": {
+        "en": "SEMI E5 (SECS-II)",
+        "vi": "SEMI E5 (SECS-II)"
+      },
+      "desc": {
+        "en": "Defines the streams, functions and data items used here.",
+        "vi": "Định nghĩa stream, function và data item dùng ở đây."
+      }
+    }
+  ]
+}

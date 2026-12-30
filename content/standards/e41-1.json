@@ -1,0 +1,468 @@
+{
+  "_readme": "Nội dung SEMI E41.1 (ánh xạ SECS-II cho Exception Management). Tiêu chuẩn đang Inactive (vẫn có hiệu lực sử dụng). Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng.",
+  "id": "e41-1",
+  "code": "E41.1",
+  "name": {
+    "en": "E41.1 · SECS-II support for exception management",
+    "vi": "E41.1 · Hỗ trợ SECS-II cho quản lý ngoại lệ"
+  },
+  "revision": {
+    "en": "E41.1-0996 (Inactive status; still valid for use). Parent: E41.",
+    "vi": "E41.1-0996 (trạng thái Inactive; vẫn có hiệu lực sử dụng). Chuẩn cha: E41."
+  },
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. Check SEMI E41.1 and E5 before implementing.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Hãy kiểm tra SEMI E41.1 và E5 trước khi triển khai."
+  },
+  "tabs": [
+    "overview",
+    "e41msg",
+    "e41data",
+    "e41impl",
+    "quiz"
+  ],
+  "overview": {
+    "en": "E41.1 says how each exception management message is sent as SECS-II (stream 5), which data item carries each parameter, and how the exception objects are read and written through object services.",
+    "vi": "E41.1 quy định mỗi thông điệp quản lý ngoại lệ được gửi dưới dạng SECS-II (stream 5) như thế nào, data item nào mang tham số nào, và các đối tượng exception được đọc và ghi qua dịch vụ đối tượng ra sao."
+  },
+  "analogy": {
+    "en": "E41 is the list of what must be said about an exception. E41.1 is the phrasebook that says which SECS-II words to use for each message.",
+    "vi": "E41 là danh sách những điều cần nói về một ngoại lệ. E41.1 là sổ tay cụm từ cho biết dùng từ SECS-II nào cho mỗi thông điệp."
+  },
+  "lessons": [
+    {
+      "id": "e411-status",
+      "title": {
+        "en": "1. Status and purpose: the SECS-II mapping",
+        "vi": "1. Trạng thái và mục đích: ánh xạ SECS-II"
+      },
+      "body": {
+        "en": "<p>E41.1 (1996) is the adjunct that maps the E41 services and data onto <b>SECS-II</b> streams, functions and data items. It is the standard way to carry exception management over SECS-II. It is also <b>Inactive</b> but still valid for use, and its only normative content is the mapping.</p>",
+        "vi": "<p>E41.1 (1996) là tiêu chuẩn bổ trợ ánh xạ các dịch vụ và dữ liệu E41 sang các <b>stream, function và data item</b> của SECS-II. Đây là cách chuẩn để mang quản lý ngoại lệ qua SECS-II. Tiêu chuẩn cũng đang <b>Inactive</b> nhưng vẫn có hiệu lực sử dụng, và nội dung ràng buộc duy nhất của nó là ánh xạ.</p>"
+      }
+    },
+    {
+      "id": "e411-messages",
+      "title": {
+        "en": "2. Messages to SECS-II streams and functions",
+        "vi": "2. Thông điệp đến stream và function SECS-II"
+      },
+      "body": {
+        "en": "<p>Each E41 service becomes a pair of SECS-II messages in <b>stream 5</b> (alarm and exception reports). EXPost is S5F9 (notify) with S5F10 (confirm). EXCleared is S5F11/S5F12. EXRecover is the request S5F13 with acknowledge S5F14. EXRecoveryComplete is S5F15/S5F16. EXRecoveryAbort is S5F17 with S5F18. The notifications expect a confirmation message from the receiver; the requests expect their specific reply.</p>",
+        "vi": "<p>Mỗi dịch vụ E41 thành một cặp thông điệp SECS-II trong <b>stream 5</b> (báo cáo alarm và ngoại lệ). EXPost là S5F9 (thông báo) với S5F10 (xác nhận). EXCleared là S5F11/S5F12. EXRecover là yêu cầu S5F13 với phản hồi S5F14. EXRecoveryComplete là S5F15/S5F16. EXRecoveryAbort là S5F17 với S5F18. Thông báo nhận xác nhận từ bên nhận; yêu cầu nhận đúng phản hồi tương ứng.</p>"
+      }
+    },
+    {
+      "id": "e411-data",
+      "title": {
+        "en": "3. Parameters to SECS-II data items",
+        "vi": "3. Tham số đến data item SECS-II"
+      },
+      "body": {
+        "en": "<p>Each parameter of the E41 dictionary gets a SECS-II data item name. For example ErrorCode is ERRCODE, ErrorText is ERRTEXT, EXAck is ACKA, EXEnabled is EXENABLED, EXID is EXID, EXMessage is EXMESSAGE, EXRecovery is EXRECVRA, EXState is EXSTATE, EXType is EXTYPE and Timestamp is TIMESTAMP. The mapping table below lists them all.</p>",
+        "vi": "<p>Mỗi tham số trong từ điển E41 có một tên data item SECS-II. Ví dụ ErrorCode là ERRCODE, ErrorText là ERRTEXT, EXAck là ACKA, EXEnabled là EXENABLED, EXID là EXID, EXMessage là EXMESSAGE, EXRecovery là EXRECVRA, EXState là EXSTATE, EXType là EXTYPE và Timestamp là TIMESTAMP. Bảng ánh xạ bên dưới liệt kê đầy đủ.</p>"
+      }
+    },
+    {
+      "id": "e411-objects",
+      "title": {
+        "en": "4. Access through object services",
+        "vi": "4. Truy cập qua dịch vụ đối tượng"
+      },
+      "body": {
+        "en": "<p>The exception objects are persistent, and an implementation that supports object services gives access to all the attributes of the Exception object. Every implementation must use the object service <b>GetAttr</b> and <b>SetAttr</b> to read or write <b>EXENABLED</b> and to read <b>EXSTATE</b>. EXSTATE is read-only: a decision authority can see the state but cannot write it.</p>",
+        "vi": "<p>Các đối tượng exception là bền vững, và một triển khai hỗ trợ dịch vụ đối tượng cho phép truy cập mọi thuộc tính của đối tượng Exception. Mọi triển khai phải dùng dịch vụ đối tượng <b>GetAttr</b> và <b>SetAttr</b> để đọc hoặc ghi <b>EXENABLED</b> và đọc <b>EXSTATE</b>. EXSTATE chỉ đọc: decision authority có thể xem trạng thái nhưng không ghi được.</p>"
+      }
+    }
+  ],
+  "stateModels": [],
+  "tables": [
+    {
+      "tab": "e41msg",
+      "title": {
+        "en": "Service to SECS-II message (Table 1)",
+        "vi": "Dịch vụ đến thông điệp SECS-II (Bảng 1)"
+      },
+      "head": [
+        {
+          "en": "Service message",
+          "vi": "Thông điệp dịch vụ"
+        },
+        {
+          "en": "Stream, function",
+          "vi": "Stream, function"
+        },
+        {
+          "en": "SECS-II name",
+          "vi": "Tên SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "EXPost Notify",
+            "vi": "EXPost Notify"
+          },
+          {
+            "en": "S5F9, F10",
+            "vi": "S5F9, F10"
+          },
+          {
+            "en": "Exception Post Notify/Confirm",
+            "vi": "Exception Post Notify/Confirm"
+          }
+        ],
+        [
+          {
+            "en": "EXCleared Notify",
+            "vi": "EXCleared Notify"
+          },
+          {
+            "en": "S5F11, F12",
+            "vi": "S5F11, F12"
+          },
+          {
+            "en": "Exception Clear Notify/Confirm",
+            "vi": "Exception Clear Notify/Confirm"
+          }
+        ],
+        [
+          {
+            "en": "EXRecover Request",
+            "vi": "EXRecover Request"
+          },
+          {
+            "en": "S5F13, F14",
+            "vi": "S5F13, F14"
+          },
+          {
+            "en": "Exception Recover Request/Acknowledge",
+            "vi": "Exception Recover Request/Acknowledge"
+          }
+        ],
+        [
+          {
+            "en": "EXRecoveryComplete Notify",
+            "vi": "EXRecoveryComplete Notify"
+          },
+          {
+            "en": "S5F15, F16",
+            "vi": "S5F15, F16"
+          },
+          {
+            "en": "Exception Recovery Complete Notify/Confirm",
+            "vi": "Exception Recovery Complete Notify/Confirm"
+          }
+        ],
+        [
+          {
+            "en": "EXRecoveryAbort Request",
+            "vi": "EXRecoveryAbort Request"
+          },
+          {
+            "en": "S5F17, F18",
+            "vi": "S5F17, F18"
+          },
+          {
+            "en": "Exception Recovery Abort Request/Acknowledge",
+            "vi": "Exception Recovery Abort Request/Acknowledge"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "e41data",
+      "title": {
+        "en": "Parameter to SECS-II data item (Table 2)",
+        "vi": "Tham số đến data item SECS-II (Bảng 2)"
+      },
+      "head": [
+        {
+          "en": "Parameter",
+          "vi": "Tham số"
+        },
+        {
+          "en": "SECS-II data item",
+          "vi": "Data item SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "ErrorCode",
+            "vi": "ErrorCode"
+          },
+          {
+            "en": "ERRCODE",
+            "vi": "ERRCODE"
+          }
+        ],
+        [
+          {
+            "en": "ErrorText",
+            "vi": "ErrorText"
+          },
+          {
+            "en": "ERRTEXT",
+            "vi": "ERRTEXT"
+          }
+        ],
+        [
+          {
+            "en": "EXAck",
+            "vi": "EXAck"
+          },
+          {
+            "en": "ACKA",
+            "vi": "ACKA"
+          }
+        ],
+        [
+          {
+            "en": "EXEnabled",
+            "vi": "EXEnabled"
+          },
+          {
+            "en": "EXENABLED",
+            "vi": "EXENABLED"
+          }
+        ],
+        [
+          {
+            "en": "EXID",
+            "vi": "EXID"
+          },
+          {
+            "en": "EXID",
+            "vi": "EXID"
+          }
+        ],
+        [
+          {
+            "en": "EXMessage",
+            "vi": "EXMessage"
+          },
+          {
+            "en": "EXMESSAGE",
+            "vi": "EXMESSAGE"
+          }
+        ],
+        [
+          {
+            "en": "EXRecovery",
+            "vi": "EXRecovery"
+          },
+          {
+            "en": "EXRECVRA",
+            "vi": "EXRECVRA"
+          }
+        ],
+        [
+          {
+            "en": "EXState",
+            "vi": "EXState"
+          },
+          {
+            "en": "EXSTATE",
+            "vi": "EXSTATE"
+          }
+        ],
+        [
+          {
+            "en": "EXType",
+            "vi": "EXType"
+          },
+          {
+            "en": "EXTYPE",
+            "vi": "EXTYPE"
+          }
+        ],
+        [
+          {
+            "en": "Timestamp",
+            "vi": "Timestamp"
+          },
+          {
+            "en": "TIMESTAMP",
+            "vi": "TIMESTAMP"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "e41impl",
+      "title": {
+        "en": "Object access rules",
+        "vi": "Quy tắc truy cập đối tượng"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "Access by object services",
+          "vi": "Truy cập qua dịch vụ đối tượng"
+        },
+        {
+          "en": "Rule",
+          "vi": "Quy tắc"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "EXENABLED",
+            "vi": "EXENABLED"
+          },
+          {
+            "en": "GetAttr and SetAttr",
+            "vi": "GetAttr và SetAttr"
+          },
+          {
+            "en": "Read and write",
+            "vi": "Đọc và ghi"
+          }
+        ],
+        [
+          {
+            "en": "EXSTATE",
+            "vi": "EXSTATE"
+          },
+          {
+            "en": "GetAttr",
+            "vi": "GetAttr"
+          },
+          {
+            "en": "Read-only (note 1)",
+            "vi": "Chỉ đọc (chú thích 1)"
+          }
+        ]
+      ]
+    }
+  ],
+  "capabilities": [],
+  "quiz": [
+    {
+      "q": {
+        "en": "Which message notifies a post, and which confirms it?",
+        "vi": "Thông điệp nào thông báo posting, và cái nào xác nhận?"
+      },
+      "options": {
+        "en": [
+          "S5F9 and S5F10",
+          "S5F11 and S5F12",
+          "S5F13 and S5F14",
+          "S6F11 and S6F12"
+        ],
+        "vi": [
+          "S5F9 và S5F10",
+          "S5F11 và S5F12",
+          "S5F13 và S5F14",
+          "S6F11 và S6F12"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "EXPost is mapped to S5F9 (notify) and S5F10 (confirm).",
+        "vi": "EXPost ánh xạ sang S5F9 (thông báo) và S5F10 (xác nhận)."
+      }
+    },
+    {
+      "q": {
+        "en": "Which SECS-II message is the acknowledge of EXRecover?",
+        "vi": "Thông điệp SECS-II nào là phản hồi của EXRecover?"
+      },
+      "options": {
+        "en": [
+          "S5F14",
+          "S5F13",
+          "S5F15",
+          "S5F18"
+        ],
+        "vi": [
+          "S5F14",
+          "S5F13",
+          "S5F15",
+          "S5F18"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "EXRecover is the request S5F13 and its acknowledge is S5F14.",
+        "vi": "EXRecover là yêu cầu S5F13 và phản hồi là S5F14."
+      }
+    },
+    {
+      "q": {
+        "en": "Which exception attribute is read-only over object services?",
+        "vi": "Thuộc tính exception nào chỉ đọc qua dịch vụ đối tượng?"
+      },
+      "options": {
+        "en": [
+          "EXSTATE",
+          "EXENABLED",
+          "EXID is writable",
+          "EXRECVRA is writable"
+        ],
+        "vi": [
+          "EXSTATE",
+          "EXENABLED",
+          "EXID có thể ghi",
+          "EXRECVRA có thể ghi"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "EXSTATE is read-only (note 1); EXENABLED is the writable one.",
+        "vi": "EXSTATE chỉ đọc (chú thích 1); EXENABLED là thuộc tính ghi được."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "Stream 5",
+        "vi": "Stream 5"
+      },
+      "def": {
+        "en": "The SECS-II stream used for alarm and exception reports in this mapping.",
+        "vi": "Stream SECS-II dùng cho báo cáo alarm và ngoại lệ trong ánh xạ này."
+      }
+    },
+    {
+      "term": {
+        "en": "GetAttr / SetAttr",
+        "vi": "GetAttr / SetAttr"
+      },
+      "def": {
+        "en": "Object services used to read and write EXENABLED and EXSTATE.",
+        "vi": "Dịch vụ đối tượng dùng để đọc và ghi EXENABLED và EXSTATE."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e411-e41",
+      "name": {
+        "en": "SEMI E41 (parent)",
+        "vi": "SEMI E41 (chuẩn cha)"
+      },
+      "desc": {
+        "en": "The services and state model this mapping implements.",
+        "vi": "Các dịch vụ và mô hình trạng thái mà ánh xạ này triển khai."
+      }
+    },
+    {
+      "id": "related-e411-e5",
+      "name": {
+        "en": "SEMI E5 (SECS-II)",
+        "vi": "SEMI E5 (SECS-II)"
+      },
+      "desc": {
+        "en": "Defines the stream and function formats used here.",
+        "vi": "Định nghĩa định dạng stream và function dùng ở đây."
+      }
+    }
+  ]
+}

@@ -1,0 +1,593 @@
+{
+  "_readme": "Nội dung SEMI E36 (Semiconductor Equipment Manufacturing Information Tagging). Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng, không thay thế tài liệu SEMI gốc. Tiêu chuẩn đang Inactive (vẫn có hiệu lực sử dụng). E36 gốc không có sơ đồ; sơ đồ được vẽ ở E36.1.",
+  "id": "e36",
+  "code": "E36",
+  "name": {
+    "en": "E36 · Equipment Information Tagging",
+    "vi": "E36 · Gắn thẻ thông tin thiết bị"
+  },
+  "revision": {
+    "en": "E36-0704 (Inactive status; still valid for use). Companion: E36.1 (Tag Library).",
+    "vi": "E36-0704 (trạng thái Inactive; vẫn có hiệu lực sử dụng). Chuẩn con: E36.1 (Tag Library)."
+  },
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. Check the SEMI E36 document before relying on any detail in a real project.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Hãy kiểm tra tài liệu SEMI E36 trước khi dùng bất kỳ chi tiết nào trong dự án thật."
+  },
+  "tabs": [
+    "overview",
+    "scope",
+    "design",
+    "conformance",
+    "quiz"
+  ],
+  "overview": {
+    "en": "E36 is a markup standard for equipment documentation. It says how to tag manuals, procedures and other information with elements and attributes, using SGML and XML, so the same content can be exchanged, searched, printed and reused without losing meaning.",
+    "vi": "E36 là tiêu chuẩn markup cho tài liệu thiết bị. Nó quy định cách gắn thẻ sổ tay, quy trình và thông tin khác bằng element và thuộc tính, dùng SGML và XML, để cùng một nội dung có thể trao đổi, tìm kiếm, in và tái sử dụng mà không mất ý nghĩa."
+  },
+  "analogy": {
+    "en": "Think of a library catalogue card. The book itself can be read by anyone, but the card says the title, author, edition and subject in fixed fields, so a computer can find it, sort it and copy it correctly. E36 writes those fixed fields into the document itself.",
+    "vi": "Hãy nghĩ đến thẻ mục lục thư viện. Ai cũng đọc được cuốn sách, nhưng thẻ ghi tên, tác giả, phiên bản và chủ đề vào các trường cố định, nên máy tính tìm, sắp xếp và sao chép đúng được. E36 ghi các trường cố định đó vào chính tài liệu."
+  },
+  "lessons": [
+    {
+      "id": "e36-purpose",
+      "title": {
+        "en": "1. Purpose: why a markup standard",
+        "vi": "1. Mục đích: vì sao cần chuẩn markup"
+      },
+      "body": {
+        "en": "<p>E36 defines a <b>markup philosophy</b>, a <b>markup framework</b> and an <b>information markup</b> for equipment documentation. The markup is rich enough to support four goals:</p><ul><li>electronic interchange and distribution of documents;</li><li>good-quality printing and on-screen display;</li><li>precise online search;</li><li>reuse of content, for example turning source material into training or online support.</li></ul><p>E36 is an <b>interchange</b> specification. It is not an authoring specification (how to write) and not a presentation specification (how it looks).</p>",
+        "vi": "<p>E36 định nghĩa một <b>triết lý markup</b>, một <b>khung markup</b> và một <b>markup thông tin</b> cho tài liệu thiết bị. Markup đủ giàu để phục vụ bốn mục tiêu:</p><ul><li>trao đổi và phân phối tài liệu điện tử;</li><li>in ấn và hiển thị trên màn hình chất lượng tốt;</li><li>tìm kiếm trực tuyến chính xác;</li><li>tái sử dụng nội dung, ví dụ chuyển tài liệu gốc thành tài liệu đào tạo hoặc hỗ trợ trực tuyến.</li></ul><p>E36 là đặc tả để <b>trao đổi</b>. Nó không phải đặc tả soạn thảo (viết như thế nào) và không phải đặc tả trình bày (nhìn như thế nào).</p>"
+      }
+    },
+    {
+      "id": "e36-scope",
+      "title": {
+        "en": "2. Scope: which documents are covered",
+        "vi": "2. Phạm vi: những loại tài liệu nào được bao phủ"
+      },
+      "body": {
+        "en": "<p>The scope is the technical and commercial information needed to <b>select, install, use and maintain</b> semiconductor equipment. The standard lists examples such as operations manuals, installation manuals, maintenance manuals, maintenance schedules, spares and parts lists, repair and troubleshooting manuals, release notes and training manuals. The list is not exhaustive.</p><p>E36 is issued in <b>three parts</b>: the base document (this standard), information models (SGML and XML DTDs and schemas), and documentation of those models, including a comprehensive Tag Library. Implementation advice is kept in auxiliary information, not in the standard.</p>",
+        "vi": "<p>Phạm vi là thông tin kỹ thuật và thương mại cần để <b>chọn, lắp đặt, vận hành và bảo trì</b> thiết bị bán dẫn. Tiêu chuẩn liệt kê ví dụ như sổ tay vận hành, sổ tay lắp đặt, sổ tay bảo trì, lịch bảo trì, danh mục phụ tùng, tài liệu sửa chữa và xử lý sự cố, ghi chú phát hành và tài liệu đào tạo. Danh sách không đầy đủ.</p><p>E36 được phát hành thành <b>ba phần</b>: tài liệu cơ sở (chính tiêu chuẩn này), các mô hình thông tin (DTD và schema SGML, XML), và tài liệu mô tả các mô hình đó, gồm một Tag Library đầy đủ. Hướng dẫn triển khai nằm trong thông tin bổ trợ, không nằm trong tiêu chuẩn.</p>"
+      }
+    },
+    {
+      "id": "e36-markup",
+      "title": {
+        "en": "3. Markup basics: SGML, XML and the vocabulary",
+        "vi": "3. Kiến thức nền về markup: SGML, XML và thuật ngữ"
+      },
+      "body": {
+        "en": "<p>Markup is extra characters added to data to describe it, placed in the same data stream. E36 is built on SGML (ISO 8879) and is designed so every document is also <b>valid XML</b>: well-formed, with a document type declaration, and obeying the constraints in it.</p><ul><li><b>Element</b>: one named, contiguous piece of information, such as a surname, an error code or a procedure.</li><li><b>Attribute</b>: extra information placed in the start tag of an element.</li><li><b>Document type definition (DTD)</b>: the rules listing the allowed element types, their relationships and attributes.</li><li><b>Interchange</b>: passing elements from one conforming system to another without significant information loss.</li></ul><p>SEMI keeps the SGML and XML models in parallel, so the same change appears in both.</p>",
+        "vi": "<p>Markup là các ký tự thêm vào dữ liệu để mô tả nó, nằm trong cùng luồng dữ liệu. E36 xây dựng trên SGML (ISO 8879) và được thiết kế để mọi tài liệu cũng là <b>XML hợp lệ</b>: well-formed, có khai báo kiểu tài liệu, và tuân theo các ràng buộc trong đó.</p><ul><li><b>Element</b>: một đoạn thông tin có tên và liền mạch, ví dụ họ tên, mã lỗi hoặc một quy trình.</li><li><b>Attribute</b>: thông tin thêm đặt trong thẻ mở của element.</li><li><b>Document type definition (DTD)</b>: bộ quy tắc liệt kê các loại element được phép, quan hệ giữa chúng và thuộc tính.</li><li><b>Trao đổi (interchange)</b>: chuyển element từ hệ thống phù hợp này sang hệ thống khác mà không mất thông tin đáng kể.</li></ul><p>SEMI duy trì song song mô hình SGML và XML, nên mọi thay đổi đều xuất hiện ở cả hai.</p>"
+      }
+    },
+    {
+      "id": "e36-principles",
+      "title": {
+        "en": "4. Design principles: interchange, not authoring",
+        "vi": "4. Nguyên tắc thiết kế: trao đổi, không phải soạn thảo"
+      },
+      "body": {
+        "en": "<p>The markup must do four things: identify where each element starts and ends; describe the element; connect elements to each other and to external objects. Applications then use it to select and reuse content, control printing and display, limit retrieval, generate indexes and tables of contents, and validate structure or content.</p><p>Because the goal is interchange, few elements are required and the order of elements is <b>not tightly constrained</b>. Authoring or display tools may add stricter models on top, but all interchange must follow E36 rules.</p>",
+        "vi": "<p>Markup phải làm bốn việc: xác định nơi mỗi element bắt đầu và kết thúc; mô tả element; liên kết element với nhau và với đối tượng bên ngoài. Các ứng dụng dùng nó để chọn và tái sử dụng nội dung, điều khiển in và hiển thị, giới hạn truy xuất, tạo mục lục và chỉ mục, và kiểm tra cấu trúc hoặc nội dung.</p><p>Vì mục tiêu là trao đổi, rất ít element bắt buộc và thứ tự element <b>không bị ràng buộc chặt</b>. Công cụ soạn thảo hoặc hiển thị có thể thêm mô hình chặt hơn, nhưng mọi trao đổi phải tuân theo quy tắc E36.</p>"
+      }
+    },
+    {
+      "id": "e36-naming",
+      "title": {
+        "en": "5. Choosing element types and naming",
+        "vi": "5. Chọn loại element và đặt tên"
+      },
+      "body": {
+        "en": "<p>Design from the most preferred type to the least preferred, and move down only when the higher type cannot describe the information:</p><ol><li><b>Content</b>: what the information is (warning, procedural step, part number, bill of materials).</li><li><b>Structural</b>: the role of a part of the document (title, paragraph, list item).</li><li><b>Pointer</b>: a link to a place in this or another document (cross-reference, footnote reference, URL).</li><li><b>Format</b>: a visual difference with no content, structural or pointing reason (for example a bold element). This is the <b>last resort</b>; a content or structural element with a format-related attribute is preferred.</li></ol><p>Names are consistent: one element for a title, not separate section, table and figure titles. Element names are lower case. Recursive structures (a section may contain sections) are preferred, because an editor can move a section without retagging it.</p>",
+        "vi": "<p>Thiết kế từ loại được ưu tiên nhất đến loại ít ưu tiên nhất, và chỉ đi xuống khi loại cao hơn không mô tả được thông tin:</p><ol><li><b>Content</b>: thông tin là gì (cảnh báo, bước thao tác, mã phụ tùng, danh mục vật tư).</li><li><b>Structural</b>: vai trò của một phần trong tài liệu (tiêu đề, đoạn văn, mục danh sách).</li><li><b>Pointer</b>: liên kết tới một vị trí trong tài liệu này hoặc tài liệu khác (tham chiếu chéo, tham chiếu chú thích, URL).</li><li><b>Format</b>: khác biệt về hình thức, không có lý do nội dung, cấu trúc hay trỏ tới (ví dụ element in đậm). Đây là <b>phương án cuối</b>; ưu tiên element nội dung hoặc cấu trúc có thuộc tính liên quan đến định dạng.</li></ol><p>Tên được nhất quán: một element cho tiêu đề, không tách thành tiêu đề mục, tiêu đề bảng và tiêu đề hình. Tên element viết thường. Cấu trúc đệ quy (một mục có thể chứa mục) được ưu tiên, vì người biên tập có thể chuyển mục mà không phải gắn lại thẻ.</p>"
+      }
+    },
+    {
+      "id": "e36-restrictions",
+      "title": {
+        "en": "6. Modeling and data restrictions",
+        "vi": "6. Giới hạn về mô hình và dữ liệu"
+      },
+      "body": {
+        "en": "<p>To keep documents reusable and XML-compatible, some SGML features are <b>prohibited</b>: CDATA and RCDATA content, the AND connector, inclusions and exclusions in content models, and pernicious mixed content. Each element must be declared separately, and only full comment declarations are allowed. Marked sections and processing instructions are also not allowed (except the XML declaration).</p><p>For tagged data: write <code>&lt;</code> and <code>&amp;</code> as escaped characters; every attribute should be present, even with a default; an element that starts inside an entity must end inside it.</p>",
+        "vi": "<p>Để tài liệu có thể tái sử dụng và tương thích XML, một số tính năng SGML bị <b>cấm</b>: nội dung CDATA và RCDATA, connector AND, phần bao gồm và loại trừ trong mô hình nội dung, và nội dung hỗn hợp có hại. Mỗi element phải được khai báo riêng, và chỉ cho phép khai báo chú thích đầy đủ. Marked section và processing instruction cũng không được phép (trừ khai báo XML).</p><p>Với dữ liệu đã gắn thẻ: viết <code>&lt;</code> và <code>&amp;</code> dưới dạng ký tự được escape; mọi thuộc tính nên có mặt, kể cả thuộc tính có giá trị mặc định; element bắt đầu trong một entity phải kết thúc trong entity đó.</p>"
+      }
+    },
+    {
+      "id": "e36-conformance",
+      "title": {
+        "en": "7. Conformance and validation",
+        "vi": "7. Tuân thủ và kiểm tra hợp lệ"
+      },
+      "body": {
+        "en": "<p>A <b>conforming document</b> meets the markup rules and the information models for its class. It must satisfy all three parts: the base document, the models and the documentation. A conforming authoring application can create or import conforming documents, or convert non-conforming ones. A conforming rendering application must display conforming documents without significant loss, and must not demand structure that the models leave optional.</p><p>Validation uses SGML or XML parsers, but some rules can only be checked by people. A conforming document must pass both the software checks and the content rules.</p>",
+        "vi": "<p>Một <b>tài liệu tuân thủ</b> đáp ứng quy tắc markup và mô hình thông tin của lớp tài liệu đó. Nó phải thỏa cả ba phần: tài liệu cơ sở, mô hình và tài liệu mô tả. Ứng dụng soạn thảo tuân thủ có thể tạo hoặc nhập tài liệu tuân thủ, hoặc chuyển tài liệu không tuân thủ thành tuân thủ. Ứng dụng hiển thị tuân thủ phải hiển thị được tài liệu tuân thủ mà không mất thông tin đáng kể, và không đòi hỏi cấu trúc mà mô hình để tùy chọn.</p><p>Kiểm tra hợp lệ dùng bộ phân tích SGML hoặc XML, nhưng một số quy tắc chỉ có thể kiểm tra bằng con người. Tài liệu tuân thủ phải qua cả kiểm tra bằng phần mềm lẫn quy tắc nội dung.</p>"
+      }
+    },
+    {
+      "id": "e36-maintenance",
+      "title": {
+        "en": "8. Maintaining the standard: modules and the Tag Library",
+        "vi": "8. Duy trì tiêu chuẩn: module và Tag Library"
+      },
+      "body": {
+        "en": "<p>The base document is meant to change rarely. The <b>information models</b> are separate modules that can be balloted on their own and grow over time. A single <b>consolidated Tag Library</b> describes every element, attribute and entity. Modules should reuse existing tags whenever the meaning fits, and create a new tag only when none does.</p><p>Each module carries an opening comment (name, purpose, Temporary or Implemented status, integration notes) and a change history with the newest change first. Every change is numbered, dated, explained, justified and attributed.</p>",
+        "vi": "<p>Tài liệu cơ sở được thiết kế để ít thay đổi. Các <b>mô hình thông tin</b> là module riêng, có thể bỏ phiếu độc lập và phát triển theo thời gian. Một <b>Tag Library hợp nhất</b> mô tả mọi element, thuộc tính và entity. Module nên tái sử dụng tag có sẵn khi nghĩa phù hợp, và chỉ tạo tag mới khi không có tag nào phù hợp.</p><p>Mỗi module có phần chú thích mở đầu (tên, mục đích, trạng thái Temporary hoặc Implemented, ghi chú tích hợp) và lịch sử thay đổi với thay đổi mới nhất ở trên. Mỗi thay đổi được đánh số, ghi ngày, giải thích, nêu lý do và ghi người thực hiện.</p>"
+      }
+    },
+    {
+      "id": "e36-related",
+      "title": {
+        "en": "9. Related content standards",
+        "vi": "9. Các tiêu chuẩn nội dung liên quan"
+      },
+      "body": {
+        "en": "<p>E36 does <b>not decide what information goes into a document</b>. It only says how to mark it up. Content is governed by other SEMI standards, for example guidance on data traceability (C16), facilities interface (E6), GEM (E30), reliability (E10), safety guidelines for manuals (S13) and test-result reporting by EDI (T6). E36 is not in conflict with any of them.</p>",
+        "vi": "<p>E36 <b>không quyết định thông tin nào được đưa vào tài liệu</b>. Nó chỉ quy định cách gắn markup. Nội dung do các tiêu chuẩn SEMI khác điều chỉnh, ví dụ hướng dẫn truy vết dữ liệu (C16), giao diện cơ sở hạ tầng (E6), GEM (E30), độ tin cậy (E10), hướng dẫn an toàn cho sổ tay (S13) và báo cáo kết quả kiểm tra qua EDI (T6). E36 không mâu thuẫn với các tiêu chuẩn này.</p>"
+      }
+    }
+  ],
+  "stateModels": [],
+  "tables": [
+    {
+      "tab": "scope",
+      "title": {
+        "en": "Information types in scope",
+        "vi": "Các loại thông tin trong phạm vi"
+      },
+      "head": [
+        {
+          "en": "Information type",
+          "vi": "Loại thông tin"
+        },
+        {
+          "en": "Typical user",
+          "vi": "Người dùng điển hình"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Operations manual",
+            "vi": "Operations manual"
+          },
+          {
+            "en": "Operators at customer sites",
+            "vi": "Người vận hành tại khách hàng"
+          }
+        ],
+        [
+          {
+            "en": "Installation manual",
+            "vi": "Installation manual"
+          },
+          {
+            "en": "Supplier and customer engineers",
+            "vi": "Kỹ sư nhà cung cấp và khách hàng"
+          }
+        ],
+        [
+          {
+            "en": "Maintenance manual",
+            "vi": "Maintenance manual"
+          },
+          {
+            "en": "Trained maintenance technicians",
+            "vi": "Kỹ thuật viên bảo trì đã đào tạo"
+          }
+        ],
+        [
+          {
+            "en": "Maintenance schedule",
+            "vi": "Maintenance schedule"
+          },
+          {
+            "en": "Site coordinators and facility managers",
+            "vi": "Điều phối viên và quản lý cơ sở"
+          }
+        ],
+        [
+          {
+            "en": "Spares / parts list",
+            "vi": "Spares / parts list"
+          },
+          {
+            "en": "Field service engineers and customers",
+            "vi": "Kỹ sư dịch vụ và khách hàng"
+          }
+        ],
+        [
+          {
+            "en": "Repair / troubleshooting manual",
+            "vi": "Repair / troubleshooting manual"
+          },
+          {
+            "en": "Operators and qualified technicians",
+            "vi": "Người vận hành và kỹ thuật viên đủ năng lực"
+          }
+        ],
+        [
+          {
+            "en": "Release notes",
+            "vi": "Release notes"
+          },
+          {
+            "en": "Operators, technicians, system administrators",
+            "vi": "Người vận hành, kỹ thuật viên, quản trị hệ thống"
+          }
+        ],
+        [
+          {
+            "en": "Training manual",
+            "vi": "Training manual"
+          },
+          {
+            "en": "Supplier trainers and customers",
+            "vi": "Giảng viên nhà cung cấp và khách hàng"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "design",
+      "title": {
+        "en": "Element type preference",
+        "vi": "Ưu tiên loại element"
+      },
+      "head": [
+        {
+          "en": "Rank",
+          "vi": "Thứ hạng"
+        },
+        {
+          "en": "Type",
+          "vi": "Loại"
+        },
+        {
+          "en": "Purpose",
+          "vi": "Mục đích"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "1",
+            "vi": "1"
+          },
+          {
+            "en": "Content",
+            "vi": "Content"
+          },
+          {
+            "en": "Identifies what the information is",
+            "vi": "Xác định thông tin là gì"
+          }
+        ],
+        [
+          {
+            "en": "2",
+            "vi": "2"
+          },
+          {
+            "en": "Structural",
+            "vi": "Structural"
+          },
+          {
+            "en": "Identifies the structural role in the document",
+            "vi": "Xác định vai trò cấu trúc trong tài liệu"
+          }
+        ],
+        [
+          {
+            "en": "3",
+            "vi": "3"
+          },
+          {
+            "en": "Pointer",
+            "vi": "Pointer"
+          },
+          {
+            "en": "Points to another place, here or elsewhere",
+            "vi": "Trỏ tới vị trí khác, trong hoặc ngoài tài liệu"
+          }
+        ],
+        [
+          {
+            "en": "4",
+            "vi": "4"
+          },
+          {
+            "en": "Format",
+            "vi": "Format"
+          },
+          {
+            "en": "Visual difference only; last resort",
+            "vi": "Chỉ khác biệt hình thức; phương án cuối"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "conformance",
+      "title": {
+        "en": "Prohibited and required practices",
+        "vi": "Thực hành bị cấm và bắt buộc"
+      },
+      "head": [
+        {
+          "en": "Rule",
+          "vi": "Quy tắc"
+        },
+        {
+          "en": "Status",
+          "vi": "Tình trạng"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "CDATA / RCDATA declared content",
+            "vi": "Nội dung khai báo CDATA / RCDATA"
+          },
+          {
+            "en": "Prohibited",
+            "vi": "Bị cấm"
+          }
+        ],
+        [
+          {
+            "en": "AND connector in content models",
+            "vi": "Connector AND trong mô hình nội dung"
+          },
+          {
+            "en": "Prohibited",
+            "vi": "Bị cấm"
+          }
+        ],
+        [
+          {
+            "en": "Inclusions and exclusions",
+            "vi": "Phần bao gồm và loại trừ"
+          },
+          {
+            "en": "Prohibited",
+            "vi": "Bị cấm"
+          }
+        ],
+        [
+          {
+            "en": "Marked sections in DTDs and data",
+            "vi": "Marked section trong DTD và dữ liệu"
+          },
+          {
+            "en": "Prohibited",
+            "vi": "Bị cấm"
+          }
+        ],
+        [
+          {
+            "en": "Processing instructions (except XML declaration)",
+            "vi": "Processing instruction (trừ khai báo XML)"
+          },
+          {
+            "en": "Prohibited",
+            "vi": "Bị cấm"
+          }
+        ],
+        [
+          {
+            "en": "Escape < and & as entities",
+            "vi": "Escape < và & thành entity"
+          },
+          {
+            "en": "Required",
+            "vi": "Bắt buộc"
+          }
+        ],
+        [
+          {
+            "en": "Every attribute present, even defaults",
+            "vi": "Mọi thuộc tính có mặt, kể cả giá trị mặc định"
+          },
+          {
+            "en": "Required",
+            "vi": "Bắt buộc"
+          }
+        ]
+      ]
+    }
+  ],
+  "capabilities": [],
+  "quiz": [
+    {
+      "q": {
+        "en": "Which is NOT a purpose listed for E36 markup?",
+        "vi": "Mục đích nào KHÔNG nằm trong danh sách mục đích của E36?"
+      },
+      "options": {
+        "en": [
+          "Real-time control of the equipment",
+          "Electronic interchange of documents",
+          "Precise online searching",
+          "Reuse of content for training"
+        ],
+        "vi": [
+          "Điều khiển thiết bị theo thời gian thực",
+          "Trao đổi tài liệu điện tử",
+          "Tìm kiếm trực tuyến chính xác",
+          "Tái sử dụng nội dung cho đào tạo"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "E36 is about documentation markup. Equipment control belongs to other standards such as E30 (GEM).",
+        "vi": "E36 nói về markup tài liệu. Điều khiển thiết bị thuộc các tiêu chuẩn khác như E30 (GEM)."
+      }
+    },
+    {
+      "q": {
+        "en": "What is the preferred order for choosing element types?",
+        "vi": "Thứ tự ưu tiên khi chọn loại element là gì?"
+      },
+      "options": {
+        "en": [
+          "Content, then structural, then pointer, with format as the last resort",
+          "Format first, then content",
+          "Pointer first, because links are most important",
+          "Any order is acceptable"
+        ],
+        "vi": [
+          "Content, rồi structural, rồi pointer, format là phương án cuối",
+          "Format trước, rồi content",
+          "Pointer trước vì liên kết quan trọng nhất",
+          "Thứ tự nào cũng được"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Start from content, move down the list only when needed, and use format elements last.",
+        "vi": "Bắt đầu từ content, chỉ đi xuống khi cần thiết, và dùng format element cuối cùng."
+      }
+    },
+    {
+      "q": {
+        "en": "Which SGML feature is prohibited in E36 models?",
+        "vi": "Tính năng SGML nào bị cấm trong mô hình E36?"
+      },
+      "options": {
+        "en": [
+          "The AND connector",
+          "Named element declarations",
+          "Attribute default values such as #IMPLIED",
+          "Pointer elements"
+        ],
+        "vi": [
+          "Connector AND",
+          "Khai báo element có tên",
+          "Giá trị mặc định thuộc tính như #IMPLIED",
+          "Element kiểu pointer"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "The AND connector (all elements required, order irrelevant) is prohibited for XML compatibility.",
+        "vi": "Connector AND (mọi element bắt buộc, thứ tự không quan trọng) bị cấm để tương thích XML."
+      }
+    },
+    {
+      "q": {
+        "en": "What must a conforming document satisfy?",
+        "vi": "Tài liệu tuân thủ phải đáp ứng điều gì?"
+      },
+      "options": {
+        "en": [
+          "All three parts: the base document, the information models and the documentation",
+          "Only the base document",
+          "Only the Tag Library",
+          "Only the rendering rules"
+        ],
+        "vi": [
+          "Cả ba phần: tài liệu cơ sở, mô hình thông tin và tài liệu mô tả",
+          "Chỉ tài liệu cơ sở",
+          "Chỉ Tag Library",
+          "Chỉ quy tắc hiển thị"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Section 4.3 requires conformance to all three parts.",
+        "vi": "Mục 4.3 yêu cầu tuân thủ cả ba phần."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "Markup",
+        "vi": "Markup"
+      },
+      "def": {
+        "en": "Extra characters added to data to describe it, placed in the same data stream.",
+        "vi": "Ký tự thêm vào dữ liệu để mô tả nó, nằm trong cùng luồng dữ liệu."
+      }
+    },
+    {
+      "term": {
+        "en": "DTD",
+        "vi": "DTD"
+      },
+      "def": {
+        "en": "Document type definition: the rules for allowed elements, relationships and attributes.",
+        "vi": "Document type definition: quy tắc về element được phép, quan hệ và thuộc tính."
+      }
+    },
+    {
+      "term": {
+        "en": "Content element",
+        "vi": "Content element"
+      },
+      "def": {
+        "en": "An element that says what the information is; the most preferred type.",
+        "vi": "Element cho biết thông tin là gì; loại được ưu tiên nhất."
+      }
+    },
+    {
+      "term": {
+        "en": "Format element",
+        "vi": "Format element"
+      },
+      "def": {
+        "en": "An element used only for visual difference; the last resort.",
+        "vi": "Element chỉ dùng cho khác biệt hình thức; phương án cuối."
+      }
+    },
+    {
+      "term": {
+        "en": "Conforming document",
+        "vi": "Tài liệu tuân thủ"
+      },
+      "def": {
+        "en": "A document that obeys the markup rules and the models of its class.",
+        "vi": "Tài liệu tuân theo quy tắc markup và mô hình của lớp tài liệu."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e36-e36-1",
+      "name": {
+        "en": "SEMI E36.1 (Tag Library)",
+        "vi": "SEMI E36.1 (Tag Library)"
+      },
+      "desc": {
+        "en": "The consolidated Tag Library and metadata needed to implement E36.",
+        "vi": "Tag Library hợp nhất và metadata cần để triển khai E36."
+      }
+    },
+    {
+      "id": "related-e36-e6",
+      "name": {
+        "en": "SEMI E6 (Facilities)",
+        "vi": "SEMI E6 (Cơ sở hạ tầng)"
+      },
+      "desc": {
+        "en": "Facilities interface guideline; one of the content standards E36 can describe.",
+        "vi": "Hướng dẫn giao diện cơ sở hạ tầng; một tiêu chuẩn nội dung mà E36 có thể mô tả."
+      }
+    },
+    {
+      "id": "related-e36-s13",
+      "name": {
+        "en": "SEMI S13 (Manual safety)",
+        "vi": "SEMI S13 (An toàn sổ tay)"
+      },
+      "desc": {
+        "en": "Safety guideline for operation and maintenance manuals; source of safety content.",
+        "vi": "Hướng dẫn an toàn cho sổ tay vận hành và bảo trì; nguồn nội dung an toàn."
+      }
+    }
+  ]
+}

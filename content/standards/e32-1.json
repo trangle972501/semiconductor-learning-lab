@@ -1,0 +1,856 @@
+{
+  "_readme": "Nội dung SEMI E32.1 (ánh xạ SECS-II cho Material Movement), chuẩn con của E32. Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Tóm tắt giải thích để học, viết lại bằng lời riêng. Tiêu chuẩn đang Inactive (vẫn có hiệu lực sử dụng).",
+  "id": "e32-1",
+  "code": "E32.1",
+  "name": {
+    "en": "E32.1 · SECS-II support for material movement",
+    "vi": "E32.1 · Hỗ trợ SECS-II cho vận chuyển vật liệu"
+  },
+  "revision": {
+    "en": "E32.1-0997 (Inactive status; still valid for use). Parent: E32.",
+    "vi": "E32.1-0997 (trạng thái Inactive; vẫn có hiệu lực sử dụng). Chuẩn cha: E32."
+  },
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. Check SEMI E32.1 and E5 before implementing.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Hãy kiểm tra SEMI E32.1 và E5 trước khi triển khai."
+  },
+  "tabs": [
+    "overview",
+    "svcmap",
+    "paramsmap",
+    "cevents",
+    "quiz"
+  ],
+  "overview": {
+    "en": "E32.1 says how each material movement service in E32 is carried by SECS-II (E5): which stream and function to use, which data item carries each parameter, and which collection events must be reported.",
+    "vi": "E32.1 quy định mỗi dịch vụ vận chuyển vật liệu trong E32 được mang bằng SECS-II (E5) như thế nào: dùng stream và function nào, data item nào mang tham số nào, và các collection event nào phải báo cáo."
+  },
+  "analogy": {
+    "en": "E32 is the list of things that must be said. E32.1 is the dictionary that says which SECS-II words to use for each one.",
+    "vi": "E32 là danh sách những điều phải nói. E32.1 là từ điển cho biết dùng từ SECS-II nào cho từng điều."
+  },
+  "lessons": [
+    {
+      "id": "e321-scope",
+      "title": {
+        "en": "1. Scope and status",
+        "vi": "1. Phạm vi và trạng thái"
+      },
+      "body": {
+        "en": "<p>E32.1 is only a <b>mapping</b>. It does not add behavior; the behavior is in E32. Use it with E5 (SECS-II) and E32 side by side.</p><p>The notice says the standard is <b>Inactive</b>, but it remains valid for use.</p>",
+        "vi": "<p>E32.1 chỉ là <b>bảng ánh xạ</b>. Nó không thêm hành vi; hành vi nằm ở E32. Dùng E32.1 cùng lúc với E5 (SECS-II) và E32.</p><p>Thông báo ghi tiêu chuẩn ở trạng thái <b>Inactive</b>, nhưng vẫn có hiệu lực sử dụng.</p>"
+      }
+    },
+    {
+      "id": "e321-services",
+      "title": {
+        "en": "2. Service to SECS-II message",
+        "vi": "2. Từ dịch vụ đến message SECS-II"
+      },
+      "body": {
+        "en": "<p>Each service becomes a pair: a primary message and its reply. Examples: TRJobCreate is S4,F19 with reply S4,F20; HOCommand is S4,F29 with reply S4,F31. Some points to note:</p><ul><li><b>#1</b>: if S4,F19 is multi-block, it needs the S4,F25/F26 inquire/grant exchange.</li><li><b>#2</b>: TRJobEvent is <b>unconfirmed</b>. The protocol layer must send the S6,F12 reply, and the application discards it.</li><li><b>#3</b>: GetAttribute (S1,F19/F20) is replaced by GetAttr (S14,F1/F2), defined in E39.</li></ul>",
+        "vi": "<p>Mỗi dịch vụ thành một cặp: message primary và trả lời. Ví dụ TRJobCreate là S4,F19 với trả lời S4,F20; HOCommand là S4,F29 với trả lời S4,F31. Vài điểm cần lưu ý:</p><ul><li><b>#1</b>: nếu S4,F19 là multi-block, cần trao đổi inquire/grant S4,F25/F26.</li><li><b>#2</b>: TRJobEvent là <b>không xác nhận</b>. Tầng protocol phải gửi trả lời S6,F12, còn ứng dụng bỏ qua nó.</li><li><b>#3</b>: GetAttribute (S1,F19/F20) được thay bằng GetAttr (S14,F1/F2), định nghĩa trong E39.</li></ul>"
+      }
+    },
+    {
+      "id": "e321-params",
+      "title": {
+        "en": "3. Parameters to data items",
+        "vi": "3. Tham số đến data item"
+      },
+      "body": {
+        "en": "<p>Each parameter of the E32 services maps to one SECS-II data item (for example TRJobID to TRJOBID, CmdParmValue to CPVAL). Some parameters are <b>lists</b> (AtomicSpec, CmdParameter, Status, TREventData). A <b>conditional</b> parameter may be left out: in E5 this is a zero-length item or a zero-length list.</p>",
+        "vi": "<p>Mỗi tham số của dịch vụ E32 ánh xạ đến một data item SECS-II (ví dụ TRJobID thành TRJOBID, CmdParmValue thành CPVAL). Một số tham số là <b>danh sách</b> (AtomicSpec, CmdParameter, Status, TREventData). Tham số <b>có điều kiện</b> có thể bỏ đi: trong E5 điều này là item hoặc danh sách có độ dài 0.</p>"
+      }
+    },
+    {
+      "id": "e321-events",
+      "title": {
+        "en": "4. Collection events and the SECS-I note",
+        "vi": "4. Collection event và ghi chú về SECS-I"
+      },
+      "body": {
+        "en": "<p>The equipment must make these events available through S6,F11: <i>Committed To Transfer</i>, <i>Waiting for StartHandoff</i>, <i>Transfer Job Paused</i>, <i>Transfer Job Resumed</i>, <i>Atomic Transfer Started</i>, <i>Atomic Transfer Complete</i>.</p><p>Application note: when two partners are linked directly by SECS-I, neither is naturally the host. Make the role <b>user-configurable</b> (host or equipment), following which partner is primary.</p>",
+        "vi": "<p>Thiết bị phải cung cấp các sự kiện này qua S6,F11: <i>Committed To Transfer</i>, <i>Waiting for StartHandoff</i>, <i>Transfer Job Paused</i>, <i>Transfer Job Resumed</i>, <i>Atomic Transfer Started</i>, <i>Atomic Transfer Complete</i>.</p><p>Ghi chú ứng dụng: khi hai đối tác nối trực tiếp bằng SECS-I, không có bên nào tự nhiên là host. Hãy để vai trò <b>người dùng cấu hình được</b> (host hoặc thiết bị), theo đối tác nào là primary.</p>"
+      }
+    }
+  ],
+  "stateModels": [],
+  "tables": [
+    {
+      "tab": "svcmap",
+      "title": {
+        "en": "Service to SECS-II message",
+        "vi": "Dịch vụ đến message SECS-II"
+      },
+      "head": [
+        {
+          "en": "Service",
+          "vi": "Dịch vụ"
+        },
+        {
+          "en": "SECS-II (primary)",
+          "vi": "SECS-II (primary)"
+        },
+        {
+          "en": "SECS-II (reply)",
+          "vi": "SECS-II (trả lời)"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "TRJobCreate",
+            "vi": "TRJobCreate"
+          },
+          {
+            "en": "S4,F19#1",
+            "vi": "S4,F19#1"
+          },
+          {
+            "en": "S4,F20",
+            "vi": "S4,F20"
+          }
+        ],
+        [
+          {
+            "en": "TRJobCommand",
+            "vi": "TRJobCommand"
+          },
+          {
+            "en": "S4,F21",
+            "vi": "S4,F21"
+          },
+          {
+            "en": "S4,F22",
+            "vi": "S4,F22"
+          }
+        ],
+        [
+          {
+            "en": "TRJobAlert",
+            "vi": "TRJobAlert"
+          },
+          {
+            "en": "S4,F23",
+            "vi": "S4,F23"
+          },
+          {
+            "en": "—",
+            "vi": "—"
+          }
+        ],
+        [
+          {
+            "en": "TRJobEvent",
+            "vi": "TRJobEvent"
+          },
+          {
+            "en": "S6,F11#2",
+            "vi": "S6,F11#2"
+          },
+          {
+            "en": "(no reply required)",
+            "vi": "(no reply required)"
+          }
+        ],
+        [
+          {
+            "en": "GetAttribute",
+            "vi": "GetAttribute"
+          },
+          {
+            "en": "S1,F19#3",
+            "vi": "S1,F19#3"
+          },
+          {
+            "en": "S1,F20#3",
+            "vi": "S1,F20#3"
+          }
+        ],
+        [
+          {
+            "en": "HOReady",
+            "vi": "HOReady"
+          },
+          {
+            "en": "S4,F27",
+            "vi": "S4,F27"
+          },
+          {
+            "en": "—",
+            "vi": "—"
+          }
+        ],
+        [
+          {
+            "en": "HOCommand",
+            "vi": "HOCommand"
+          },
+          {
+            "en": "S4,F29",
+            "vi": "S4,F29"
+          },
+          {
+            "en": "S4,F31",
+            "vi": "S4,F31"
+          }
+        ],
+        [
+          {
+            "en": "HOVerify",
+            "vi": "HOVerify"
+          },
+          {
+            "en": "S4,F33",
+            "vi": "S4,F33"
+          },
+          {
+            "en": "S4,F33",
+            "vi": "S4,F33"
+          }
+        ],
+        [
+          {
+            "en": "HOCancelReady",
+            "vi": "HOCancelReady"
+          },
+          {
+            "en": "S4,F35",
+            "vi": "S4,F35"
+          },
+          {
+            "en": "S4,F37",
+            "vi": "S4,F37"
+          }
+        ],
+        [
+          {
+            "en": "HOHalt",
+            "vi": "HOHalt"
+          },
+          {
+            "en": "S4,F39",
+            "vi": "S4,F39"
+          },
+          {
+            "en": "S4,F41",
+            "vi": "S4,F41"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "paramsmap",
+      "title": {
+        "en": "Parameter to SECS-II data item",
+        "vi": "Tham số đến data item SECS-II"
+      },
+      "head": [
+        {
+          "en": "Parameter",
+          "vi": "Tham số"
+        },
+        {
+          "en": "SECS-II data item",
+          "vi": "Data item SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "AtomicSpec",
+            "vi": "AtomicSpec"
+          },
+          {
+            "en": "List structure",
+            "vi": "List structure"
+          }
+        ],
+        [
+          {
+            "en": "AttrData",
+            "vi": "AttrData"
+          },
+          {
+            "en": "ATTRDATA",
+            "vi": "ATTRDATA"
+          }
+        ],
+        [
+          {
+            "en": "AttributeID",
+            "vi": "AttributeID"
+          },
+          {
+            "en": "ATTRID",
+            "vi": "ATTRID"
+          }
+        ],
+        [
+          {
+            "en": "CmdParameter",
+            "vi": "CmdParameter"
+          },
+          {
+            "en": "List structure",
+            "vi": "List structure"
+          }
+        ],
+        [
+          {
+            "en": "CmdParmName",
+            "vi": "CmdParmName"
+          },
+          {
+            "en": "CPNAME",
+            "vi": "CPNAME"
+          }
+        ],
+        [
+          {
+            "en": "CmdParmValue",
+            "vi": "CmdParmValue"
+          },
+          {
+            "en": "CPVAL",
+            "vi": "CPVAL"
+          }
+        ],
+        [
+          {
+            "en": "EQName",
+            "vi": "EQName"
+          },
+          {
+            "en": "EQNAME",
+            "vi": "EQNAME"
+          }
+        ],
+        [
+          {
+            "en": "ErrorCode",
+            "vi": "ErrorCode"
+          },
+          {
+            "en": "ERRCODE",
+            "vi": "ERRCODE"
+          }
+        ],
+        [
+          {
+            "en": "ErrorText",
+            "vi": "ErrorText"
+          },
+          {
+            "en": "ERRTEXT",
+            "vi": "ERRTEXT"
+          }
+        ],
+        [
+          {
+            "en": "HOAck",
+            "vi": "HOAck"
+          },
+          {
+            "en": "HOACK",
+            "vi": "HOACK"
+          }
+        ],
+        [
+          {
+            "en": "HOCancelAck",
+            "vi": "HOCancelAck"
+          },
+          {
+            "en": "HOCANCELACK",
+            "vi": "HOCANCELACK"
+          }
+        ],
+        [
+          {
+            "en": "HOCmdName",
+            "vi": "HOCmdName"
+          },
+          {
+            "en": "HOCMDNAME",
+            "vi": "HOCMDNAME"
+          }
+        ],
+        [
+          {
+            "en": "HOHaltAck",
+            "vi": "HOHaltAck"
+          },
+          {
+            "en": "HOHALTACK",
+            "vi": "HOHALTACK"
+          }
+        ],
+        [
+          {
+            "en": "HOStatus",
+            "vi": "HOStatus"
+          },
+          {
+            "en": "List structure",
+            "vi": "List structure"
+          }
+        ],
+        [
+          {
+            "en": "ObjectID",
+            "vi": "ObjectID"
+          },
+          {
+            "en": "OBJID",
+            "vi": "OBJID"
+          }
+        ],
+        [
+          {
+            "en": "ObjType",
+            "vi": "ObjType"
+          },
+          {
+            "en": "OBJTYPE",
+            "vi": "OBJTYPE"
+          }
+        ],
+        [
+          {
+            "en": "Status",
+            "vi": "Status"
+          },
+          {
+            "en": "List structure",
+            "vi": "List structure"
+          }
+        ],
+        [
+          {
+            "en": "TRAck",
+            "vi": "TRAck"
+          },
+          {
+            "en": "TRACK",
+            "vi": "TRACK"
+          }
+        ],
+        [
+          {
+            "en": "TRAtomicID",
+            "vi": "TRAtomicID"
+          },
+          {
+            "en": "TRATOMICID",
+            "vi": "TRATOMICID"
+          }
+        ],
+        [
+          {
+            "en": "TRAutoStart",
+            "vi": "TRAutoStart"
+          },
+          {
+            "en": "TRAUTOSTART",
+            "vi": "TRAUTOSTART"
+          }
+        ],
+        [
+          {
+            "en": "TRCmdName",
+            "vi": "TRCmdName"
+          },
+          {
+            "en": "TRCMDNAME",
+            "vi": "TRCMDNAME"
+          }
+        ],
+        [
+          {
+            "en": "TRDirection",
+            "vi": "TRDirection"
+          },
+          {
+            "en": "TRDIR",
+            "vi": "TRDIR"
+          }
+        ],
+        [
+          {
+            "en": "TREventData",
+            "vi": "TREventData"
+          },
+          {
+            "en": "List structure (see S6,F11 in E5)",
+            "vi": "List structure (see S6,F11 in E5)"
+          }
+        ],
+        [
+          {
+            "en": "TREventID",
+            "vi": "TREventID"
+          },
+          {
+            "en": "CEID",
+            "vi": "CEID"
+          }
+        ],
+        [
+          {
+            "en": "TRJobID",
+            "vi": "TRJobID"
+          },
+          {
+            "en": "TRJOBID",
+            "vi": "TRJOBID"
+          }
+        ],
+        [
+          {
+            "en": "TRJobMS",
+            "vi": "TRJobMS"
+          },
+          {
+            "en": "TRJOBMS",
+            "vi": "TRJOBMS"
+          }
+        ],
+        [
+          {
+            "en": "TRJobName",
+            "vi": "TRJobName"
+          },
+          {
+            "en": "TRJOBNAME",
+            "vi": "TRJOBNAME"
+          }
+        ],
+        [
+          {
+            "en": "TRLink",
+            "vi": "TRLink"
+          },
+          {
+            "en": "TRLINK",
+            "vi": "TRLINK"
+          }
+        ],
+        [
+          {
+            "en": "TRLocation",
+            "vi": "TRLocation"
+          },
+          {
+            "en": "TRLOCATION",
+            "vi": "TRLOCATION"
+          }
+        ],
+        [
+          {
+            "en": "TRObjName",
+            "vi": "TRObjName"
+          },
+          {
+            "en": "TROBJNAME",
+            "vi": "TROBJNAME"
+          }
+        ],
+        [
+          {
+            "en": "TRObjType",
+            "vi": "TRObjType"
+          },
+          {
+            "en": "TROBJTYPE",
+            "vi": "TROBJTYPE"
+          }
+        ],
+        [
+          {
+            "en": "TRPartner",
+            "vi": "TRPartner"
+          },
+          {
+            "en": "TRPTNR",
+            "vi": "TRPTNR"
+          }
+        ],
+        [
+          {
+            "en": "TRPartnerPort",
+            "vi": "TRPartnerPort"
+          },
+          {
+            "en": "TRPTPORT",
+            "vi": "TRPTPORT"
+          }
+        ],
+        [
+          {
+            "en": "TRPort",
+            "vi": "TRPort"
+          },
+          {
+            "en": "TRPORT",
+            "vi": "TRPORT"
+          }
+        ],
+        [
+          {
+            "en": "TRRecipe",
+            "vi": "TRRecipe"
+          },
+          {
+            "en": "TRRCP",
+            "vi": "TRRCP"
+          }
+        ],
+        [
+          {
+            "en": "TRRole",
+            "vi": "TRRole"
+          },
+          {
+            "en": "TRROLE",
+            "vi": "TRROLE"
+          }
+        ],
+        [
+          {
+            "en": "TRStatus",
+            "vi": "TRStatus"
+          },
+          {
+            "en": "List structure",
+            "vi": "List structure"
+          }
+        ],
+        [
+          {
+            "en": "TRType",
+            "vi": "TRType"
+          },
+          {
+            "en": "TRTYPE",
+            "vi": "TRTYPE"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "cevents",
+      "title": {
+        "en": "Collection events to report (S6,F11)",
+        "vi": "Collection event phải báo cáo (S6,F11)"
+      },
+      "head": [
+        {
+          "en": "Event",
+          "vi": "Sự kiện"
+        },
+        {
+          "en": "When",
+          "vi": "Khi nào"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Committed To Transfer",
+            "vi": "Committed To Transfer"
+          },
+          {
+            "en": "Setup finished; ready for handoff",
+            "vi": "Chuẩn bị xong; sẵn sàng bàn giao"
+          }
+        ],
+        [
+          {
+            "en": "Waiting for StartHandoff",
+            "vi": "Waiting for StartHandoff"
+          },
+          {
+            "en": "AutoStart is off and the equipment waits",
+            "vi": "AutoStart tắt và thiết bị đang chờ"
+          }
+        ],
+        [
+          {
+            "en": "Transfer Job Paused",
+            "vi": "Transfer Job Paused"
+          },
+          {
+            "en": "Job reached a safe pause",
+            "vi": "Job đã tạm dừng an toàn"
+          }
+        ],
+        [
+          {
+            "en": "Transfer Job Resumed",
+            "vi": "Transfer Job Resumed"
+          },
+          {
+            "en": "Host resumed the job",
+            "vi": "Host đã tiếp tục job"
+          }
+        ],
+        [
+          {
+            "en": "Atomic Transfer Started",
+            "vi": "Atomic Transfer Started"
+          },
+          {
+            "en": "Partners agree the transfer may start",
+            "vi": "Hai đối tác thống nhất việc chuyển có thể bắt đầu"
+          }
+        ],
+        [
+          {
+            "en": "Atomic Transfer Complete",
+            "vi": "Atomic Transfer Complete"
+          },
+          {
+            "en": "The atomic transfer ended",
+            "vi": "Atomic transfer đã kết thúc"
+          }
+        ]
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": {
+        "en": "Which SECS-II messages carry TRJobCreate and its reply?",
+        "vi": "Những message SECS-II nào mang TRJobCreate và trả lời của nó?"
+      },
+      "options": {
+        "en": [
+          "S4,F19 and S4,F20",
+          "S1,F1 and S1,F2",
+          "S6,F11 and S6,F12",
+          "S14,F1 and S14,F2"
+        ],
+        "vi": [
+          "S4,F19 và S4,F20",
+          "S1,F1 và S1,F2",
+          "S6,F11 và S6,F12",
+          "S14,F1 và S14,F2"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "TRJobCreate maps to S4,F19 with reply S4,F20.",
+        "vi": "TRJobCreate ánh xạ sang S4,F19 với trả lời S4,F20."
+      }
+    },
+    {
+      "q": {
+        "en": "Why does TRJobEvent need no host action?",
+        "vi": "Vì sao TRJobEvent không cần host xử lý?"
+      },
+      "options": {
+        "en": [
+          "It is an unconfirmed service; the protocol layer replies and the application discards the reply",
+          "It is sent only at shutdown",
+          "It is a confirmed service that the host must answer",
+          "It replaces HOHalt"
+        ],
+        "vi": [
+          "Đây là dịch vụ không xác nhận; tầng protocol trả lời còn ứng dụng bỏ qua trả lời",
+          "Chỉ gửi khi tắt máy",
+          "Đây là dịch vụ có xác nhận mà host phải trả lời",
+          "Thay thế HOHalt"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "TRJobEvent is unconfirmed (#2), so no host action is needed.",
+        "vi": "TRJobEvent không xác nhận (#2), nên host không cần xử lý."
+      }
+    },
+    {
+      "q": {
+        "en": "What replaces GetAttribute in later revisions?",
+        "vi": "Ở các bản sau, GetAttribute được thay bằng gì?"
+      },
+      "options": {
+        "en": [
+          "GetAttr, S14,F1 and S14,F2 (defined in E39)",
+          "TRJobAlert",
+          "HOReady",
+          "S5,F1"
+        ],
+        "vi": [
+          "GetAttr, S14,F1 và S14,F2 (định nghĩa trong E39)",
+          "TRJobAlert",
+          "HOReady",
+          "S5,F1"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Footnote #3: GetAttribute is replaced by GetAttr in S14, defined in E39.",
+        "vi": "Chú thích #3: GetAttribute được thay bằng GetAttr trong S14, định nghĩa trong E39."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "Unconfirmed service",
+        "vi": "Dịch vụ không xác nhận"
+      },
+      "def": {
+        "en": "A service with no response needed from the host (e.g. TRJobEvent).",
+        "vi": "Dịch vụ không cần host trả lời (ví dụ TRJobEvent)."
+      }
+    },
+    {
+      "term": {
+        "en": "Conditional parameter",
+        "vi": "Tham số có điều kiện"
+      },
+      "def": {
+        "en": "A parameter that may be left out; in SECS-II it is a zero-length item or list.",
+        "vi": "Tham số có thể bỏ đi; trong SECS-II là item hoặc danh sách độ dài 0."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e321-e32",
+      "name": {
+        "en": "SEMI E32 (MMM)",
+        "vi": "SEMI E32 (MMM)"
+      },
+      "desc": {
+        "en": "The parent standard that defines the services mapped here.",
+        "vi": "Chuẩn cha định nghĩa các dịch vụ được ánh xạ ở đây."
+      }
+    },
+    {
+      "id": "related-e321-e5",
+      "name": {
+        "en": "SEMI E5 (SECS-II)",
+        "vi": "SEMI E5 (SECS-II)"
+      },
+      "desc": {
+        "en": "Defines the data items, formats and message structure used by this mapping.",
+        "vi": "Định nghĩa data item, định dạng và cấu trúc message dùng trong ánh xạ này."
+      }
+    },
+    {
+      "id": "related-e321-e39",
+      "name": {
+        "en": "SEMI E39 (Object Services)",
+        "vi": "SEMI E39 (Object Services)"
+      },
+      "desc": {
+        "en": "Defines GetAttr, which replaces GetAttribute.",
+        "vi": "Định nghĩa GetAttr, thay thế GetAttribute."
+      }
+    }
+  ]
+}

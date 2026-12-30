@@ -75,6 +75,26 @@
       svcparams: { en: "Service parameters", vi: "Tham số dịch vụ" },
       variables: { en: "Key variables", vi: "Biến chính" },
       varmap: { en: "Variable data items", vi: "Data item biến" },
+      objmodel: { en: "Object model", vi: "Mô hình đối tượng" },
+      statediag: { en: "State diagram", vi: "Sơ đồ trạng thái" },
+      ctrlstates: { en: "States and transitions", vi: "Trạng thái và chuyển" },
+      queue: { en: "Queue", vi: "Hàng đợi" },
+      wellknown: { en: "Well-known names", vi: "Tên chuẩn" },
+      eptdiag: { en: "State diagram", vi: "Sơ đồ trạng thái" },
+      eptmod: { en: "Module states", vi: "Trạng thái module" },
+      eptequip: { en: "Equipment states", vi: "Trạng thái thiết bị" },
+      tracker: { en: "Tracker object", vi: "Đối tượng tracker" },
+      tasktypes: { en: "Task types", vi: "Loại task" },
+      events: { en: "Events", vi: "Sự kiện" },
+      status: { en: "Status variables", vi: "Biến trạng thái" },
+      macro: { en: "Macro level", vi: "Mức macro" },
+      jobstate: { en: "Transfer job", vi: "Transfer job" },
+      atomic: { en: "Atomic transfer", vi: "Atomic transfer" },
+      extended: { en: "Pause / stop / abort", vi: "Pause / stop / abort" },
+      micro: { en: "Micro level", vi: "Mức micro" },
+      svcmap: { en: "Services → SECS-II", vi: "Dịch vụ → SECS-II" },
+      paramsmap: { en: "Parameters → data items", vi: "Tham số → data item" },
+      cevents: { en: "Collection events", vi: "Collection event" },
       quiz: { en: "Quiz", vi: "Quiz" }
     },
     states: { en: "States", vi: "Các trạng thái" },
@@ -359,7 +379,7 @@
   // ---------- Overview (both standards) ----------
   function overviewHTML() {
     const family = data.id.split("-")[0];
-    const diagram = data.id === "e84" ? pioSVG() : data.id === "e40" ? e40OverviewSVG() : data.id === "e40-1" ? e401SVG() : data.id === "e90" ? e90OverviewSVG() : data.id === "e90-1" ? e901SVG() : family === "e30" ? gemSVG() : family === "e37" ? hsmsSVG() : family === "e39" ? ossSVG() : systemSVG();
+    const diagram = data.id === "e84" ? pioSVG() : data.id === "e40" ? e40OverviewSVG() : data.id === "e40-1" ? e401SVG() : data.id === "e90" ? e90OverviewSVG() : data.id === "e90-1" ? e901SVG() : data.id === "e94" ? e94ObjSVG() : data.id === "e94-1" ? e941SVG() : data.id === "e116" ? e116OverviewSVG() : data.id === "e116-1" ? e1161SVG() : family === "e30" ? gemSVG() : family === "e32" ? e32OverviewSVG() : family === "e37" ? hsmsSVG() : family === "e39" ? ossSVG() : systemSVG();
     const analogy = `<div class="card callout"><span class="tag">${lang() === "vi" ? "Ví dụ dễ hiểu" : "Easy analogy"}</span><p>${L(data.analogy)}</p></div>`;
     const lessons = data.lessons.map((ls) => `
       <article class="card lesson"><h2>${L(ls.title)}</h2><div class="lesson-body">${L(ls.body)}</div></article>`).join("");
@@ -733,6 +753,328 @@
       </table></div>`;
   }
 
+  // ---------- E30: state-diagram figures (generic renderer driven by stateModels data) ----------
+  const figBlock = (n, en, vi, svg, note) => `
+      <h2 class="section-title">${lang() === "vi" ? `Hình ${n} · ${vi}` : `Figure ${n} · ${en}`}</h2>
+      <div class="card lab-card">${svg}<p style="font-size:.85em;opacity:.8;margin:8px 0 0">${note}</p></div>`;
+  const getModel = (id) => (data.stateModels || []).find((m) => m.id === id);
+  // rectangle point along a ray from its centre (cx, cy, half-w, half-h)
+  const smRectPt = (c, dx, dy) => {
+    const tx = dx ? c[2] / Math.abs(dx) : Infinity;
+    const ty = dy ? c[3] / Math.abs(dy) : Infinity;
+    const t = Math.min(tx, ty);
+    return [c[0] + dx * t, c[1] + dy * t];
+  };
+  // layout: { W, H, nodes: { name: [x, y, w, h, displayLines?] }, groups: [name], decor: [{x,y,w,h,label}], aliases: {} }
+  function smGraph(layout, model) {
+    const nodes = layout.nodes;
+    const aliases = layout.aliases || {};
+    const idOf = (name) => (nodes[name] ? name : aliases[name] && nodes[aliases[name]] ? aliases[name] : null);
+    const pairs = new Map();
+    ((model && model.transitions) || []).forEach((t) => {
+      const a = idOf(t.from.en);
+      const c = idOf(t.to.en);
+      if (!a || !c || a === c) return;
+      const key = `${a}>>${c}`;
+      if (!pairs.has(key)) pairs.set(key, { a, c, ns: [] });
+      pairs.get(key).ns.push(t.n);
+    });
+    const ctr = (id) => { const [x, y, w, h] = nodes[id]; return [x + w / 2, y + h / 2, w / 2, h / 2]; };
+    let edges = "";
+    pairs.forEach(({ a, c, ns }) => {
+      const A = ctr(a);
+      const B = ctr(c);
+      const dx = B[0] - A[0];
+      const dy = B[1] - A[1];
+      const len = Math.hypot(dx, dy) || 1;
+      const off = a < c ? 6 : -6; // separate the two directions of a pair
+      const nx = (-dy / len) * off;
+      const ny = (dx / len) * off;
+      const p1 = smRectPt(A, dx, dy);
+      const p2 = smRectPt(B, -dx, -dy);
+      const s = [p1[0] + nx, p1[1] + ny];
+      const e = [p2[0] + nx, p2[1] + ny];
+      const mx = (s[0] + e[0]) / 2;
+      const my = (s[1] + e[1]) / 2;
+      const label = ns.join(", ");
+      const w = Math.max(20, label.length * 6.4 + 10);
+      edges += `<path d="M${s[0].toFixed(1)} ${s[1].toFixed(1)} L${e[0].toFixed(1)} ${e[1].toFixed(1)}" fill="none" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#semiArr)"/>
+        <rect x="${(mx - w / 2).toFixed(1)}" y="${(my - 9).toFixed(1)}" width="${w.toFixed(1)}" height="18" rx="9" fill="#0b1424" stroke="#fbbf24" stroke-width="1"/>
+        <text x="${mx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="middle" fill="#fbbf24" font-size="11" font-weight="600">${label}</text>`;
+    });
+    const decor = (layout.decor || []).map((g) => `
+        <rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="12" fill="none" stroke="#8aa0bf" stroke-dasharray="5 4"/>
+        <text x="${g.x + 10}" y="${g.y + 16}" fill="#8aa0bf" font-size="11">${g.label}</text>`).join("");
+    const boxes = Object.entries(nodes).map(([id, v]) => {
+      const [x, y, w, h, disp] = v;
+      const isGroup = (layout.groups || []).includes(id);
+      const lines = (disp || id).split("|");
+      const shape = isGroup
+        ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="none" stroke="#8aa0bf" stroke-dasharray="5 4"/>`
+        : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#16243d" stroke="#22d3ee" stroke-width="1.4"/>`;
+      const cy = isGroup ? y + 16 : y + h / 2 + 4 - (lines.length - 1) * 7;
+      const cx = isGroup ? x + 10 : x + w / 2;
+      const anchor = isGroup ? "start" : "middle";
+      const txt = lines.map((ln, i) => `<text x="${cx}" y="${cy + i * 14}" text-anchor="${anchor}" fill="${isGroup ? "#8aa0bf" : "#e6edf7"}" font-size="${isGroup ? 11 : 11.5}">${ln}</text>`).join("");
+      return shape + txt;
+    }).join("");
+    return `<svg viewBox="0 0 ${layout.W} ${layout.H}" role="img" aria-label="${layout.aria}">${ARROW}${decor}${edges}${boxes}</svg>`;
+  }
+
+  const COMM_LAYOUT = {
+    W: 640, H: 480, aria: "Communications state model",
+    nodes: {
+      "DISABLED": [230, 20, 180, 44],
+      "NOT COMMUNICATING": [230, 128, 180, 34],
+      "WAIT CR FROM HOST": [90, 250, 140, 40, "WAIT CR|FROM HOST"],
+      "WAIT DELAY": [330, 220, 120, 36],
+      "WAIT CRA": [330, 300, 120, 36],
+      "COMMUNICATING": [230, 428, 180, 40],
+    },
+    decor: [
+      { x: 40, y: 100, w: 560, h: 300, label: "ENABLED" },
+      { x: 60, y: 180, w: 200, h: 200, label: "HOST-INITIATED CONNECT" },
+      { x: 300, y: 180, w: 260, h: 200, label: "EQUIPMENT-INITIATED CONNECT" },
+    ],
+    aliases: { "ENABLED": "NOT COMMUNICATING" },
+    groups: [],
+  };
+  const CONTROL_LAYOUT = {
+    W: 400, H: 470, aria: "CONTROL state model",
+    nodes: {
+      "EQUIPMENT OFF-LINE": [40, 70, 120, 56, "EQUIPMENT|OFF-LINE"],
+      "ATTEMPT ON-LINE": [250, 60, 110, 76, "ATTEMPT|ON-LINE"],
+      "HOST OFF-LINE": [130, 170, 130, 50, "HOST|OFF-LINE"],
+      "LOCAL": [50, 310, 120, 56],
+      "REMOTE": [230, 310, 120, 56],
+    },
+    decor: [
+      { x: 20, y: 30, w: 360, h: 200, label: "OFF-LINE" },
+      { x: 20, y: 270, w: 360, h: 180, label: "ON-LINE" },
+    ],
+    aliases: {
+      "ON-LINE": "LOCAL",
+      "EQUIPMENT OFF-LINE or HOST OFF-LINE (by configuration)": "HOST OFF-LINE",
+    },
+    groups: [],
+  };
+  const PROCESS_LAYOUT = {
+    W: 480, H: 420, aria: "Processing state model",
+    nodes: {
+      "INIT": [170, 10, 140, 36],
+      "IDLE": [170, 80, 140, 36],
+      "PROCESSING ACTIVE": [20, 130, 440, 270],
+      "PROCESS": [40, 150, 300, 230],
+      "SETUP": [70, 185, 140, 34],
+      "READY": [70, 245, 140, 34],
+      "EXECUTING": [70, 305, 140, 34],
+      "PAUSE": [350, 260, 96, 40],
+    },
+    groups: ["PROCESSING ACTIVE", "PROCESS"],
+    aliases: { "Previous PROCESS substate": "PROCESS" },
+  };
+  const ISEM_MSEM_LAYOUT = {
+    W: 760, H: 600, aria: "Generic ISEM and MSEM processing state model",
+    nodes: {
+      "INIT": [20, 20, 110, 34],
+      "IDLE": [20, 100, 110, 34],
+      "IDLE with ALARMS": [180, 100, 150, 34, "IDLE with|ALARMS"],
+      "SETTING UP": [20, 180, 110, 34],
+      "READY": [20, 260, 110, 34],
+      "LOAD": [180, 260, 110, 34],
+      "WORKING": [340, 260, 120, 34],
+      "UNLOAD": [340, 340, 120, 34],
+      "STOPPING": [180, 430, 120, 34],
+      "ABORTING": [500, 430, 120, 34],
+      "ABORTED": [500, 510, 120, 34],
+      "PROCESS": [480, 20, 260, 150],
+      "PAUSE": [480, 200, 260, 250],
+      "PAUSING": [500, 230, 110, 32],
+      "PAUSED": [620, 230, 100, 32],
+      "ALARM PAUSED": [500, 290, 220, 32],
+      "CHECKING": [500, 350, 220, 32],
+    },
+    groups: ["PROCESS", "PAUSE"],
+    aliases: {
+      "PROCESS (previous substate)": "PROCESS",
+      "Previous PROCESS substate": "PROCESS",
+      "PROCESS PAUSE": "PAUSE",
+      "PROCESS PAUSED": "PAUSED",
+      "IDLE w/ALARMS": "IDLE with ALARMS",
+      "IDLE w/ALARMS ": "IDLE with ALARMS",
+    },
+  };
+
+  // ---------- E32: material movement (MMM) figures ----------
+  const e32t = (en, vi) => (lang() === "vi" ? vi : en);
+  const JOB_LAYOUT = {
+    W: 360, H: 550, aria: "Transfer job state diagram for a single port",
+    nodes: {
+      "TRANSFER JOB ACTIVE": [40, 130, 280, 330],
+      "TRANSFER JOB CREATED": [100, 10, 160, 34],
+      "TRANSFER JOB QUEUED": [100, 70, 160, 34],
+      "SELECT ATOMIC TRANSFER": [90, 200, 180, 34],
+      "ATOMIC TRANSFER ACTIVE": [90, 260, 180, 34],
+      "RESTORE": [90, 320, 180, 34],
+      "AWAIT JOB COMPLETION": [90, 375, 180, 34],
+      "TRANSFER JOB COMPLETE": [100, 500, 160, 34],
+    },
+    decor: [{ x: 60, y: 170, w: 240, h: 260, label: "PORT A" }],
+    groups: ["TRANSFER JOB ACTIVE"],
+    aliases: { "(Transfer Job Created)": "TRANSFER JOB CREATED" },
+  };
+  const ATOMIC_LAYOUT = {
+    W: 360, H: 540, aria: "Atomic transfer state diagram",
+    nodes: {
+      "TRANSFER ACTIVE": [60, 130, 240, 280],
+      "HANDOFF": [85, 210, 190, 170],
+      "ATOMIC TRANSFER CREATED": [100, 10, 160, 34],
+      "ATOMIC TRANSFER QUEUED": [100, 70, 160, 34],
+      "SETUP": [110, 160, 140, 30],
+      "AWAITING TRANSFER PARTNER": [105, 242, 150, 44, "AWAITING|TRANSFER PARTNER"],
+      "TRANSFERRING": [105, 310, 150, 34],
+      "ATOMIC TRANSFER COMPLETE": [90, 440, 180, 44, "ATOMIC TRANSFER|COMPLETE"],
+      "TRANSFER JOB COMPLETE": [100, 500, 160, 34],
+    },
+    groups: ["TRANSFER ACTIVE", "HANDOFF"],
+    aliases: { "(Atomic Transfer Created)": "ATOMIC TRANSFER CREATED" },
+  };
+  const EXTJOB_LAYOUT = {
+    W: 760, H: 580, aria: "Extended transfer job state model",
+    nodes: {
+      "TRANSFER JOB ACTIVE": [20, 120, 740, 390],
+      "PAUSE": [590, 160, 150, 230],
+      "ABORT": [400, 160, 160, 130],
+      "STOP": [400, 310, 160, 170],
+      "TRANSFER JOB CREATED": [40, 20, 150, 34],
+      "TRANSFER JOB QUEUED": [40, 70, 150, 34],
+      "TRANSFER JOB CANCELLED": [260, 70, 160, 34],
+      "SELECT ATOMIC TRANSFER": [60, 200, 140, 34],
+      "ATOMIC TRANSFER ACTIVE": [60, 255, 140, 34],
+      "RESTORE": [60, 310, 140, 34],
+      "AWAIT JOB COMPLETION": [60, 365, 140, 34],
+      "NOT ABORTING": [415, 195, 130, 34],
+      "ABORTING": [415, 250, 130, 34],
+      "NOT STOPPING": [415, 350, 130, 34],
+      "STOPPING": [415, 405, 130, 34],
+      "NOT PAUSED": [605, 195, 120, 34],
+      "PAUSING": [605, 250, 120, 34],
+      "PAUSED": [605, 305, 120, 34],
+      "TRANSFER JOB COMPLETE": [280, 530, 170, 34],
+    },
+    decor: [
+      { x: 40, y: 160, w: 180, h: 300, label: "PORT A" },
+      { x: 230, y: 160, w: 150, h: 300, label: "PORT B (as PORT A)" },
+    ],
+    groups: ["TRANSFER JOB ACTIVE", "PAUSE", "ABORT", "STOP"],
+    aliases: { "(Transfer Job Created)": "TRANSFER JOB CREATED" },
+  };
+  const EXTATOMIC_LAYOUT = {
+    W: 680, H: 560, aria: "Extended atomic transfer state diagram",
+    nodes: {
+      "TRANSFER ACTIVE": [25, 70, 610, 360],
+      "HANDOFF": [180, 190, 170, 200],
+      "PAUSE": [470, 100, 150, 160],
+      "ABORT": [470, 280, 150, 110],
+      "ATOMIC TRANSFER QUEUED": [40, 20, 180, 34],
+      "SETUP": [50, 110, 110, 30],
+      "WAIT": [50, 300, 110, 30],
+      "AWAITING TRANSFER PARTNER": [200, 235, 150, 44, "AWAITING|TRANSFER PARTNER"],
+      "TRANSFERRING": [200, 310, 150, 34],
+      "NOT PAUSED": [485, 130, 120, 30],
+      "PAUSING": [485, 175, 120, 30],
+      "PAUSED": [485, 215, 120, 30],
+      "NOT ABORTING": [485, 305, 120, 30],
+      "ABORTING": [485, 350, 120, 30],
+      "ATOMIC TRANSFER COMPLETE": [200, 460, 150, 40, "ATOMIC TRANSFER|COMPLETE"],
+      "TRANSFER JOB COMPLETE": [210, 515, 130, 30],
+    },
+    groups: ["TRANSFER ACTIVE", "HANDOFF", "PAUSE", "ABORT"],
+  };
+  // Sequence (lifeline) diagram used for Figures 4 and 11
+  function seqSVG(L) {
+    const top = 64;
+    const gap = 30;
+    const pos = Object.fromEntries(L.parts.map((p) => [p.id, p.x]));
+    const H = top + L.steps.length * gap + 30;
+    let s = "";
+    L.parts.forEach((p) => {
+      s += `<text x="${p.x}" y="24" text-anchor="middle" fill="#e6edf7" font-size="12" font-weight="600">${p.label}</text>
+        <line x1="${p.x}" y1="32" x2="${p.x}" y2="${H - 10}" stroke="#8aa0bf" stroke-dasharray="4 4"/>`;
+    });
+    L.steps.forEach((st, i) => {
+      const y = top + i * gap;
+      if (st.note) {
+        s += `<text x="${pos[st.at] + 10}" y="${y + 4}" fill="#8aa0bf" font-size="11" font-style="italic">${st.note}</text>`;
+        return;
+      }
+      const x1 = pos[st.f];
+      const x2 = pos[st.t];
+      const micro = st.kind === "micro";
+      s += `<path d="M${x1} ${y} L${x2} ${y}" stroke="#fbbf24" stroke-width="${micro ? 2.2 : 1.5}" marker-end="url(#semiArr)"/>
+        <text x="${(x1 + x2) / 2}" y="${y - 6}" text-anchor="middle" fill="${micro ? "#22d3ee" : "#e6edf7"}" font-size="11" font-weight="${micro ? 700 : 400}">${st.label}</text>`;
+    });
+    return `<svg viewBox="0 0 ${L.W} ${H}" role="img" aria-label="${L.aria}">${ARROW}${s}</svg>`;
+  }
+  const MACRO_SEQ = {
+    W: 520, aria: "Macro level message flow",
+    parts: [{ id: "P", label: "TRANSFER PARTNER", x: 110 }, { id: "H", label: "HOST", x: 410 }],
+    steps: [
+      { f: "H", t: "P", label: "XFR JOB CREATE" },
+      { f: "P", t: "H", label: "XFR JOB ACK" },
+      { f: "P", t: "H", label: "XFR JOB STARTED" },
+      { note: "Equipment performs transfer job", at: "P" },
+      { f: "P", t: "H", label: "XFR JOB CMPLT" },
+    ],
+  };
+  const MICRO_SEQ = {
+    W: 680, aria: "Micro level message flow",
+    parts: [{ id: "P", label: "PRIMARY PARTNER", x: 110 }, { id: "H", label: "HOST", x: 340 }, { id: "S", label: "SECONDARY PARTNER", x: 570 }],
+    steps: [
+      { f: "H", t: "P", label: "XFR JOB CREATE" },
+      { f: "H", t: "S", label: "XFR JOB CREATE" },
+      { f: "P", t: "H", label: "XFR JOB ACK" },
+      { f: "S", t: "H", label: "XFR JOB ACK" },
+      { f: "P", t: "H", label: "XFR JOB STARTED" },
+      { f: "S", t: "H", label: "XFR JOB STARTED" },
+      { f: "P", t: "H", label: "COMMITTED TO XFR" },
+      { f: "P", t: "S", label: "HOREADY", kind: "micro" },
+      { f: "S", t: "H", label: "COMMITTED TO XFR" },
+      { f: "S", t: "P", label: "HOREADY", kind: "micro" },
+      { f: "P", t: "H", label: "ATOMIC XFR STARTED" },
+      { f: "S", t: "H", label: "ATOMIC XFR STARTED" },
+      { f: "P", t: "S", label: "HOCOMMAND", kind: "micro" },
+      { f: "S", t: "P", label: "HOCMD COMPLETE", kind: "micro" },
+      { f: "P", t: "S", label: "HOVERIFY", kind: "micro" },
+      { f: "S", t: "P", label: "HOVERIFY RSP", kind: "micro" },
+      { f: "P", t: "H", label: "ATOMIC XFR CMPLT" },
+      { f: "S", t: "H", label: "ATOMIC XFR CMPLT" },
+      { f: "P", t: "H", label: "XFR JOB CMPLT" },
+      { f: "S", t: "H", label: "XFR JOB CMPLT" },
+    ],
+  };
+  const e32OverviewSVG = () => `
+    <svg viewBox="0 0 640 260" role="img" aria-label="Material movement scope">${ARROW}
+      <text x="12" y="22" fill="#e6edf7" font-size="13" font-weight="600">${e32t("Figure 1 · Material movement scope", "Hình 1 · Phạm vi vận chuyển vật liệu")}</text>
+      <rect x="240" y="40" width="160" height="50" rx="8" fill="#16243d" stroke="#22d3ee"/>
+      <text x="320" y="62" text-anchor="middle" fill="#e6edf7" font-size="12">${e32t("HOST", "HOST")}</text>
+      <text x="320" y="78" text-anchor="middle" fill="#8aa0bf" font-size="11">${e32t("coordinates transfer jobs", "điều phối transfer job")}</text>
+      <rect x="30" y="170" width="180" height="60" rx="8" fill="#16243d" stroke="#22d3ee"/>
+      <text x="120" y="194" text-anchor="middle" fill="#e6edf7" font-size="12">${e32t("Process equipment", "Thiết bị xử lý")}</text>
+      <text x="120" y="212" text-anchor="middle" fill="#8aa0bf" font-size="11">${e32t("sends / receives", "gửi / nhận")}</text>
+      <rect x="430" y="170" width="180" height="60" rx="8" fill="#16243d" stroke="#22d3ee"/>
+      <text x="520" y="194" text-anchor="middle" fill="#e6edf7" font-size="12">${e32t("Transfer agent", "Tác nhân vận chuyển")}</text>
+      <text x="520" y="212" text-anchor="middle" fill="#8aa0bf" font-size="11">${e32t("carries material", "mang vật liệu")}</text>
+      <path d="M270 92 L140 168" fill="none" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#semiArr)"/>
+      <path d="M370 92 L500 168" fill="none" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#semiArr)"/>
+      <text x="170" y="134" fill="#fbbf24" font-size="11">${e32t("macro", "macro")}</text>
+      <text x="446" y="134" fill="#fbbf24" font-size="11">${e32t("macro", "macro")}</text>
+      <path d="M212 200 L426 200" fill="none" stroke="#22d3ee" stroke-width="2" marker-end="url(#semiArr)"/>
+      <path d="M426 222 L212 222" fill="none" stroke="#22d3ee" stroke-width="2" marker-end="url(#semiArr)"/>
+      <text x="320" y="190" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="700">${e32t("micro", "micro")}</text>
+      <text x="320" y="246" text-anchor="middle" fill="#8aa0bf" font-size="11">${e32t("Summary drawing (not the standard's own figure).", "Hình tóm tắt (không phải hình gốc của tiêu chuẩn).")}</text>
+    </svg>`;
+
   // ---------- E30: GEM capabilities ----------
   function capabilitiesHTML() {
     const cards = data.capabilities.map((c) => `
@@ -1061,6 +1403,145 @@
       </svg>`;
   }
 
+  // ---------- E94: object model (Figure 1), state model (Figure 2), E94.1 overview ----------
+  function e94ObjSVG() {
+    const vi = lang() === "vi";
+    return `
+      <svg viewBox="0 0 820 440" role="img" aria-label="E94 ControlJob object model">${ARROW}
+        ${e40Box(330, 20, 160, 44, "Equipment", vi ? "Thiết bị" : "")}
+        ${e40Box(30, 160, 150, 50, "ControlJob", vi ? "Job điều khiển" : "")}
+        ${e40Box(330, 160, 160, 50, "ProcessJob", "SEMI E40", true)}
+        ${e40Box(330, 270, 160, 44, "Material", "")}
+        ${e40Box(230, 370, 130, 44, "Carrier", "")}
+        ${e40Box(420, 370, 130, 44, "Substrate", "")}
+        ${e40Path("M330 42 H105 V160")}
+        <text x="200" y="36" text-anchor="middle" fill="#8aa0bf" font-size="11">manages</text>
+        <text x="112" y="150" fill="#8aa0bf" font-size="11">0..*</text>
+        ${e40Path("M410 64 V160")}
+        <text x="418" y="118" fill="#8aa0bf" font-size="11">manages · 0..*</text>
+        ${e40Path("M180 185 H330")}
+        <text x="240" y="178" text-anchor="middle" fill="#8aa0bf" font-size="11">specifies</text>
+        <text x="190" y="176" fill="#8aa0bf" font-size="11">0..1</text>
+        <text x="312" y="176" fill="#8aa0bf" font-size="11">1..*</text>
+        ${e40Path("M410 210 V270")}
+        <text x="418" y="246" fill="#8aa0bf" font-size="11">specifies · 0..*</text>
+        ${e40Path("M105 210 V392 H230")}
+        <text x="110" y="300" fill="#8aa0bf" font-size="11">uses · 1..*</text>
+        <line x1="410" y1="314" x2="410" y2="346" stroke="#22d3ee" stroke-width="1.4"/>
+        <line x1="295" y1="346" x2="485" y2="346" stroke="#22d3ee" stroke-width="1.4"/>
+        <line x1="295" y1="346" x2="295" y2="370" stroke="#22d3ee" stroke-width="1.4"/>
+        <line x1="485" y1="346" x2="485" y2="370" stroke="#22d3ee" stroke-width="1.4"/>
+        ${e40Path("M360 392 H420")}
+        <text x="366" y="386" fill="#8aa0bf" font-size="11">holds 0..*</text>
+      </svg>`;
+  }
+
+  // Figure 2: control job state model (Harel style, junction C between transitions 5 and 6)
+  function e94StateSVG() {
+    return `
+      <svg viewBox="0 0 820 540" role="img" aria-label="E94 control job state model">${ARROW}
+        <rect x="10" y="10" width="800" height="520" rx="14" fill="none" stroke="#8aa0bf" stroke-width="1.2"/>
+        <text x="30" y="34" fill="#8aa0bf" font-size="11" font-weight="700">CONTROLJOB</text>
+        <circle cx="60" cy="64" r="5" fill="#e6edf7"/>
+        ${e40Box(80, 100, 120, 40, "QUEUED")}
+        ${e40Path("M66 70 L92 100")}${e40Num(70, 92, "1")}
+        ${e40Path("M200 120 H690")}${e40Num(430, 112, "2")}
+        <circle cx="700" cy="120" r="9" fill="none" stroke="#e6edf7" stroke-width="1.5"/>
+        <circle cx="700" cy="120" r="4" fill="#e6edf7"/>
+        ${e40Path("M200 120 H345 V190")}${e40Num(260, 112, "3")}
+        ${e40Grp(230, 160, 560, 290, "")}
+        <text x="780" y="178" text-anchor="end" fill="#8aa0bf" font-size="11" font-weight="700">ACTIVE</text>
+        ${e40Box(280, 190, 130, 40, "SELECTED")}
+        ${e40Path("M280 200 H160 V140")}${e40Num(214, 196, "4")}
+        <circle cx="345" cy="262" r="8" fill="#16243d" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="345" y="266" text-anchor="middle" fill="#fbbf24" font-size="9" font-weight="700">C</text>
+        ${e40Path("M345 230 V254")}
+        ${e40Box(240, 300, 150, 40, "WAITING FOR START")}
+        ${e40Path("M337 262 H315 V300")}${e40Num(290, 256, "6")}
+        ${e40Path("M352 268 C 380 300, 405 330, 405 380")}${e40Num(388, 330, "5")}
+        ${e40Path("M315 340 V400 H330")}${e40Num(322, 372, "7")}
+        ${e40Box(330, 380, 150, 40, "EXECUTING")}
+        ${e40Box(520, 380, 120, 40, "PAUSED")}
+        ${e40Path("M480 390 H520")}${e40Num(494, 384, "8")}
+        ${e40Path("M520 412 H480")}${e40Num(494, 430, "9")}
+        ${e40Box(330, 470, 170, 40, "COMPLETED")}
+        ${e40Path("M370 420 V470")}${e40Num(344, 448, "10")}
+        ${e40Path("M420 450 V470")}${e40Num(426, 462, "11")}
+        ${e40Path("M470 450 V470")}${e40Num(476, 462, "12")}
+        ${e40Path("M500 490 H690")}${e40Num(580, 484, "13")}
+        <circle cx="700" cy="490" r="9" fill="none" stroke="#e6edf7" stroke-width="1.5"/>
+        <circle cx="700" cy="490" r="4" fill="#e6edf7"/>
+      </svg>`;
+  }
+
+  function e941SVG() {
+    const vi = lang() === "vi";
+    return `
+      <svg viewBox="0 0 800 210" role="img" aria-label="E94.1 SECS-II mapping overview">${ARROW}
+        ${e40Box(10, 60, 180, 80, "Host", vi ? "Supervisor (SECS-II)" : "Supervisor (SECS-II)")}
+        ${e40Box(610, 60, 180, 80, vi ? "Thiết bị" : "Equipment", "ControlJob")}
+        ${e40Path("M192 100 H608")}
+        <text x="400" y="92" text-anchor="middle" fill="#e6edf7" font-size="12">Stream 16 · SECS-II</text>
+        <text x="400" y="164" text-anchor="middle" fill="#8aa0bf" font-size="12">S16F27/F28 ${vi ? "lệnh control job (8 lệnh, trường CTLJOBCMD)" : "control job command (8 commands, CTLJOBCMD)"}</text>
+        <text x="400" y="184" text-anchor="middle" fill="#8aa0bf" font-size="12">S14F9/F10 ${vi ? "tạo đối tượng (E39.1)" : "create object (E39.1)"} · S6F11/F12 ${vi ? "sự kiện chuyển trạng thái (E30)" : "state transition events (E30)"}</text>
+        <text x="400" y="204" text-anchor="middle" fill="#8aa0bf" font-size="12">${vi ? "Một message cho cả tám lệnh: tên lệnh nằm trong CTLJOBCMD" : "One message for all eight commands: the name sits in CTLJOBCMD"}</text>
+      </svg>`;
+  }
+
+  // ---------- E116: EPT state model (Figure 1), overviews ----------
+  // Figure 1: module-level EPT state model (IDLE, BUSY, BLOCKED) with transitions 1 to 9.
+  function e116DiagSVG() {
+    return `
+      <svg viewBox="0 0 820 440" role="img" aria-label="E116 EPT state model">${ARROW}
+        <rect x="10" y="10" width="800" height="420" rx="14" fill="none" stroke="#8aa0bf" stroke-width="1.2"/>
+        <rect x="590" y="18" width="200" height="26" rx="4" fill="#16243d" stroke="#8aa0bf"/>
+        <text x="690" y="36" text-anchor="middle" fill="#e6edf7" font-size="12" font-weight="700">EPT State Model</text>
+        <circle cx="70" cy="62" r="5" fill="#e6edf7"/>
+        <circle cx="120" cy="110" r="16" fill="#16243d" stroke="#fbbf24" stroke-width="1.2"/>
+        <text x="120" y="114" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">C</text>
+        ${e40Path("M76 68 L108 98")}${e40Num(86, 84, "1")}
+        ${e40Box(300, 60, 150, 44, "IDLE")}
+        ${e40Box(120, 300, 160, 44, "BLOCKED")}
+        ${e40Box(520, 300, 160, 44, "BUSY")}
+        ${e40Path("M450 84 C 600 80, 640 200, 612 298")}${e40Num(620, 200, "2")}
+        ${e40Path("M590 298 C 560 210, 520 130, 452 98")}${e40Num(552, 186, "3")}
+        ${e40Path("M680 318 C 730 290, 740 350, 680 332")}${e40Num(718, 320, "4")}
+        ${e40Path("M560 344 C 480 420, 320 420, 240 344")}${e40Num(400, 404, "5")}
+        ${e40Path("M280 326 C 340 362, 460 362, 520 326")}${e40Num(400, 366, "6")}
+        ${e40Path("M170 300 C 90 200, 150 110, 298 86")}${e40Num(118, 200, "7")}
+        ${e40Path("M322 104 C 230 140, 190 220, 200 300")}${e40Num(228, 196, "8")}
+        ${e40Path("M120 318 C 70 290, 70 352, 120 332")}${e40Num(76, 334, "9")}
+      </svg>`;
+  }
+
+  function e116OverviewSVG() {
+    const vi = lang() === "vi";
+    return `
+      <svg viewBox="0 0 800 160" role="img" aria-label="E116 overview">${ARROW}
+        ${e40Box(10, 40, 200, 80, vi ? "EPT module" : "EPT module", vi ? "IDLE · BUSY · BLOCKED" : "IDLE · BUSY · BLOCKED")}
+        ${e40Box(300, 40, 200, 80, vi ? "Thiết bị" : "Equipment", vi ? "Trạng thái tổng hợp" : "Composed state", true)}
+        ${e40Box(590, 40, 200, 80, "Host", vi ? "Đọc · tắt sự kiện" : "Reads · disables events")}
+        ${e40Path("M212 80 H298")}${e40Path("M502 70 H588")}
+        <text x="255" y="72" text-anchor="middle" fill="#8aa0bf" font-size="11">${vi ? "trạng thái" : "state"}</text>
+        <text x="545" y="62" text-anchor="middle" fill="#8aa0bf" font-size="11">${vi ? "sự kiện S6F11/F12" : "events S6F11/F12"}</text>
+        <text x="545" y="108" text-anchor="middle" fill="#8aa0bf" font-size="11">GetAttr / SetAttr</text>
+        <text x="400" y="150" text-anchor="middle" fill="#8aa0bf" font-size="12">${vi ? "Mỗi module chạy một task mỗi lúc; thiết bị suy ra trạng thái từ các module" : "Each module runs one task at a time; the equipment state comes from its modules"}</text>
+      </svg>`;
+  }
+
+  function e1161SVG() {
+    const vi = lang() === "vi";
+    return `
+      <svg viewBox="0 0 800 200" role="img" aria-label="E116.1 SECS-II mapping overview">${ARROW}
+        ${e40Box(10, 60, 180, 80, "Host", vi ? "Hệ thống nhà máy" : "Factory system")}
+        ${e40Box(610, 60, 180, 80, vi ? "Thiết bị" : "Equipment", "EPTTracker")}
+        ${e40Path("M608 100 H192")}
+        <text x="400" y="92" text-anchor="middle" fill="#e6edf7" font-size="12">${vi ? "Sự kiện thiết bị → host" : "Equipment → host event"}</text>
+        <text x="400" y="164" text-anchor="middle" fill="#8aa0bf" font-size="12">S6F11/F12 ${vi ? "báo cáo sự kiện EPT (chuyển 1–9)" : "EPT event report (transitions 1–9)"}</text>
+        <text x="400" y="184" text-anchor="middle" fill="#8aa0bf" font-size="12">${vi ? "GetAttr đọc, SetAttr chỉ đổi DisableEventOnTransition" : "GetAttr reads, SetAttr only changes DisableEventOnTransition"}</text>
+      </svg>`;
+  }
+
   // ---------- E37 (and any table-based standard): reference tables by tab ----------
   function tablesHTML(tab) {
     return (data.tables || []).filter((t) => t.tab === tab).map((t) => `
@@ -1098,17 +1579,31 @@
     sequence: sequenceHTML,
     timing: timingHTML,
     pins: pinsHTML,
-    communications: () => stateModelHTML("communications"),
-    control: () => stateModelHTML("control"),
-    processing: () => stateModelHTML("processing"),
+    communications: () => figBlock(4, "Communications State Model", "Mô hình trạng thái liên lạc",
+      smGraph(COMM_LAYOUT, getModel("communications")),
+      lang() === "vi" ? "Hình tóm tắt. Các trạng thái vào (chấm đen trong tiêu chuẩn) không vẽ mũi tên; bảng chuyển đầy đủ nằm bên dưới." : "Summary drawing. The entry dots of the standard are not drawn as arrows; the full transition table follows below.") + stateModelHTML("communications"),
+    control: () => figBlock(5, "CONTROL State Model", "Mô hình trạng thái điều khiển",
+      smGraph(CONTROL_LAYOUT, getModel("control")),
+      lang() === "vi" ? "Hình tóm tắt. Các chuyển vào (1, 2, 7) không vẽ mũi tên; bảng chuyển đầy đủ nằm bên dưới." : "Summary drawing. Entry transitions (1, 2, 7) are not drawn as arrows; the full transition table follows below.") + stateModelHTML("control"),
+    processing: () => {
+      if (data.id === "e30-1") return figBlock(1, "Generic ISEM Processing State Model", "Mô hình trạng thái xử lý ISEM chung",
+        smGraph(ISEM_MSEM_LAYOUT, getModel("processing")),
+        lang() === "vi" ? "Hình tóm tắt cho ISEM. Các trạng thái kiểm tra và review (ALIGN, INSPECT, REVIEW) nằm ở Hình 2–4 của tiêu chuẩn, không vẽ ở đây; bảng chuyển 1–43 đầy đủ bên dưới." : "Summary drawing for ISEM. ALIGN, INSPECT and REVIEW substates appear in Figures 2–4 of the standard and are not drawn here; the full 1–43 table follows below.") + stateModelHTML("processing");
+      if (data.id === "e30-5") return figBlock(1, "Generic MSEM Processing State Model", "Mô hình trạng thái xử lý MSEM chung",
+        smGraph(ISEM_MSEM_LAYOUT, getModel("processing")),
+        lang() === "vi" ? "Hình tóm tắt cho MSEM. Các trạng thái đo (ALIGN, MEASURING, TAKE SAMPLE…) nằm ở Hình 2–3 của tiêu chuẩn, không vẽ ở đây; bảng chuyển 1–38 đầy đủ bên dưới." : "Summary drawing for MSEM. ALIGN, MEASURING and TAKE SAMPLE substates appear in Figures 2–3 of the standard and are not drawn here; the full 1–38 table follows below.") + stateModelHTML("processing");
+      return figBlock(6, "Processing State Model", "Mô hình trạng thái xử lý",
+        smGraph(PROCESS_LAYOUT, getModel("processing")),
+        lang() === "vi" ? "Hình tóm tắt theo Hình 6 của tiêu chuẩn. Bảng chuyển 1–10 đầy đủ bên dưới." : "Summary drawing of Figure 6 of the standard. The full 1–10 table follows below.") + stateModelHTML("processing");
+    },
     capabilities: capabilitiesHTML,
     messages: messagesHTML,
-    hier: () => `<div class="card lab-card">${e40HierSVG()}</div>`,
+    hier: () => `<h2 class="section-title">${lang() === "vi" ? "Hình 1 · Phân cấp công thức" : "Figure 1 · Recipe hierarchy"}</h2><div class="card lab-card">${e40HierSVG()}</div>`,
     flow: e40FlowSVG,
-    pjstates: () => `<div class="card lab-card">${e40StateSVG()}</div>`,
+    pjstates: () => `<h2 class="section-title">${lang() === "vi" ? "Hình 4 · Mô hình trạng thái Process Job" : "Figure 4 · Process Job State Model"}</h2><div class="card lab-card">${e40StateSVG()}</div>`,
     transitions: () => tablesHTML("transitions"),
     attributes: () => tablesHTML("attributes"),
-    subdiag: () => `<div class="card lab-card">${e90SubSVG()}</div>`,
+    subdiag: () => `<h2 class="section-title">${lang() === "vi" ? "Hình 3 · Mô hình trạng thái substrate" : "Figure 3 · Substrate Object State Model"}</h2><div class="card lab-card">${e90SubSVG()}</div>`,
     objstates: () => stateModelHTML("substrate"),
     locations: () => stateModelHTML("substloc") + stateModelHTML("batchloc"),
     locattrs: () => tablesHTML("locattrs"),
@@ -1116,6 +1611,39 @@
     svcparams: () => tablesHTML("svcparams"),
     variables: () => tablesHTML("variables"),
     varmap: () => tablesHTML("varmap"),
+    objmodel: () => `<h2 class="section-title">${lang() === "vi" ? "Hình 1 · Mô hình đối tượng ControlJob" : "Figure 1 · ControlJob Object Model"}</h2><div class="card lab-card">${e94ObjSVG()}</div>`,
+    statediag: () => `<h2 class="section-title">${lang() === "vi" ? "Hình 2 · Mô hình trạng thái Control Job" : "Figure 2 · Control Job State Model"}</h2><div class="card lab-card">${e94StateSVG()}</div>`,
+    ctrlstates: () => stateModelHTML("ctrljob"),
+    queue: () => tablesHTML("queue"),
+    wellknown: () => tablesHTML("wellknown"),
+    eptdiag: () => `<h2 class="section-title">${lang() === "vi" ? "Hình 1 · Mô hình trạng thái EPT" : "Figure 1 · Equipment Performance Tracking State Model"}</h2><div class="card lab-card">${e116DiagSVG()}</div>`,
+    eptmod: () => stateModelHTML("module"),
+    eptequip: () => stateModelHTML("equip"),
+    tracker: () => tablesHTML("tracker"),
+    tasktypes: () => tablesHTML("tasktypes"),
+    events: () => tablesHTML("events"),
+    status: () => tablesHTML("status"),
+    macro: () => figBlock(4, "Macro Level Message Flow", "Luồng thông điệp mức macro",
+      seqSVG(MACRO_SEQ),
+      e32t("Simple two-party case. The host sends the job, the equipment acknowledges, starts, performs the job and reports completion.", "Trường hợp hai bên đơn giản. Host gửi job, thiết bị xác nhận, bắt đầu, thực hiện và báo hoàn tất.")) + tablesHTML("macro"),
+    jobstate: () => figBlock(6, "Transfer Job State Diagram for a Single Port", "Sơ đồ trạng thái transfer job cho một cổng",
+      smGraph(JOB_LAYOUT, getModel("job")),
+      e32t("Summary drawing of Figure 6. The port loop repeats select → active while transfers remain.", "Hình tóm tắt của Hình 6. Vòng cổng lặp chọn → active khi còn việc chuyển.")) + stateModelHTML("job"),
+    atomic: () => figBlock(8, "Atomic Transfer State Diagram", "Sơ đồ trạng thái atomic transfer",
+      smGraph(ATOMIC_LAYOUT, getModel("atomic")),
+      e32t("Summary drawing of Figure 8. HANDOFF groups the awaiting and transferring substates.", "Hình tóm tắt của Hình 8. HANDOFF gom các trạng thái con chờ và đang chuyển.")) + stateModelHTML("atomic"),
+    extended: () => figBlock(9, "Extended Transfer Job State Model", "Mô hình trạng thái transfer job mở rộng",
+      smGraph(EXTJOB_LAYOUT, getModel("extjob")),
+      e32t("Summary drawing of Figure 9. PORT B is drawn as PORT A; its transitions are the same.", "Hình tóm tắt của Hình 9. PORT B vẽ giống PORT A; các chuyển trạng thái giống nhau.")) + stateModelHTML("extjob")
+      + figBlock(10, "Extended Atomic Transfer State Diagram", "Sơ đồ trạng thái atomic transfer mở rộng",
+      smGraph(EXTATOMIC_LAYOUT, getModel("extatomic")),
+      e32t("Summary drawing of Figure 10. WAIT appears only when AutoStart is FALSE.", "Hình tóm tắt của Hình 10. WAIT chỉ xuất hiện khi AutoStart = FALSE.")) + stateModelHTML("extatomic"),
+    micro: () => figBlock(11, "Micro Level Message Flow", "Luồng thông điệp mức micro",
+      seqSVG(MICRO_SEQ),
+      e32t("Blue bold labels are micro (HO) messages; the loop of HOCommand repeats as needed, and the atomic-transfer sequence repeats for each transfer.", "Nhãn xanh đậm là message micro (HO); vòng HOCommand lặp lại khi cần, và chuỗi atomic transfer lặp lại cho từng lần chuyển.")) + tablesHTML("micro"),
+    svcmap: () => tablesHTML("svcmap"),
+    paramsmap: () => tablesHTML("paramsmap"),
+    cevents: () => tablesHTML("cevents"),
     quiz: quizHTML
   };
 })();

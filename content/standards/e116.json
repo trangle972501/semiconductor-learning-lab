@@ -1,0 +1,1519 @@
+{
+  "_readme": "Nội dung SEMI E116 (Equipment Performance Tracking). Tóm tắt giải thích để học, diễn đạt bằng lời riêng. Sơ đồ Hình 1 vẽ lại bằng SVG; bảng lấy theo cấu trúc chuẩn gốc. Đối chiếu bản gốc trước khi triển khai. E116.1 là chuẩn con (parent = e116).",
+  "id": "e116",
+  "code": "SEMI E116",
+  "name": {
+    "en": "Equipment Performance Tracking (EPT)",
+    "vi": "Theo dõi hiệu năng thiết bị (EPT)"
+  },
+  "revision": "E116-0324 (source file SEMI-E116-00-0324)",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. Check SEMI E116 before implementing.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Hãy kiểm tra SEMI E116 trước khi triển khai."
+  },
+  "tabs": [
+    "overview",
+    "eptdiag",
+    "eptmod",
+    "eptequip",
+    "tracker",
+    "tasktypes",
+    "events",
+    "status",
+    "wellknown",
+    "compliance",
+    "quiz"
+  ],
+  "overview": {
+    "en": "EPT lets the equipment report its own states, module by module, with no operator input. Each module runs one task at a time, and the equipment state is built from the module states.",
+    "vi": "EPT cho phép thiết bị tự báo các trạng thái, từng module, không cần operator nhập. Mỗi module chạy một task mỗi lúc, và trạng thái thiết bị được tạo từ trạng thái các module."
+  },
+  "analogy": {
+    "en": "Think of a car wash with bays. Each bay is an EPT module: it is idle, busy washing, or blocked by a jammed door. The whole wash is busy if any bay is busy.",
+    "vi": "Hãy nghĩ tới một trạm rửa xe nhiều làn. Mỗi làn là một EPT module: rỗi, đang rửa, hoặc bị kẹt cửa. Cả trạm bận nếu có làn nào đang rửa."
+  },
+  "lessons": [
+    {
+      "id": "e116-purpose",
+      "title": {
+        "en": "1–3. Purpose, scope and limits",
+        "vi": "1–3. Mục đích, phạm vi và giới hạn"
+      },
+      "body": {
+        "en": "<p>E116 defines <b>Equipment Performance Tracking (EPT)</b>: a way for equipment to report its own basic states, with no operator or host input. The equipment tracks each major part, called an <b>EPT module</b>, and the whole tool. It reports every state change, how long it stayed in the last state, and why it is blocked. This removes the errors that come from manual entry. EPT is a building block for SEMI E10 (RAM and utilization) and E79 (productivity), but it does not replace E58 state reporting, which still needs user input.</p><p>It applies to production equipment only. Other equipment has not been checked against it.</p>",
+        "vi": "<p>E116 định nghĩa <b>Equipment Performance Tracking (EPT)</b>: cách để thiết bị tự báo các trạng thái cơ bản của mình, không cần operator hay host nhập liệu. Thiết bị theo dõi từng bộ phận chính, gọi là <b>EPT module</b>, và cả thiết bị. Nó báo mọi thay đổi trạng thái, thời gian ở trạng thái trước, và lý do bị chặn. Cách này loại bỏ sai sót do nhập tay. EPT là nền tảng cho SEMI E10 (RAM và utilization) và E79 (năng suất), nhưng không thay thế báo cáo trạng thái E58 vốn vẫn cần nhập liệu.</p><p>Chuẩn chỉ áp dụng cho thiết bị sản xuất. Các loại thiết bị khác chưa được kiểm tra.</p>"
+      }
+    },
+    {
+      "id": "e116-ref",
+      "title": {
+        "en": "4. Referenced standards",
+        "vi": "4. Tài liệu tham chiếu"
+      },
+      "body": {
+        "en": "<p>EPT relies on E5 (SECS-II), E30 (GEM: clock, event notification, status data, alarms), E39 (object services for the tracker objects), and E172 (the equipment data dictionary). It works alongside E10, E58 and E79.</p>",
+        "vi": "<p>EPT dựa vào E5 (SECS-II), E30 (GEM: đồng hồ, thông báo sự kiện, dữ liệu trạng thái, cảnh báo), E39 (dịch vụ đối tượng cho các đối tượng tracker), và E172 (từ điển dữ liệu thiết bị). Nó hoạt động cùng E10, E58 và E79.</p>"
+      }
+    },
+    {
+      "id": "e116-terms",
+      "title": {
+        "en": "5. Key terms",
+        "vi": "5. Thuật ngữ chính"
+      },
+      "body": {
+        "en": "<ul><li><b>EPT module</b>: a major part that affects processing or throughput. It runs only one task at a time.</li><li><b>Task</b>: a planned, repeatable activity with a defined start and end, such as 'pre-align wafer'.</li><li><b>Trigger</b>: an event that changes the state, such as a sensor change, an alarm, a host message or an operator command.</li><li><b>Blocked</b>: a condition that stops the module from completing or starting a task.</li><li><b>Material</b>: a set of one or more substrates, the basic unit of process.</li></ul>",
+        "vi": "<ul><li><b>EPT module</b>: một bộ phận lớn ảnh hưởng đến xử lý hoặc năng suất. Mỗi lúc chỉ chạy một task.</li><li><b>Task</b>: một hoạt động có kế hoạch, lặp lại được, có điểm bắt đầu và kết thúc rõ, như 'căn chỉnh wafer trước'.</li><li><b>Trigger</b>: sự kiện làm đổi trạng thái, như thay đổi cảm biến, cảnh báo, message từ host hoặc lệnh operator.</li><li><b>Blocked</b>: tình trạng làm module không hoàn thành hoặc không bắt đầu được task.</li><li><b>Material</b>: một tập hợp một hoặc nhiều substrate, đơn vị xử lý cơ bản.</li></ul>"
+      }
+    },
+    {
+      "id": "e116-req",
+      "title": {
+        "en": "6. Requirements",
+        "vi": "6. Yêu cầu"
+      },
+      "body": {
+        "en": "<p>An EPT compliant tool must have: accessible status data, event reporting, alarm management and a clock (these come from E30). It must also keep a documented list of every EPT module, an EPT state model for the equipment and for each module, and a documented list of tasks each module can run.</p>",
+        "vi": "<p>Thiết bị tuân thủ EPT phải có: dữ liệu trạng thái truy cập được, báo cáo sự kiện, quản lý cảnh báo và đồng hồ (lấy từ E30). Ngoài ra phải có danh sách tài liệu hóa của mọi EPT module, một mô hình trạng thái EPT cho thiết bị và cho từng module, và danh sách task mà mỗi module có thể chạy.</p>"
+      }
+    },
+    {
+      "id": "e116-overview",
+      "title": {
+        "en": "8. Overview: modules and tasks",
+        "vi": "8. Tổng quan: module và task"
+      },
+      "body": {
+        "en": "<p>Processing time depends on two things: the sequence of tasks across the modules (including series and parallel steps), and how long each task takes. EPT breaks the tool into modules and tasks so the effect of each can be measured. Each module must run one task at a time, so the tool needs at least as many modules as tasks it can run at once. A task should keep the same material, the same modules and the same task type from start to end. A change in any of these starts a new task, for example when a wafer arrives or a robot hands it over.</p>",
+        "vi": "<p>Thời gian xử lý phụ thuộc hai yếu tố: chuỗi task trên các module (gồm bước nối tiếp và song song), và thời gian chạy từng task. EPT chia thiết bị thành module và task để đo được ảnh hưởng của từng cái. Mỗi module chỉ chạy một task mỗi lúc, nên thiết bị cần ít nhất số module bằng số task chạy đồng thời. Một task nên giữ nguyên vật liệu, module và loại task từ đầu tới cuối. Khi một trong các yếu tố này đổi, một task mới bắt đầu, ví dụ khi wafer đến hoặc robot chuyển wafer.</p>"
+      }
+    },
+    {
+      "id": "e116-states",
+      "title": {
+        "en": "9.2–9.4. The three states",
+        "vi": "9.2–9.4. Ba trạng thái"
+      },
+      "body": {
+        "en": "<p>Each module, and the equipment as a whole, is always in one of three states. <b>IDLE</b>: no material, no task running, no fault stopping a new start. The equipment may still monitor the environment (for example temperature). <b>BUSY</b>: the module is running a task with no fault stopping it. <b>BLOCKED</b>: something stops the module from finishing or starting a task. Causes include a fault, a pause or abort, waiting for a resume, or failing to initialize. Material may be present in BUSY and BLOCKED, but not necessarily in IDLE.</p><p>The equipment is <b>BUSY</b> if at least one module is BUSY with task type 1 to 5. It is <b>BLOCKED</b> if no module is BUSY that way and a blocked module prevents another from starting or finishing a task.</p>",
+        "vi": "<p>Mỗi module, và thiết bị nói chung, luôn ở một trong ba trạng thái. <b>IDLE</b>: không có vật liệu, không có task đang chạy, không có lỗi cản việc bắt đầu task mới. Thiết bị vẫn có thể theo dõi môi trường (ví dụ nhiệt độ). <b>BUSY</b>: module đang chạy task và không có lỗi cản. <b>BLOCKED</b>: có gì đó ngăn module hoàn thành hoặc bắt đầu task. Nguyên nhân gồm lỗi, tạm dừng hoặc hủy, đang chờ tiếp tục, hoặc khởi tạo thất bại. Có thể có vật liệu ở BUSY và BLOCKED, nhưng ở IDLE thì không nhất thiết.</p><p>Thiết bị ở <b>BUSY</b> nếu có ít nhất một module BUSY với loại task 1 đến 5. Thiết bị ở <b>BLOCKED</b> nếu không có module nào BUSY theo cách đó, và một module bị chặn đang cản module khác bắt đầu hoặc hoàn thành task.</p>"
+      }
+    },
+    {
+      "id": "e116-modtrans",
+      "title": {
+        "en": "9.5. Module transitions 1 to 9",
+        "vi": "9.5. Chuyển trạng thái module 1 đến 9"
+      },
+      "body": {
+        "en": "<p>Figure 1 and Table 1 give nine transitions for each module. The main ones: <b>2</b> IDLE to BUSY when a new task starts. <b>3</b> BUSY to IDLE when the task is done and material is removed. <b>4</b> stays BUSY when a new task follows a finished one, so the total busy time keeps counting. <b>5</b> BUSY to BLOCKED on pause, abort or a fault. <b>6</b> BLOCKED back to BUSY when the fault clears or a resume arrives. <b>7</b> BLOCKED to IDLE when faults clear and material is removed. <b>8</b> IDLE to BLOCKED when material arrives but cannot be started, or a fault stops a new start. <b>9</b> stays BLOCKED when a new fault appears. For 4 and 9 the state time keeps running, so the value at exit is the total time in that state.</p>",
+        "vi": "<p>Hình 1 và Bảng 1 có chín chuyển cho mỗi module. Các chuyển chính: <b>2</b> IDLE sang BUSY khi task mới bắt đầu. <b>3</b> BUSY sang IDLE khi task xong và vật liệu được lấy ra. <b>4</b> giữ BUSY khi task mới nối sau task đã xong, nên tổng thời gian bận vẫn cộng dồn. <b>5</b> BUSY sang BLOCKED khi tạm dừng, hủy hoặc lỗi. <b>6</b> BLOCKED quay lại BUSY khi lỗi được xóa hoặc có lệnh tiếp tục. <b>7</b> BLOCKED sang IDLE khi lỗi được xóa và vật liệu đã lấy ra. <b>8</b> IDLE sang BLOCKED khi vật liệu đến nhưng không bắt đầu được, hoặc lỗi cản việc bắt đầu. <b>9</b> giữ BLOCKED khi có thêm lỗi mới. Với 4 và 9, thời gian trạng thái vẫn chạy tiếp, nên giá trị khi thoát là tổng thời gian ở trạng thái đó.</p>"
+      }
+    },
+    {
+      "id": "e116-equiptrans",
+      "title": {
+        "en": "9.6. Equipment transitions 1 to 9",
+        "vi": "9.6. Chuyển trạng thái thiết bị 1 đến 9"
+      },
+      "body": {
+        "en": "<p>The equipment has its own nine transitions, in terms of its modules. <b>2</b> IDLE to BUSY when any module starts a task of type 1 to 5. <b>3</b> BUSY to IDLE when all such modules finish. <b>5</b> BUSY to BLOCKED when a blocked module stops another from working and no other module is BUSY with a process or support task. <b>7</b> BLOCKED to IDLE when the blocking condition clears and nothing is busy. <b>8</b> IDLE to BLOCKED when one module blocks another. <b>9</b> stays BLOCKED while a blocking condition continues. The equipment transitions give a view of the tool as a whole, from the module states.</p>",
+        "vi": "<p>Thiết bị có chín chuyển riêng, tính theo các module của nó. <b>2</b> IDLE sang BUSY khi một module bắt đầu task loại 1 đến 5. <b>3</b> BUSY sang IDLE khi mọi module như vậy đều xong. <b>5</b> BUSY sang BLOCKED khi một module bị chặn làm module khác không làm việc được, và không có module nào khác đang BUSY với task xử lý hoặc hỗ trợ. <b>7</b> BLOCKED sang IDLE khi điều kiện chặn được xóa và không có gì đang bận. <b>8</b> IDLE sang BLOCKED khi một module chặn module khác. <b>9</b> giữ BLOCKED khi điều kiện chặn còn tiếp diễn. Các chuyển của thiết bị cho cái nhìn tổng thể về tool, suy ra từ trạng thái module.</p>"
+      }
+    },
+    {
+      "id": "e116-tracker",
+      "title": {
+        "en": "10.1. EPTTracker objects",
+        "vi": "10.1. Đối tượng EPTTracker"
+      },
+      "body": {
+        "en": "<p>The equipment provides one <b>EPTTracker</b> object for the equipment and one for each EPT module, all SEMI E39 objects. They exist from initialization until shutdown. Each one holds the current EPT state, the previous state, the time spent in the previous state, the task names and types, the blocked reason, the transition timestamp and the transition number. The host reads them with GetAttr. The host can change only <b>DisableEventOnTransition</b>, which switches off reports for chosen transitions.</p>",
+        "vi": "<p>Thiết bị cung cấp một đối tượng <b>EPTTracker</b> cho thiết bị và một cho mỗi EPT module, đều là đối tượng SEMI E39. Chúng tồn tại từ lúc khởi tạo đến lúc tắt máy. Mỗi đối tượng giữ trạng thái EPT hiện tại, trạng thái trước, thời gian ở trạng thái trước, tên và loại task, lý do bị chặn, dấu thời gian chuyển và số chuyển. Host đọc bằng GetAttr. Host chỉ được đổi <b>DisableEventOnTransition</b>, dùng để tắt báo cáo cho các chuyển đã chọn.</p>"
+      }
+    },
+    {
+      "id": "e116-tasktypes",
+      "title": {
+        "en": "10.2. Task types",
+        "vi": "10.2. Loại task"
+      },
+      "body": {
+        "en": "<p>Each task has a type from 0 to 6. <b>Process</b> (2) adds value by changing the substrate or by giving critical process information, such as inspection. <b>Support</b> (3) adds no value but is needed, such as handling, transport, pump down or vent. <b>Maintenance</b> (4) changes the equipment to keep it working, such as a clean cycle. <b>Diagnostics</b> (5) checks the equipment's health without changing it. <b>Waiting</b> (6) means the module is waiting for an outside action, such as a chamber waiting for a robot, and material must be present. <b>Unspecified</b> (1) is a placeholder. Type 0 means no task. Some cases are unclear from the module's own view, such as process maintenance that looks like normal work. These must be reported as process or support.</p>",
+        "vi": "<p>Mỗi task có loại từ 0 đến 6. <b>Process</b> (2) tạo giá trị bằng cách thay đổi substrate hoặc cung cấp thông tin quan trọng về quy trình, như kiểm tra. <b>Support</b> (3) không tạo giá trị nhưng cần thiết, như vận chuyển, bơm hút hay xả khí. <b>Maintenance</b> (4) thay đổi thiết bị để giữ nó hoạt động, như chu trình làm sạch. <b>Diagnostics</b> (5) kiểm tra sức khỏe thiết bị mà không thay đổi nó. <b>Waiting</b> (6) nghĩa là module đang chờ một tác động bên ngoài, như buồng chờ robot, và phải có vật liệu. <b>Unspecified</b> (1) là chỗ giữ. Loại 0 là không có task. Một số trường hợp không rõ từ góc nhìn của module, như bảo trì quy trình giống công việc thường. Những trường hợp này phải báo là process hoặc support.</p>"
+      }
+    },
+    {
+      "id": "e116-blocked",
+      "title": {
+        "en": "10.3–10.4. Blocked text and disabling events",
+        "vi": "10.3–10.4. Văn bản chặn và tắt sự kiện"
+      },
+      "body": {
+        "en": "<p>The blocked reason text should start with a prefix that shows the cause: <i>Fault:</i>, <i>Pause:</i> or <i>Abort:</i>, followed by the detail. The <b>BlockedReason</b> code is 0 for not blocked, 1 unknown, 2 safety threshold, 3 error condition, 4 parametric exception, 5 aborting or aborted, 6 pausing or paused. Codes 7 to 9 are reserved. The host can set <b>DisableEventOnTransition</b> to a list of transitions (1 to 9, in order) so that those transitions send no report, even if events are enabled on the equipment.</p>",
+        "vi": "<p>Văn bản lý do chặn nên bắt đầu bằng tiền tố thể hiện nguyên nhân: <i>Fault:</i>, <i>Pause:</i> hoặc <i>Abort:</i>, theo sau là chi tiết. Mã <b>BlockedReason</b> là 0 không bị chặn, 1 không rõ, 2 vượt ngưỡng an toàn, 3 lỗi điều kiện, 4 ngoại lệ thông số, 5 đang hủy hoặc đã hủy, 6 đang tạm dừng hoặc đã tạm dừng. Mã 7 đến 9 là dự trữ. Host có thể đặt <b>DisableEventOnTransition</b> thành danh sách chuyển (1 đến 9, theo thứ tự) để các chuyển đó không gửi báo cáo, dù sự kiện đã bật trên thiết bị.</p>"
+      }
+    },
+    {
+      "id": "e116-events",
+      "title": {
+        "en": "11. EPT events and variables",
+        "vi": "11. Sự kiện và biến EPT"
+      },
+      "body": {
+        "en": "<p>Every transition raises an <b>EPTStateChange</b> event. It carries the clock plus the current and previous state, the state time, the task names and types, the object ID and element name and type. When the state is BLOCKED or leaves it, the blocked reason and text are also included. The equipment may also raise one <b>transition-specific</b> event per transition, so the host can subscribe only to the transitions it cares about. Transitions 5, 8 and 9 include the blocked reason in those events.</p>",
+        "vi": "<p>Mỗi chuyển phát một sự kiện <b>EPTStateChange</b>. Sự kiện mang đồng hồ cùng trạng thái hiện tại và trước đó, thời gian ở trạng thái, tên và loại task, mã đối tượng, tên và loại phần tử. Khi ở BLOCKED hoặc vừa thoát khỏi đó, lý do và văn bản chặn cũng được gửi. Thiết bị cũng có thể phát một sự kiện <b>theo chuyển</b> riêng cho mỗi chuyển, để host chỉ đăng ký các chuyển mình cần. Các chuyển 5, 8 và 9 có kèm lý do chặn trong sự kiện.</p>"
+      }
+    },
+    {
+      "id": "e116-status",
+      "title": {
+        "en": "12. Status variables",
+        "vi": "12. Biến trạng thái"
+      },
+      "body": {
+        "en": "<p>Each EPT module has indexed status variables, numbered from 1, that mirror the tracker attributes. Index 0 is the equipment. The same index always refers to the same module. The value of each status variable equals the matching tracker attribute. <b>NumberOfEPTModules</b> gives how many modules exist, not counting the equipment itself.</p>",
+        "vi": "<p>Mỗi EPT module có các biến trạng thái đánh chỉ số, đánh số từ 1, phản ánh các thuộc tính tracker. Chỉ số 0 là thiết bị. Cùng chỉ số luôn chỉ cùng một module. Giá trị mỗi biến trạng thái bằng thuộc tính tracker tương ứng. <b>NumberOfEPTModules</b> cho biết có bao nhiêu module, không tính thiết bị.</p>"
+      }
+    },
+    {
+      "id": "e116-names",
+      "title": {
+        "en": "13. Well-known names",
+        "vi": "13. Tên chuẩn"
+      },
+      "body": {
+        "en": "<p>Well-known names are standard names for variables and collection events, for example <i>E116:EPTTracker:EPTState</i> and <i>E116:EPTModule:EPTStateChange.&lt;#&gt;</i>. A '&lt;#&gt;' marks more than one instance, with leading zeros so they sort correctly. Names are case-sensitive. Equipment can publish its own mapping in an E172 SEDD file.</p>",
+        "vi": "<p>Tên chuẩn là tên cố định cho biến và sự kiện thu thập, ví dụ <i>E116:EPTTracker:EPTState</i> và <i>E116:EPTModule:EPTStateChange.&lt;#&gt;</i>. Ký hiệu '&lt;#&gt;' cho biết có nhiều thể hiện, có số 0 đứng đầu để sắp xếp đúng. Tên phân biệt chữ hoa thường. Thiết bị có thể công bố bảng ánh xạ riêng trong file SEDD E172.</p>"
+      }
+    },
+    {
+      "id": "e116-compliance",
+      "title": {
+        "en": "14–15. Compliance and related documents",
+        "vi": "14–15. Tuân thủ và tài liệu liên quan"
+      },
+      "body": {
+        "en": "<p>Compliance is checked against six areas: the state model for the equipment and for each module, tracker objects, events, transition-specific events and status variables. The subordinate SECS-II standard is E116.1. Appendix 1 lists names retired from earlier revisions, kept for backward compatibility. Related Information 1 gives worked examples of modules and tasks for several tools, such as a carrier handling module, which shows how a module's tasks and blocked states follow from its components.</p>",
+        "vi": "<p>Tuân thủ được kiểm tra theo sáu mục: mô hình trạng thái cho thiết bị và từng module, đối tượng tracker, sự kiện, sự kiện theo chuyển và biến trạng thái. Chuẩn SECS-II đi kèm là E116.1. Phụ lục 1 liệt kê tên đã bỏ ở các bản trước, giữ để tương thích ngược. Thông tin tham khảo 1 đưa ví dụ về module và task cho nhiều loại tool, như module xử lý carrier, cho thấy task và trạng thái bị chặn của một module suy ra từ các thành phần của nó.</p>"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "tab": "tracker",
+      "title": {
+        "en": "EPTTracker attributes (Table 3, summary)",
+        "vi": "Thuộc tính EPTTracker (Bảng 3, tóm tắt)"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        },
+        {
+          "en": "Access",
+          "vi": "Truy cập"
+        }
+      ],
+      "rows": [
+        [
+          "ObjType",
+          {
+            "en": "Always 'EPTTracker'",
+            "vi": "Luôn là 'EPTTracker'"
+          },
+          "RO"
+        ],
+        [
+          "ObjID",
+          {
+            "en": "Unique ID in the equipment, 1 to 80 characters",
+            "vi": "ID duy nhất trong thiết bị, 1 đến 80 ký tự"
+          },
+          "RO"
+        ],
+        [
+          "EPTElementName",
+          {
+            "en": "Readable name, unique among trackers",
+            "vi": "Tên dễ đọc, duy nhất giữa các tracker"
+          },
+          "RO"
+        ],
+        [
+          "EPTElementType",
+          {
+            "en": "0 equipment, 1 production module, 2 EFEM/load port module",
+            "vi": "0 thiết bị, 1 module sản xuất, 2 module EFEM/load port"
+          },
+          "RO"
+        ],
+        [
+          "EPTState",
+          {
+            "en": "0 Idle, 1 Busy, 2 Blocked",
+            "vi": "0 Idle, 1 Busy, 2 Blocked"
+          },
+          "RO"
+        ],
+        [
+          "PreviousEPTState",
+          {
+            "en": "As EPTState, plus 3 No State",
+            "vi": "Như EPTState, thêm 3 No State"
+          },
+          "RO"
+        ],
+        [
+          "EPTStateTime",
+          {
+            "en": "Seconds spent in the previous state",
+            "vi": "Số giây ở trạng thái trước"
+          },
+          "RO"
+        ],
+        [
+          "TaskName",
+          {
+            "en": "Current task name, may be empty for the equipment",
+            "vi": "Tên task hiện tại, có thể rỗng với thiết bị"
+          },
+          "RO"
+        ],
+        [
+          "TaskType",
+          {
+            "en": "Current task type 0 to 6",
+            "vi": "Loại task hiện tại 0 đến 6"
+          },
+          "RO"
+        ],
+        [
+          "PreviousTaskName",
+          {
+            "en": "Name of the task just finished",
+            "vi": "Tên task vừa xong"
+          },
+          "RO"
+        ],
+        [
+          "PreviousTaskType",
+          {
+            "en": "Type of the task just finished",
+            "vi": "Loại task vừa xong"
+          },
+          "RO"
+        ],
+        [
+          "BlockedReason",
+          {
+            "en": "Code 0 to 9 for the latest blocked condition",
+            "vi": "Mã 0 đến 9 cho tình trạng chặn gần nhất"
+          },
+          "RO"
+        ],
+        [
+          "BlockedReasonText",
+          {
+            "en": "Text, 0 to 80 characters, with Fault/Pause/Abort prefix",
+            "vi": "Văn bản 0 đến 80 ký tự, có tiền tố Fault/Pause/Abort"
+          },
+          "RO"
+        ],
+        [
+          "TransitionTimestamp",
+          {
+            "en": "Time of the latest transition, in the E5 time format",
+            "vi": "Thời điểm chuyển gần nhất, theo định dạng thời gian E5"
+          },
+          "RO"
+        ],
+        [
+          "Transition",
+          {
+            "en": "Latest transition number, 1 to 9",
+            "vi": "Số chuyển gần nhất, 1 đến 9"
+          },
+          "RO"
+        ],
+        [
+          "TrackerEventID",
+          {
+            "en": "Identifier of the event for this tracker's state change",
+            "vi": "Mã sự kiện của thay đổi trạng thái tracker này"
+          },
+          "RO"
+        ],
+        [
+          "DisableEventOnTransition",
+          {
+            "en": "List of 0 to 9 transitions with reports turned off",
+            "vi": "Danh sách 0 đến 9 chuyển bị tắt báo cáo"
+          },
+          "RW"
+        ]
+      ]
+    },
+    {
+      "tab": "tasktypes",
+      "title": {
+        "en": "Task types (section 10.2)",
+        "vi": "Loại task (mục 10.2)"
+      },
+      "head": [
+        {
+          "en": "Code",
+          "vi": "Mã"
+        },
+        {
+          "en": "Type",
+          "vi": "Loại"
+        },
+        {
+          "en": "Typical example",
+          "vi": "Ví dụ"
+        }
+      ],
+      "rows": [
+        [
+          "0",
+          {
+            "en": "No Task",
+            "vi": "Không có task"
+          },
+          {
+            "en": "Module is IDLE, or before its first task",
+            "vi": "Module đang IDLE, hoặc trước task đầu tiên"
+          }
+        ],
+        [
+          "1",
+          {
+            "en": "Unspecified",
+            "vi": "Không xác định"
+          },
+          {
+            "en": "Placeholder",
+            "vi": "Chỗ giữ"
+          }
+        ],
+        [
+          "2",
+          {
+            "en": "Process: adds value",
+            "vi": "Process: tạo giá trị"
+          },
+          {
+            "en": "Exposing, etching, inspection, metrology",
+            "vi": "Phơi sáng, khắc, kiểm tra, đo lường"
+          }
+        ],
+        [
+          "3",
+          {
+            "en": "Support: no value added",
+            "vi": "Support: không tạo giá trị"
+          },
+          {
+            "en": "Handling, transport, pump down, vent",
+            "vi": "Vận chuyển, bơm hút, xả khí"
+          }
+        ],
+        [
+          "4",
+          {
+            "en": "Equipment maintenance",
+            "vi": "Bảo trì thiết bị"
+          },
+          {
+            "en": "Equipment-started clean cycle",
+            "vi": "Chu trình làm sạch do thiết bị khởi động"
+          }
+        ],
+        [
+          "5",
+          {
+            "en": "Equipment diagnostics",
+            "vi": "Chẩn đoán thiết bị"
+          },
+          {
+            "en": "Equipment-started health check",
+            "vi": "Kiểm tra sức khỏe do thiết bị khởi động"
+          }
+        ],
+        [
+          "6",
+          {
+            "en": "Waiting",
+            "vi": "Chờ"
+          },
+          {
+            "en": "Chamber waits for robot to remove a substrate",
+            "vi": "Buồng chờ robot lấy substrate ra"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "tracker",
+      "title": {
+        "en": "Blocked reason codes (BlockedReason)",
+        "vi": "Mã lý do chặn (BlockedReason)"
+      },
+      "head": [
+        {
+          "en": "Code",
+          "vi": "Mã"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        }
+      ],
+      "rows": [
+        [
+          "0",
+          {
+            "en": "Not Blocked",
+            "vi": "Không bị chặn"
+          }
+        ],
+        [
+          "1",
+          {
+            "en": "Unknown",
+            "vi": "Không rõ"
+          }
+        ],
+        [
+          "2",
+          {
+            "en": "Safety Threshold",
+            "vi": "Vượt ngưỡng an toàn"
+          }
+        ],
+        [
+          "3",
+          {
+            "en": "Error Condition",
+            "vi": "Điều kiện lỗi"
+          }
+        ],
+        [
+          "4",
+          {
+            "en": "Parametric Exception",
+            "vi": "Ngoại lệ thông số"
+          }
+        ],
+        [
+          "5",
+          {
+            "en": "Aborting, Aborted",
+            "vi": "Đang hủy, đã hủy"
+          }
+        ],
+        [
+          "6",
+          {
+            "en": "Pausing, Paused",
+            "vi": "Đang tạm dừng, đã tạm dừng"
+          }
+        ],
+        [
+          "7 to 9",
+          {
+            "en": "Reserved",
+            "vi": "Dự trữ"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "events",
+      "title": {
+        "en": "Data variables in every EPT event (Table 4, summary)",
+        "vi": "Biến dữ liệu trong mọi sự kiện EPT (Bảng 4, tóm tắt)"
+      },
+      "head": [
+        {
+          "en": "Variable",
+          "vi": "Biến"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        },
+        {
+          "en": "Type",
+          "vi": "Kiểu"
+        }
+      ],
+      "rows": [
+        [
+          "EPTState",
+          {
+            "en": "State after the transition",
+            "vi": "Trạng thái sau chuyển"
+          },
+          {
+            "en": "0 IDLE, 1 BUSY, 2 BLOCKED",
+            "vi": "0 IDLE, 1 BUSY, 2 BLOCKED"
+          }
+        ],
+        [
+          "PreviousEPTState",
+          {
+            "en": "State before the transition",
+            "vi": "Trạng thái trước chuyển"
+          },
+          {
+            "en": "Same, plus 3 No State",
+            "vi": "Như trên, thêm 3 No State"
+          }
+        ],
+        [
+          "EPTStateTime",
+          {
+            "en": "Seconds in the previous state",
+            "vi": "Số giây ở trạng thái trước"
+          },
+          {
+            "en": "Unsigned integer",
+            "vi": "Số nguyên không dấu"
+          }
+        ],
+        [
+          "TaskName / PreviousTaskName",
+          {
+            "en": "Task started / task just finished",
+            "vi": "Task vừa bắt đầu / task vừa xong"
+          },
+          {
+            "en": "Text, 0 to 80",
+            "vi": "Văn bản, 0 đến 80"
+          }
+        ],
+        [
+          "TaskType / PreviousTaskType",
+          {
+            "en": "Type of the current / previous task",
+            "vi": "Loại task hiện tại / trước"
+          },
+          {
+            "en": "Enumerated 0 to 6",
+            "vi": "Liệt kê 0 đến 6"
+          }
+        ],
+        [
+          "BlockedReason / BlockedReasonText",
+          {
+            "en": "Why the module is blocked (transitions 5, 8, 9)",
+            "vi": "Lý do bị chặn (chuyển 5, 8, 9)"
+          },
+          {
+            "en": "Code and text",
+            "vi": "Mã và văn bản"
+          }
+        ],
+        [
+          "EPTObjID / EPTElementName / EPTElementType",
+          {
+            "en": "Identify the tracker that changed",
+            "vi": "Xác định tracker vừa đổi"
+          },
+          {
+            "en": "Text and enumerated",
+            "vi": "Văn bản và liệt kê"
+          }
+        ],
+        [
+          "Clock",
+          {
+            "en": "Timestamp of the transition",
+            "vi": "Dấu thời gian của chuyển"
+          },
+          {
+            "en": "Formatted timestamp",
+            "vi": "Dấu thời gian định dạng"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "events",
+      "title": {
+        "en": "Transition-specific events (Table 6, summary)",
+        "vi": "Sự kiện theo chuyển (Bảng 6, tóm tắt)"
+      },
+      "head": [
+        {
+          "en": "Transition",
+          "vi": "Chuyển"
+        },
+        {
+          "en": "Equipment event",
+          "vi": "Sự kiện thiết bị"
+        },
+        {
+          "en": "Module event",
+          "vi": "Sự kiện module"
+        },
+        {
+          "en": "Extra data",
+          "vi": "Dữ liệu thêm"
+        }
+      ],
+      "rows": [
+        [
+          "1",
+          "EPTEquipmentTransition1",
+          "EPTModuleTransition1",
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          "2",
+          "EPTEquipmentTransition2",
+          "EPTModuleTransition2",
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          "3",
+          "EPTEquipmentTransition3",
+          "EPTModuleTransition3",
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          "4",
+          "EPTEquipmentTransition4",
+          "EPTModuleTransition4",
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          "5",
+          "EPTEquipmentTransition5",
+          "EPTModuleTransition5",
+          "BlockedReason, BlockedReasonText"
+        ],
+        [
+          "6",
+          "EPTEquipmentTransition6",
+          "EPTModuleTransition6",
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          "7",
+          "EPTEquipmentTransition7",
+          "EPTModuleTransition7",
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          "8",
+          "EPTEquipmentTransition8",
+          "EPTModuleTransition8",
+          "BlockedReason, BlockedReasonText"
+        ],
+        [
+          "9",
+          "EPTEquipmentTransition9",
+          "EPTModuleTransition9",
+          "BlockedReason, BlockedReasonText"
+        ]
+      ]
+    },
+    {
+      "tab": "status",
+      "title": {
+        "en": "Status variables (section 12)",
+        "vi": "Biến trạng thái (mục 12)"
+      },
+      "head": [
+        {
+          "en": "Variable",
+          "vi": "Biến"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        }
+      ],
+      "rows": [
+        [
+          "EPTState_0 … EPTState_i",
+          {
+            "en": "Same value as the tracker's EPTState; 0 is the equipment, i is module i",
+            "vi": "Giá trị bằng EPTState của tracker; 0 là thiết bị, i là module thứ i"
+          }
+        ],
+        [
+          "EPTStateTime_i, TaskName_i, TaskType_i",
+          {
+            "en": "Same for each module index",
+            "vi": "Tương tự cho từng chỉ số module"
+          }
+        ],
+        [
+          "BlockedReason_i, BlockedReasonText_i",
+          {
+            "en": "Blocked reason per index",
+            "vi": "Lý do chặn theo chỉ số"
+          }
+        ],
+        [
+          "TrackerEventID_i, Transition_i, TransitionTimestamp_i",
+          {
+            "en": "Latest event, transition and time per index",
+            "vi": "Sự kiện, chuyển và thời gian gần nhất theo chỉ số"
+          }
+        ],
+        [
+          "NumberOfEPTModules",
+          {
+            "en": "Count of modules, excluding the equipment",
+            "vi": "Số module, không tính thiết bị"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "wellknown",
+      "title": {
+        "en": "Collection event names (Table 9, summary)",
+        "vi": "Tên sự kiện thu thập (Bảng 9, tóm tắt)"
+      },
+      "head": [
+        {
+          "en": "Transition",
+          "vi": "Chuyển"
+        },
+        {
+          "en": "Equipment name",
+          "vi": "Tên thiết bị"
+        },
+        {
+          "en": "Module name",
+          "vi": "Tên module"
+        }
+      ],
+      "rows": [
+        [
+          "1 (NoState to EPTStateModel)",
+          "E116:EPTEquipment:00001:NoState-EPTStateModel",
+          "E116:EPTModule:001:NoState-EPTStateModel"
+        ],
+        [
+          "2 Idle to Busy",
+          "E116:EPTEquipment:002:Idle-Busy",
+          "E116:EPTModule:002:Idle-Busy"
+        ],
+        [
+          "3 Busy to Idle",
+          "E116:EPTEquipment:003:Busy-Idle",
+          "E116:EPTModule:003:Busy-Idle"
+        ],
+        [
+          "4 Busy to Busy",
+          "E116:EPTEquipment:004:Busy-Busy",
+          "E116:EPTModule:004:Busy-Busy"
+        ],
+        [
+          "5 Busy to Blocked",
+          "E116:EPTEquipment:005:Busy-Blocked",
+          "E116:EPTModule:005:Busy-Blocked"
+        ],
+        [
+          "6 Blocked to Busy",
+          "E116:EPTEquipment:006:Blocked-Busy",
+          "E116:EPTModule:006:Blocked-Busy"
+        ],
+        [
+          "7 Blocked to Idle",
+          "E116:EPTEquipment:007:Blocked-Idle",
+          "E116:EPTModule:007:Blocked-Idle"
+        ],
+        [
+          "8 Idle to Blocked",
+          "E116:EPTEquipment:008:Idle-Blocked",
+          "E116:EPTModule:008:Idle-Blocked"
+        ],
+        [
+          "9 Blocked to Blocked",
+          "E116:EPTEquipment:009:Blocked-Blocked",
+          "E116:EPTModule:009:Blocked-Blocked"
+        ]
+      ]
+    },
+    {
+      "tab": "compliance",
+      "title": {
+        "en": "Compliance checklist (Table 11)",
+        "vi": "Danh sách tuân thủ (Bảng 11)"
+      },
+      "head": [
+        {
+          "en": "Requirement",
+          "vi": "Yêu cầu"
+        },
+        {
+          "en": "Section",
+          "vi": "Mục"
+        },
+        {
+          "en": "Implemented",
+          "vi": "Đã triển khai"
+        },
+        {
+          "en": "Compliant",
+          "vi": "Tuân thủ"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "State model for equipment",
+            "vi": "Mô hình trạng thái thiết bị"
+          },
+          "9",
+          "Yes / No",
+          "Yes / No"
+        ],
+        [
+          {
+            "en": "State model for each EPT module",
+            "vi": "Mô hình trạng thái từng module"
+          },
+          "9",
+          "Yes / No",
+          "Yes / No"
+        ],
+        [
+          {
+            "en": "EPTTracker objects",
+            "vi": "Đối tượng EPTTracker"
+          },
+          "10",
+          "Yes / No",
+          "Yes / No"
+        ],
+        [
+          {
+            "en": "EPT events",
+            "vi": "Sự kiện EPT"
+          },
+          "11",
+          "Yes / No",
+          "Yes / No"
+        ],
+        [
+          {
+            "en": "Transition-specific events",
+            "vi": "Sự kiện theo chuyển"
+          },
+          "11.4",
+          "Yes / No",
+          "Yes / No"
+        ],
+        [
+          {
+            "en": "Status variables",
+            "vi": "Biến trạng thái"
+          },
+          "12",
+          "Yes / No",
+          "Yes / No"
+        ]
+      ]
+    }
+  ],
+  "stateModels": [
+    {
+      "id": "module",
+      "name": {
+        "en": "EPT module state model (Figure 1)",
+        "vi": "Mô hình trạng thái EPT module (Hình 1)"
+      },
+      "desc": {
+        "en": "Three states and nine transitions for each module. Transitions 2, 3 and 4 relate to task starts and ends. 5 to 9 relate to blocking.",
+        "vi": "Ba trạng thái và chín chuyển cho mỗi module. Chuyển 2, 3, 4 liên quan đến bắt đầu và kết thúc task. 5 đến 9 liên quan đến chặn."
+      },
+      "states": [
+        {
+          "id": "IDLE",
+          "name": {
+            "en": "Idle",
+            "vi": "Rỗi"
+          },
+          "desc": {
+            "en": "No material, no task, no fault stopping a new start.",
+            "vi": "Không có vật liệu, không có task, không có lỗi cản việc bắt đầu."
+          }
+        },
+        {
+          "id": "BUSY",
+          "name": {
+            "en": "Busy",
+            "vi": "Bận"
+          },
+          "desc": {
+            "en": "Executing a task with no fault stopping it.",
+            "vi": "Đang chạy task, không có lỗi cản."
+          }
+        },
+        {
+          "id": "BLOCKED",
+          "name": {
+            "en": "Blocked",
+            "vi": "Bị chặn"
+          },
+          "desc": {
+            "en": "Cannot start or finish a task because of a fault, pause, abort or wait for resume.",
+            "vi": "Không thể bắt đầu hoặc kết thúc task do lỗi, tạm dừng, hủy hoặc chờ tiếp tục."
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "n": 1,
+          "from": {
+            "en": "(none)",
+            "vi": "(không có)"
+          },
+          "trigger": {
+            "en": "Module initialization completed",
+            "vi": "Khởi tạo module xong"
+          },
+          "to": {
+            "en": "IDLE, BUSY or BLOCKED",
+            "vi": "IDLE, BUSY hoặc BLOCKED"
+          },
+          "action": {
+            "en": "No event sent; set the initial task fields",
+            "vi": "Không gửi sự kiện; đặt các trường task ban đầu"
+          }
+        },
+        {
+          "n": 2,
+          "from": "IDLE",
+          "trigger": {
+            "en": "Module starts a new task",
+            "vi": "Module bắt đầu task mới"
+          },
+          "to": "BUSY",
+          "action": {
+            "en": "Send state change event; set the task name and type",
+            "vi": "Gửi sự kiện đổi trạng thái; đặt tên và loại task"
+          }
+        },
+        {
+          "n": 3,
+          "from": "BUSY",
+          "trigger": {
+            "en": "Task completes and material is removed",
+            "vi": "Task xong và vật liệu đã lấy ra"
+          },
+          "to": "IDLE",
+          "action": {
+            "en": "Send event; task becomes No Task (0); save previous task",
+            "vi": "Gửi sự kiện; task trở thành No Task (0); lưu task trước"
+          }
+        },
+        {
+          "n": 4,
+          "from": "BUSY",
+          "trigger": {
+            "en": "New task starts right after a normal finish",
+            "vi": "Task mới bắt đầu ngay sau khi task trước xong bình thường"
+          },
+          "to": "BUSY",
+          "action": {
+            "en": "Send event; state time keeps counting",
+            "vi": "Gửi sự kiện; thời gian trạng thái tiếp tục cộng dồn"
+          }
+        },
+        {
+          "n": 5,
+          "from": "BUSY",
+          "trigger": {
+            "en": "Pause, abort or fault stops the task",
+            "vi": "Tạm dừng, hủy hoặc lỗi dừng task"
+          },
+          "to": "BLOCKED",
+          "action": {
+            "en": "Send event; set the blocked reason and text",
+            "vi": "Gửi sự kiện; đặt lý do và văn bản chặn"
+          }
+        },
+        {
+          "n": 6,
+          "from": "BLOCKED",
+          "trigger": {
+            "en": "Faults cleared and task resumes, or resume command",
+            "vi": "Lỗi đã xóa và task tiếp tục, hoặc có lệnh resume"
+          },
+          "to": "BUSY",
+          "action": {
+            "en": "Send event; blocked reason reset to 0",
+            "vi": "Gửi sự kiện; lý do chặn đặt về 0"
+          }
+        },
+        {
+          "n": 7,
+          "from": "BLOCKED",
+          "trigger": {
+            "en": "Faults cleared, material removed, and module can start a new task",
+            "vi": "Lỗi đã xóa, vật liệu đã lấy ra, và module có thể bắt đầu task mới"
+          },
+          "to": "IDLE",
+          "action": {
+            "en": "Send event; task becomes No Task; blocked reason reset",
+            "vi": "Gửi sự kiện; task thành No Task; lý do chặn được đặt lại"
+          }
+        },
+        {
+          "n": 8,
+          "from": "IDLE",
+          "trigger": {
+            "en": "Material arrives but cannot start, or a fault stops a new start",
+            "vi": "Vật liệu đến nhưng không bắt đầu được, hoặc lỗi cản việc bắt đầu"
+          },
+          "to": "BLOCKED",
+          "action": {
+            "en": "Send event; set the blocked reason and text",
+            "vi": "Gửi sự kiện; đặt lý do và văn bản chặn"
+          }
+        },
+        {
+          "n": 9,
+          "from": "BLOCKED",
+          "trigger": {
+            "en": "Another fault appears that prevents resuming or starting",
+            "vi": "Có thêm lỗi làm không thể tiếp tục hoặc bắt đầu"
+          },
+          "to": "BLOCKED",
+          "action": {
+            "en": "Send event; update the blocked reason and text",
+            "vi": "Gửi sự kiện; cập nhật lý do và văn bản chặn"
+          }
+        }
+      ]
+    },
+    {
+      "id": "equip",
+      "name": {
+        "en": "Equipment EPT state model",
+        "vi": "Mô hình trạng thái EPT thiết bị"
+      },
+      "desc": {
+        "en": "The equipment's own three states and nine transitions, decided from the module states.",
+        "vi": "Ba trạng thái và chín chuyển của chính thiết bị, quyết định từ trạng thái các module."
+      },
+      "states": [
+        {
+          "id": "IDLE",
+          "name": {
+            "en": "Idle",
+            "vi": "Rỗi"
+          },
+          "desc": {
+            "en": "No blocked module prevents a start, and no module is BUSY with a type 1 to 5 task.",
+            "vi": "Không có module bị chặn cản việc bắt đầu, và không có module BUSY với task loại 1 đến 5."
+          }
+        },
+        {
+          "id": "BUSY",
+          "name": {
+            "en": "Busy",
+            "vi": "Bận"
+          },
+          "desc": {
+            "en": "At least one module is BUSY with a type 1 to 5 task.",
+            "vi": "Có ít nhất một module BUSY với task loại 1 đến 5."
+          }
+        },
+        {
+          "id": "BLOCKED",
+          "name": {
+            "en": "Blocked",
+            "vi": "Bị chặn"
+          },
+          "desc": {
+            "en": "No module is busy with a type 1 to 5 task, and a blocked module stops another.",
+            "vi": "Không module nào bận với task loại 1 đến 5, và một module bị chặn đang cản module khác."
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "n": 1,
+          "from": {
+            "en": "(none)",
+            "vi": "(không có)"
+          },
+          "trigger": {
+            "en": "Equipment initialization completed",
+            "vi": "Khởi tạo thiết bị xong"
+          },
+          "to": {
+            "en": "IDLE, BUSY or BLOCKED",
+            "vi": "IDLE, BUSY hoặc BLOCKED"
+          },
+          "action": {
+            "en": "Send EPTStateChange0 event",
+            "vi": "Gửi sự kiện EPTStateChange0"
+          }
+        },
+        {
+          "n": 2,
+          "from": "IDLE",
+          "trigger": {
+            "en": "A module moves to BUSY with a type 1 to 5 task",
+            "vi": "Một module chuyển sang BUSY với task loại 1 đến 5"
+          },
+          "to": "BUSY",
+          "action": {
+            "en": "Send event; state time calculated",
+            "vi": "Gửi sự kiện; tính thời gian trạng thái"
+          }
+        },
+        {
+          "n": 3,
+          "from": "BUSY",
+          "trigger": {
+            "en": "All such module tasks end, or move to other types",
+            "vi": "Mọi task loại 1 đến 5 kết thúc, hoặc chuyển sang loại khác"
+          },
+          "to": "IDLE",
+          "action": {
+            "en": "Send event",
+            "vi": "Gửi sự kiện"
+          }
+        },
+        {
+          "n": 4,
+          "from": "BUSY",
+          "trigger": {
+            "en": "Another module starts a type 1 to 5 task",
+            "vi": "Module khác bắt đầu task loại 1 đến 5"
+          },
+          "to": "BUSY",
+          "action": {
+            "en": "Send event",
+            "vi": "Gửi sự kiện"
+          }
+        },
+        {
+          "n": 5,
+          "from": "BUSY",
+          "trigger": {
+            "en": "A blocked module stops another and no other module is busy with 1 to 5",
+            "vi": "Module bị chặn làm module khác dừng và không module nào khác bận với 1 đến 5"
+          },
+          "to": "BLOCKED",
+          "action": {
+            "en": "Send event; set the blocked reason and text",
+            "vi": "Gửi sự kiện; đặt lý do và văn bản chặn"
+          }
+        },
+        {
+          "n": 6,
+          "from": "BLOCKED",
+          "trigger": {
+            "en": "A module moves to BUSY with a type 1 to 5 task",
+            "vi": "Một module chuyển sang BUSY với task loại 1 đến 5"
+          },
+          "to": "BUSY",
+          "action": {
+            "en": "Send event",
+            "vi": "Gửi sự kiện"
+          }
+        },
+        {
+          "n": 7,
+          "from": "BLOCKED",
+          "trigger": {
+            "en": "Blocking clears and no module is busy with 1 to 5",
+            "vi": "Điều kiện chặn được xóa và không module nào bận với 1 đến 5"
+          },
+          "to": "IDLE",
+          "action": {
+            "en": "Send event",
+            "vi": "Gửi sự kiện"
+          }
+        },
+        {
+          "n": 8,
+          "from": "IDLE",
+          "trigger": {
+            "en": "A module becomes blocked and stops another from starting",
+            "vi": "Một module bị chặn và cản module khác bắt đầu"
+          },
+          "to": "BLOCKED",
+          "action": {
+            "en": "Send event; set the blocked reason and text",
+            "vi": "Gửi sự kiện; đặt lý do và văn bản chặn"
+          }
+        },
+        {
+          "n": 9,
+          "from": "BLOCKED",
+          "trigger": {
+            "en": "A module stays blocked and keeps preventing another",
+            "vi": "Một module vẫn bị chặn và tiếp tục cản module khác"
+          },
+          "to": "BLOCKED",
+          "action": {
+            "en": "Send event; update the blocked reason and text",
+            "vi": "Gửi sự kiện; cập nhật lý do và văn bản chặn"
+          }
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": {
+        "en": "What must be true for transition 3 (BUSY to IDLE) to happen?",
+        "vi": "Điều kiện nào phải đúng để chuyển 3 (BUSY sang IDLE) xảy ra?"
+      },
+      "options": {
+        "en": [
+          "The task completes and the material is removed",
+          "The task is paused",
+          "A fault clears",
+          "A resume command arrives"
+        ],
+        "vi": [
+          "Task xong và vật liệu đã được lấy ra",
+          "Task bị tạm dừng",
+          "Lỗi được xóa",
+          "Có lệnh resume"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Transition 3 needs both: the task has completed and the material has been removed from the module.",
+        "vi": "Chuyển 3 cần cả hai: task đã hoàn thành và vật liệu đã được lấy ra khỏi module."
+      }
+    },
+    {
+      "q": {
+        "en": "Which task type is a clean cycle started by the equipment itself?",
+        "vi": "Loại task nào là chu trình làm sạch do chính thiết bị khởi động?"
+      },
+      "options": {
+        "en": [
+          "2 Process",
+          "3 Support",
+          "4 Equipment maintenance",
+          "5 Diagnostics"
+        ],
+        "vi": [
+          "2 Process",
+          "3 Support",
+          "4 Bảo trì thiết bị",
+          "5 Chẩn đoán"
+        ]
+      },
+      "answer": 2,
+      "exp": {
+        "en": "Type 4 covers equipment-initiated clean cycles and other maintenance tasks.",
+        "vi": "Loại 4 bao gồm chu trình làm sạch do thiết bị khởi động và các task bảo trì khác."
+      }
+    },
+    {
+      "q": {
+        "en": "Which transitions carry the blocked reason in their event?",
+        "vi": "Những chuyển nào có lý do chặn trong sự kiện?"
+      },
+      "options": {
+        "en": [
+          "1, 2, 3, 4",
+          "5, 8 and 9",
+          "2 and 3",
+          "6 and 7"
+        ],
+        "vi": [
+          "1, 2, 3, 4",
+          "5, 8 và 9",
+          "2 và 3",
+          "6 và 7"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "Transitions 5, 8 and 9 set the blocked reason, so Table 6 includes BlockedReason and BlockedReasonText for them.",
+        "vi": "Các chuyển 5, 8 và 9 đặt lý do chặn, nên Bảng 6 có BlockedReason và BlockedReasonText cho chúng."
+      }
+    },
+    {
+      "q": {
+        "en": "What is the index of the equipment-level status variables?",
+        "vi": "Chỉ số của biến trạng thái cấp thiết bị là gì?"
+      },
+      "options": {
+        "en": [
+          "0",
+          "1",
+          "9",
+          "It has no index"
+        ],
+        "vi": [
+          "0",
+          "1",
+          "9",
+          "Không có chỉ số"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Index 0 refers to the equipment, and index i from 1 refers to the ith module.",
+        "vi": "Chỉ số 0 là thiết bị, chỉ số i từ 1 là module thứ i."
+      }
+    },
+    {
+      "q": {
+        "en": "Which field can the host change on an EPTTracker object?",
+        "vi": "Trường nào host có thể đổi trên đối tượng EPTTracker?"
+      },
+      "options": {
+        "en": [
+          "EPTState",
+          "TaskName",
+          "DisableEventOnTransition",
+          "TransitionTimestamp"
+        ],
+        "vi": [
+          "EPTState",
+          "TaskName",
+          "DisableEventOnTransition",
+          "TransitionTimestamp"
+        ]
+      },
+      "answer": 2,
+      "exp": {
+        "en": "DisableEventOnTransition is the only read-write attribute. All others are read-only.",
+        "vi": "DisableEventOnTransition là thuộc tính đọc-ghi duy nhất. Các thuộc tính khác đều chỉ đọc."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "EPT module",
+        "vi": "EPT module"
+      },
+      "def": {
+        "en": "A major part that affects throughput and runs one task at a time.",
+        "vi": "Bộ phận lớn ảnh hưởng năng suất, chỉ chạy một task mỗi lúc."
+      }
+    },
+    {
+      "term": {
+        "en": "BLOCKED",
+        "vi": "BLOCKED"
+      },
+      "def": {
+        "en": "A module cannot start or finish a task because of a fault, pause or abort.",
+        "vi": "Module không bắt đầu hoặc hoàn thành task do lỗi, tạm dừng hoặc hủy."
+      }
+    },
+    {
+      "term": {
+        "en": "Task type 2 (Process)",
+        "vi": "Loại task 2 (Process)"
+      },
+      "def": {
+        "en": "A task that adds value by changing the substrate or giving critical process data.",
+        "vi": "Task tạo giá trị bằng cách thay đổi substrate hoặc cho dữ liệu quy trình quan trọng."
+      }
+    },
+    {
+      "term": {
+        "en": "Task type 6 (Waiting)",
+        "vi": "Loại task 6 (Waiting)"
+      },
+      "def": {
+        "en": "The module waits for an outside action, and material must be present.",
+        "vi": "Module chờ tác động bên ngoài, và phải có vật liệu."
+      }
+    },
+    {
+      "term": {
+        "en": "EPTTracker",
+        "vi": "EPTTracker"
+      },
+      "def": {
+        "en": "The E39 object that holds one module's or the equipment's EPT data.",
+        "vi": "Đối tượng E39 giữ dữ liệu EPT của một module hoặc thiết bị."
+      }
+    },
+    {
+      "term": {
+        "en": "DisableEventOnTransition",
+        "vi": "DisableEventOnTransition"
+      },
+      "def": {
+        "en": "The host's list of transitions whose reports should be switched off.",
+        "vi": "Danh sách chuyển mà host muốn tắt báo cáo."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e116-e116-1",
+      "name": {
+        "en": "SEMI E116.1 (SECS-II mapping)",
+        "vi": "SEMI E116.1 (Ánh xạ SECS-II)"
+      },
+      "desc": {
+        "en": "Streams, functions and variables for EPT.",
+        "vi": "Stream, function và biến cho EPT."
+      }
+    },
+    {
+      "id": "related-e116-e10",
+      "name": {
+        "en": "SEMI E10 (RAM and utilization)",
+        "vi": "SEMI E10 (RAM và utilization)"
+      },
+      "desc": {
+        "en": "Equipment states that EPT data supports.",
+        "vi": "Các trạng thái thiết bị mà dữ liệu EPT hỗ trợ."
+      }
+    },
+    {
+      "id": "related-e116-e39",
+      "name": {
+        "en": "SEMI E39 (Object Services)",
+        "vi": "SEMI E39 (Dịch vụ đối tượng)"
+      },
+      "desc": {
+        "en": "How EPTTracker objects are read and set.",
+        "vi": "Cách đọc và đặt các đối tượng EPTTracker."
+      }
+    }
+  ]
+}

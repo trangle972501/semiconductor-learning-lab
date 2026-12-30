@@ -1,0 +1,1785 @@
+{
+  "_readme": "Nội dung SEMI E32 (Material Movement Management, MMM). Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng, không thay thế tài liệu SEMI gốc. Lưu ý: tiêu chuẩn này đang ở trạng thái Inactive (vẫn có hiệu lực sử dụng). 'stateModels' là các mô hình trạng thái và bảng chuyển; 'tables' là bảng dịch vụ.",
+  "id": "e32",
+  "code": "E32",
+  "name": {
+    "en": "MMM · Material Movement Management",
+    "vi": "MMM · Quản lý vận chuyển vật liệu"
+  },
+  "revision": {
+    "en": "E32-0997 (Inactive status; still valid for use). Companion: E32.1 (SECS-II mapping).",
+    "vi": "E32-0997 (trạng thái Inactive; vẫn có hiệu lực sử dụng). Chuẩn con: E32.1 (ánh xạ SECS-II)."
+  },
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. Check the SEMI E32 document before relying on any detail in a real project.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Hãy kiểm tra tài liệu SEMI E32 trước khi dùng bất kỳ chi tiết nào trong dự án thật."
+  },
+  "tabs": [
+    "overview",
+    "macro",
+    "jobstate",
+    "atomic",
+    "extended",
+    "micro",
+    "quiz"
+  ],
+  "overview": {
+    "en": "Material movement (MMM) moves objects between equipment, buffers and storage under host supervision. The standard separates a macro level (the host coordinates jobs) and a micro level (two transfer partners synchronize one handoff), and gives state models for both.",
+    "vi": "Vận chuyển vật liệu (MMM) di chuyển đối tượng giữa thiết bị, bộ đệm và kho dưới sự giám sát của host. Tiêu chuẩn tách mức macro (host điều phối job) và mức micro (hai đối tác đồng bộ một lần bàn giao), và đưa ra mô hình trạng thái cho cả hai."
+  },
+  "analogy": {
+    "en": "Think of a relay race handover. The coach (host) plans the race and who runs which leg. The two runners (transfer partners) must agree on the moment of the baton pass, step by step, and both must confirm the pass was made.",
+    "vi": "Hãy nghĩ đến việc trao gậy trong chạy tiếp sức. Huấn luyện viên (host) lên kế hoạch và chỉ định ai chạy chặng nào. Hai vận động viên (đối tác chuyển giao) phải thống nhất thời điểm trao gậy, từng bước, và cả hai phải xác nhận đã trao xong."
+  },
+  "lessons": [
+    {
+      "id": "e32-scope",
+      "title": {
+        "en": "1. What material movement covers",
+        "vi": "1. Vận chuyển vật liệu bao gồm những gì"
+      },
+      "body": {
+        "en": "<p>Material movement (MMM) is the task of moving <b>transfer objects</b> (wafers, carriers, reticles and other material) from one location to another on the factory floor, under the supervision of a factory <b>host</b>.</p><ul><li><b>Host</b>: decides what moves, from where, to where, and when.</li><li><b>Process equipment</b>: physically sends or receives material.</li><li><b>Transfer agent</b>: physically carries material (robot, AGV, gantry, or a whole transfer system).</li><li><b>Storage area</b>: holds material pending use, from a simple shelf to an automated bin.</li></ul><p>The standard splits the work into two levels. The <b>macro level</b> is the host coordinating; the <b>micro level</b> is the two transfer partners synchronizing the physical handoff. Figure 1 below sketches this scope.</p>",
+        "vi": "<p>Vận chuyển vật liệu (MMM) là việc di chuyển <b>đối tượng chuyển giao</b> (wafer, carrier, reticle và vật liệu khác) từ vị trí này sang vị trí khác trong nhà máy, dưới sự giám sát của <b>host</b>.</p><ul><li><b>Host</b>: quyết định cái gì di chuyển, từ đâu, đến đâu và khi nào.</li><li><b>Thiết bị xử lý</b>: gửi hoặc nhận vật liệu về mặt vật lý.</li><li><b>Tác nhân vận chuyển (transfer agent)</b>: mang vật liệu về mặt vật lý (robot, AGV, gantry, hoặc cả hệ thống vận chuyển).</li><li><b>Khu lưu trữ</b>: giữ vật liệu chờ dùng, từ kệ đơn giản đến kho tự động.</li></ul><p>Tiêu chuẩn chia công việc thành hai mức. <b>Mức macro</b> là host điều phối; <b>mức micro</b> là hai đối tác chuyển giao đồng bộ quá trình bàn giao vật lý. Hình 1 bên dưới phác thảo phạm vi này.</p>"
+      }
+    },
+    {
+      "id": "e32-macro",
+      "title": {
+        "en": "2. Macro level: host-coordinated jobs",
+        "vi": "2. Mức macro: job do host điều phối"
+      },
+      "body": {
+        "en": "<p>The macro level is the set of host-to-equipment interactions that set up a transfer. Its key ideas:</p><ul><li>A <b>transfer job</b> groups one atomic transfer, or several (a <b>compound transfer</b>). The host defines it with one <i>Transfer Job Create</i> message per equipment.</li><li>Each <b>atomic transfer</b> is a single handoff with exactly one sender and one receiver, so only one change of ownership happens.</li><li>The host names a <b>primary</b> partner (it controls the micro level and receives the start command) and a <b>secondary</b> partner (passive or controlled by the primary).</li><li>Once the transfer is defined, the partners carry it out; the host monitors and receives milestones such as <i>Committed To Transfer</i>, <i>Atomic Transfer Started</i> and <i>Atomic Transfer Complete</i>.</li></ul><p>Figure 4 shows the simple case: the host sends the job, the equipment acknowledges, starts, performs the job and reports completion.</p>",
+        "vi": "<p>Mức macro là tập các tương tác host–thiết bị để thiết lập một lần chuyển. Các ý chính:</p><ul><li><b>Transfer job</b> gom một atomic transfer hoặc nhiều cái (<b>compound transfer</b>). Host định nghĩa bằng một thông điệp <i>Transfer Job Create</i> cho mỗi thiết bị.</li><li>Mỗi <b>atomic transfer</b> là một lần bàn giao với đúng một bên gửi và một bên nhận, nên chỉ có một lần đổi quyền sở hữu.</li><li>Host chỉ định đối tác <b>primary</b> (điều khiển mức micro và nhận lệnh bắt đầu) và đối tác <b>secondary</b> (thụ động hoặc do primary điều khiển).</li><li>Khi việc chuyển đã được định nghĩa, các đối tác tự thực hiện; host theo dõi và nhận các mốc như <i>Committed To Transfer</i>, <i>Atomic Transfer Started</i> và <i>Atomic Transfer Complete</i>.</li></ul><p>Hình 4 minh họa trường hợp đơn giản: host gửi job, thiết bị xác nhận, bắt đầu, thực hiện và báo hoàn tất.</p>"
+      }
+    },
+    {
+      "id": "e32-job",
+      "title": {
+        "en": "3. Transfer job state model (ports and queue)",
+        "vi": "3. Mô hình trạng thái transfer job (cổng và hàng đợi)"
+      },
+      "body": {
+        "en": "<p>The transfer job is a <b>transient entity</b>: the host creates it, the equipment runs it, then it is removed. For a single port, the flow is:</p><ol><li><b>Queued</b> until its locations are allocated (jobs start in arrival order).</li><li><b>Active</b>: inside the port, the job loops <i>select atomic transfer → atomic transfer active</i> while transfers remain, then does <i>restore</i>, then waits for the job to finish.</li><li><b>Complete</b>: when every atomic transfer is done, the equipment sends <i>Transfer Job Complete</i>.</li></ol><p>Multiple ports work in parallel within the job, each with its own sequence; atomic transfers for the same port run one after another. Figure 6 shows the single-port case.</p>",
+        "vi": "<p>Transfer job là <b>thực thể tạm thời</b>: host tạo, thiết bị chạy, rồi xóa. Với một cổng, luồng như sau:</p><ol><li><b>Queued</b> cho đến khi vị trí được cấp phát (job bắt đầu theo thứ tự đến).</li><li><b>Active</b>: trong cổng, job lặp <i>chọn atomic transfer → atomic transfer đang chạy</i> khi còn việc, rồi <i>khôi phục</i>, rồi chờ job kết thúc.</li><li><b>Complete</b>: khi mọi atomic transfer xong, thiết bị gửi <i>Transfer Job Complete</i>.</li></ol><p>Nhiều cổng chạy song song trong job, mỗi cổng có trình tự riêng; các atomic transfer cùng cổng chạy lần lượt. Hình 6 minh họa trường hợp một cổng.</p>"
+      }
+    },
+    {
+      "id": "e32-atomic",
+      "title": {
+        "en": "4. Atomic transfer state model (setup, handoff, complete)",
+        "vi": "4. Mô hình trạng thái atomic transfer (chuẩn bị, bàn giao, hoàn tất)"
+      },
+      "body": {
+        "en": "<p>Each atomic transfer has its own copy of this model. It runs <b>queued → setup → handoff → complete</b>:</p><ul><li><b>Setup</b>: prepares the port (open a door, unclamp, move into position). Setup is written as a goal (for example, 'door open'), not as a fixed sequence, so a port left in any condition can still prepare.</li><li><b>Handoff</b>: the equipment is committed and waits in <i>awaiting transfer partner</i> until its partner is ready, then enters <i>transferring</i>. Both partners must be in handoff before the transfer begins.</li><li><b>Complete</b>: port resources are released, and the equipment sends the <i>Atomic Transfer Complete</i> event after material has appeared or left the port.</li></ul><p>Figure 8 shows this model.</p>",
+        "vi": "<p>Mỗi atomic transfer có một bản sao riêng của mô hình này. Nó chạy <b>queued → setup → handoff → complete</b>:</p><ul><li><b>Setup</b>: chuẩn bị cổng (mở cửa, nhả kẹp, di chuyển vào vị trí). Setup được mô tả theo mục tiêu (ví dụ 'cửa đang mở'), không theo chuỗi thao tác cố định, nên cổng ở bất kỳ tình trạng nào vẫn chuẩn bị được.</li><li><b>Handoff</b>: thiết bị đã cam kết và chờ trong <i>awaiting transfer partner</i> cho đến khi đối tác sẵn sàng, rồi vào <i>transferring</i>. Cả hai đối tác phải ở handoff trước khi chuyển bắt đầu.</li><li><b>Complete</b>: tài nguyên cổng được giải phóng, thiết bị gửi sự kiện <i>Atomic Transfer Complete</i> sau khi vật liệu đã xuất hiện hoặc rời cổng.</li></ul><p>Hình 8 minh họa mô hình này.</p>"
+      }
+    },
+    {
+      "id": "e32-extended",
+      "title": {
+        "en": "5. Pause, resume, stop, cancel and abort",
+        "vi": "5. Pause, resume, stop, cancel và abort"
+      },
+      "body": {
+        "en": "<p>Real transfers can go wrong, so the standard adds controls on top of the basic models:</p><ul><li><b>Pause / Resume</b>: the job stops at the first safe point and waits for <i>Resume</i>. It can be paused by the host, or by the equipment when a hardware problem needs help.</li><li><b>Stop</b>: finish the active atomic transfers, leave equipment and material in a safe state, then end. A stop on a queued job acts as a cancel.</li><li><b>Cancel</b>: removes a queued job with no physical action. It is rejected for an active job.</li><li><b>Abort</b>: end movement as quickly as possible while protecting equipment and material. The equipment then needs manual intervention. Abort takes precedence over stop, pause and cancel.</li><li><b>AutoStart / StartHandoff</b>: if AutoStart is off, the atomic transfer waits after setup for a host <i>StartHandoff</i>, so the host can time the handoff exactly.</li></ul><p>Figure 9 extends the job model and Figure 10 extends the atomic model.</p>",
+        "vi": "<p>Việc chuyển thực tế có thể gặp sự cố, nên tiêu chuẩn thêm các điều khiển trên các mô hình cơ bản:</p><ul><li><b>Pause / Resume</b>: job dừng ở điểm an toàn đầu tiên và chờ <i>Resume</i>. Có thể do host tạm dừng, hoặc do thiết bị khi có sự cố phần cứng cần can thiệp.</li><li><b>Stop</b>: hoàn tất các atomic transfer đang chạy, đưa thiết bị và vật liệu về trạng thái an toàn, rồi kết thúc. Stop với job đang chờ hoạt động như cancel.</li><li><b>Cancel</b>: bỏ một job đang chờ mà không có hành động vật lý. Bị từ chối với job đang active.</li><li><b>Abort</b>: dừng chuyển động càng nhanh càng tốt nhưng vẫn bảo vệ thiết bị và vật liệu. Sau đó cần can thiệp thủ công. Abort ưu tiên hơn stop, pause và cancel.</li><li><b>AutoStart / StartHandoff</b>: nếu AutoStart tắt, atomic transfer chờ sau setup để host gửi <i>StartHandoff</i>, nhờ đó host canh đúng thời điểm bàn giao.</li></ul><p>Hình 9 mở rộng mô hình job, Hình 10 mở rộng mô hình atomic.</p>"
+      }
+    },
+    {
+      "id": "e32-micro",
+      "title": {
+        "en": "6. Micro level: the handshake between partners",
+        "vi": "6. Mức micro: cái bắt tay giữa hai đối tác"
+      },
+      "body": {
+        "en": "<p>The micro level synchronizes the two partners during one atomic transfer. It has three parts, and each must happen in some form:</p><ol><li><b>Ready exchange</b>: each partner declares <i>HOReady</i> after setup. When both have sent and received it, the primary starts.</li><li><b>Physical coordination</b>: only one partner controls the transfer envelope at a time. The primary sends <i>HOCommand</i> messages, one at a time, and the secondary answers with <i>HOCommand Complete</i>. If the secondary is passive, the primary does everything and no HOCommand is needed.</li><li><b>Verification</b>: the primary sends <i>HOVerify</i>; the secondary checks its port and answers with <i>HOVerify Response</i>. This moves both partners to atomic transfer complete.</li></ol><p>Two exceptional messages exist: <i>HOCancelReady</i> withdraws a ready declaration (only possible before the partner has sent its own HOReady), and <i>HOHalt</i> stops all movement at once and requires manual intervention.</p><p>If the two partners have no direct link, the host can relay these messages (Figure 12 in the standard). Figure 11 below shows the complete sequence.</p>",
+        "vi": "<p>Mức micro đồng bộ hai đối tác trong một atomic transfer. Có ba phần và mỗi phần phải xảy ra dưới một dạng nào đó:</p><ol><li><b>Trao đổi sẵn sàng</b>: mỗi đối tác khai báo <i>HOReady</i> sau khi setup. Khi cả hai đã gửi và nhận, primary bắt đầu.</li><li><b>Phối hợp vật lý</b>: tại một thời điểm chỉ một đối tác kiểm soát vùng chuyển. Primary gửi <i>HOCommand</i> từng cái một, và secondary trả lời <i>HOCommand Complete</i>. Nếu secondary thụ động, primary làm mọi việc và không cần HOCommand.</li><li><b>Kiểm tra</b>: primary gửi <i>HOVerify</i>; secondary kiểm tra cổng và trả lời <i>HOVerify Response</i>. Việc này đưa cả hai về atomic transfer complete.</li></ol><p>Có hai thông điệp ngoại lệ: <i>HOCancelReady</i> rút lại khai báo sẵn sàng (chỉ làm được trước khi đối tác gửi HOReady của mình), và <i>HOHalt</i> dừng mọi chuyển động ngay lập tức, cần can thiệp thủ công.</p><p>Nếu hai đối tác không có liên kết trực tiếp, host có thể chuyển tiếp các thông điệp này (Hình 12 của tiêu chuẩn). Hình 11 bên dưới thể hiện toàn bộ chuỗi.</p>"
+      }
+    }
+  ],
+  "stateModels": [
+    {
+      "id": "job",
+      "name": {
+        "en": "Transfer job state model, single port (Figure 6; Table 1)",
+        "vi": "Mô hình trạng thái transfer job, một cổng (Hình 6; Bảng 1)"
+      },
+      "desc": {
+        "en": "Equipment view of one transfer job using one port. The job is created, queued, active (with a port loop), and completed.",
+        "vi": "Góc nhìn thiết bị của một transfer job dùng một cổng. Job được tạo, xếp hàng, active (có vòng lặp cổng), rồi hoàn tất."
+      },
+      "flow": [
+        "TRANSFER JOB QUEUED",
+        "TRANSFER JOB ACTIVE (PORT A loop)",
+        "TRANSFER JOB COMPLETE"
+      ],
+      "states": [
+        {
+          "id": "TRANSFER JOB QUEUED",
+          "name": {
+            "en": "Transfer job queued",
+            "vi": "Transfer job đang xếp hàng"
+          },
+          "desc": {
+            "en": "Accepted but waiting. Jobs start in arrival order; a job waits until its locations are allocated.",
+            "vi": "Đã được nhận nhưng đang chờ. Job bắt đầu theo thứ tự đến; job chờ đến khi vị trí được cấp phát."
+          }
+        },
+        {
+          "id": "TRANSFER JOB ACTIVE",
+          "name": {
+            "en": "Transfer job active (AND of ports)",
+            "vi": "Transfer job đang active (AND các cổng)"
+          },
+          "desc": {
+            "en": "All atomic transfers of the job run here, port by port. Each port has its own sub-flow.",
+            "vi": "Mọi atomic transfer của job chạy ở đây, theo từng cổng. Mỗi cổng có luồng con riêng."
+          }
+        },
+        {
+          "id": "SELECT ATOMIC TRANSFER",
+          "name": {
+            "en": "Select atomic transfer",
+            "vi": "Chọn atomic transfer"
+          },
+          "desc": {
+            "en": "Picks the next atomic transfer for the port and allocates the port resources before leaving.",
+            "vi": "Chọn atomic transfer kế tiếp cho cổng và cấp phát tài nguyên cổng trước khi rời trạng thái này."
+          }
+        },
+        {
+          "id": "ATOMIC TRANSFER ACTIVE",
+          "name": {
+            "en": "Atomic transfer active",
+            "vi": "Atomic transfer đang chạy"
+          },
+          "desc": {
+            "en": "The selected atomic transfer runs (its own model, see the Atomic transfer tab).",
+            "vi": "Atomic transfer được chọn chạy (có mô hình riêng, xem tab Atomic transfer)."
+          }
+        },
+        {
+          "id": "RESTORE",
+          "name": {
+            "en": "Restore",
+            "vi": "Khôi phục"
+          },
+          "desc": {
+            "en": "The port returns to its preferred idle condition, goal-oriented (for example, a door closed).",
+            "vi": "Cổng trở về trạng thái nghỉ mong muốn, theo mục tiêu (ví dụ cửa đóng)."
+          }
+        },
+        {
+          "id": "AWAIT JOB COMPLETION",
+          "name": {
+            "en": "Await job completion",
+            "vi": "Chờ hoàn tất job"
+          },
+          "desc": {
+            "en": "This port has finished; the job waits until every port has finished.",
+            "vi": "Cổng này đã xong; job chờ đến khi mọi cổng xong."
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "n": 1,
+          "from": {
+            "en": "(Transfer Job Created)",
+            "vi": "(Transfer Job Created)"
+          },
+          "trigger": {
+            "en": "The equipment accepts a transfer job from the host.",
+            "vi": "Thiết bị nhận một transfer job từ host."
+          },
+          "to": {
+            "en": "TRANSFER JOB QUEUED",
+            "vi": "TRANSFER JOB QUEUED"
+          },
+          "action": {
+            "en": "Place the job in the queue.",
+            "vi": "Đưa job vào hàng đợi."
+          }
+        },
+        {
+          "n": 2,
+          "from": {
+            "en": "TRANSFER JOB QUEUED",
+            "vi": "TRANSFER JOB QUEUED"
+          },
+          "trigger": {
+            "en": "Required material locations are allocated and equipment prerequisites are met.",
+            "vi": "Các vị trí vật liệu cần thiết đã được cấp phát và điều kiện riêng của thiết bị đã đáp ứng."
+          },
+          "to": {
+            "en": "TRANSFER JOB ACTIVE",
+            "vi": "TRANSFER JOB ACTIVE"
+          },
+          "action": {
+            "en": "Remove the job from the queue and send 'Transfer Job Started'.",
+            "vi": "Lấy job khỏi hàng đợi và gửi 'Transfer Job Started'."
+          }
+        },
+        {
+          "n": 3,
+          "from": {
+            "en": "TRANSFER JOB ACTIVE",
+            "vi": "TRANSFER JOB ACTIVE"
+          },
+          "trigger": {
+            "en": "Default entry into a port state (PORT A, PORT B, ...).",
+            "vi": "Vào mặc định trạng thái của một cổng (PORT A, PORT B, ...)."
+          },
+          "to": {
+            "en": "SELECT ATOMIC TRANSFER",
+            "vi": "SELECT ATOMIC TRANSFER"
+          },
+          "action": {
+            "en": "All atomic transfers are queued by port.",
+            "vi": "Mọi atomic transfer được xếp hàng theo cổng."
+          }
+        },
+        {
+          "n": 4,
+          "from": {
+            "en": "SELECT ATOMIC TRANSFER",
+            "vi": "SELECT ATOMIC TRANSFER"
+          },
+          "trigger": {
+            "en": "An atomic transfer is selected for execution on this port.",
+            "vi": "Một atomic transfer được chọn để chạy trên cổng này."
+          },
+          "to": {
+            "en": "ATOMIC TRANSFER ACTIVE",
+            "vi": "ATOMIC TRANSFER ACTIVE"
+          },
+          "action": {
+            "en": "Move the selected atomic transfer from queued to setup (see Figure 8).",
+            "vi": "Chuyển atomic transfer được chọn từ queued sang setup (xem Hình 8)."
+          }
+        },
+        {
+          "n": 5,
+          "from": {
+            "en": "ATOMIC TRANSFER ACTIVE",
+            "vi": "ATOMIC TRANSFER ACTIVE"
+          },
+          "trigger": {
+            "en": "Atomic transfer complete event from the atomic transfer model.",
+            "vi": "Sự kiện atomic transfer hoàn tất từ mô hình atomic transfer."
+          },
+          "to": {
+            "en": "SELECT ATOMIC TRANSFER",
+            "vi": "SELECT ATOMIC TRANSFER"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 6,
+          "from": {
+            "en": "SELECT ATOMIC TRANSFER",
+            "vi": "SELECT ATOMIC TRANSFER"
+          },
+          "trigger": {
+            "en": "No atomic transfers remain for this port.",
+            "vi": "Không còn atomic transfer nào cho cổng này."
+          },
+          "to": {
+            "en": "RESTORE",
+            "vi": "RESTORE"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 7,
+          "from": {
+            "en": "RESTORE",
+            "vi": "RESTORE"
+          },
+          "trigger": {
+            "en": "The port returns to the desired idle condition.",
+            "vi": "Cổng trở về trạng thái nghỉ mong muốn."
+          },
+          "to": {
+            "en": "AWAIT JOB COMPLETION",
+            "vi": "AWAIT JOB COMPLETION"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 8,
+          "from": {
+            "en": "TRANSFER JOB ACTIVE",
+            "vi": "TRANSFER JOB ACTIVE"
+          },
+          "trigger": {
+            "en": "All atomic transfers for the job are completed.",
+            "vi": "Mọi atomic transfer của job đã hoàn tất."
+          },
+          "to": {
+            "en": "TRANSFER JOB COMPLETE",
+            "vi": "TRANSFER JOB COMPLETE"
+          },
+          "action": {
+            "en": "Send 'Transfer Job Complete'.",
+            "vi": "Gửi 'Transfer Job Complete'."
+          }
+        }
+      ]
+    },
+    {
+      "id": "atomic",
+      "name": {
+        "en": "Atomic transfer state model (Figure 8; Table 2)",
+        "vi": "Mô hình trạng thái atomic transfer (Hình 8; Bảng 2)"
+      },
+      "desc": {
+        "en": "Life cycle of one handoff: queued, setup, handoff (awaiting partner, transferring), complete.",
+        "vi": "Vòng đời của một lần bàn giao: chờ, chuẩn bị, handoff (chờ đối tác, đang chuyển), hoàn tất."
+      },
+      "flow": [
+        "QUEUED",
+        "SETUP",
+        "HANDOFF (AWAITING → TRANSFERRING)",
+        "COMPLETE"
+      ],
+      "states": [
+        {
+          "id": "ATOMIC TRANSFER QUEUED",
+          "name": {
+            "en": "Atomic transfer queued",
+            "vi": "Atomic transfer đang chờ"
+          },
+          "desc": {
+            "en": "Waiting for its turn at the port.",
+            "vi": "Chờ đến lượt tại cổng."
+          }
+        },
+        {
+          "id": "SETUP",
+          "name": {
+            "en": "Setup",
+            "vi": "Chuẩn bị (SETUP)"
+          },
+          "desc": {
+            "en": "Pre-transfer preparation, such as opening doors, unclamping carriers, or homing elevators.",
+            "vi": "Chuẩn bị trước khi chuyển, ví dụ mở cửa, nhả kẹp, đưa thang máy về gốc."
+          }
+        },
+        {
+          "id": "AWAITING TRANSFER PARTNER",
+          "name": {
+            "en": "Awaiting transfer partner",
+            "vi": "Chờ đối tác chuyển giao"
+          },
+          "desc": {
+            "en": "Port is committed; it takes no further action without the partner's cooperation.",
+            "vi": "Cổng đã cam kết; không làm thêm gì nếu đối tác không hợp tác."
+          }
+        },
+        {
+          "id": "TRANSFERRING",
+          "name": {
+            "en": "Transferring",
+            "vi": "Đang chuyển giao"
+          },
+          "desc": {
+            "en": "The physical handoff is in progress; most micro-level coordination happens here.",
+            "vi": "Việc chuyển giao vật lý đang diễn ra; phần lớn phối hợp mức micro xảy ra ở đây."
+          }
+        },
+        {
+          "id": "ATOMIC TRANSFER COMPLETE",
+          "name": {
+            "en": "Atomic transfer complete",
+            "vi": "Atomic transfer hoàn tất"
+          },
+          "desc": {
+            "en": "Port resources are released. This state lets the host poll the status until the job ends.",
+            "vi": "Tài nguyên cổng được giải phóng. Trạng thái này để host hỏi trạng thái cho đến khi job kết thúc."
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "n": 1,
+          "from": {
+            "en": "(Atomic Transfer Created)",
+            "vi": "(Atomic Transfer Created)"
+          },
+          "trigger": {
+            "en": "The parent transfer job becomes active.",
+            "vi": "Transfer job cha trở thành active."
+          },
+          "to": {
+            "en": "ATOMIC TRANSFER QUEUED",
+            "vi": "ATOMIC TRANSFER QUEUED"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 2,
+          "from": {
+            "en": "ATOMIC TRANSFER QUEUED",
+            "vi": "ATOMIC TRANSFER QUEUED"
+          },
+          "trigger": {
+            "en": "The parent job selects this atomic transfer as the next one for a port.",
+            "vi": "Job cha chọn atomic transfer này là cái kế tiếp cho một cổng."
+          },
+          "to": {
+            "en": "SETUP",
+            "vi": "SETUP"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 3,
+          "from": {
+            "en": "SETUP",
+            "vi": "SETUP"
+          },
+          "trigger": {
+            "en": "All preparation for this atomic transfer is complete.",
+            "vi": "Mọi chuẩn bị cho atomic transfer này đã xong."
+          },
+          "to": {
+            "en": "AWAITING TRANSFER PARTNER",
+            "vi": "AWAITING TRANSFER PARTNER"
+          },
+          "action": {
+            "en": "'Committed To Transfer' event occurs (micro level 'Transfer Ready').",
+            "vi": "Xảy ra sự kiện 'Committed To Transfer' (tương ứng HOReady ở mức micro)."
+          }
+        },
+        {
+          "n": 4,
+          "from": {
+            "en": "AWAITING TRANSFER PARTNER",
+            "vi": "AWAITING TRANSFER PARTNER"
+          },
+          "trigger": {
+            "en": "The transfer partner is ready (micro level).",
+            "vi": "Đối tác chuyển giao đã sẵn sàng (mức micro)."
+          },
+          "to": {
+            "en": "TRANSFERRING",
+            "vi": "TRANSFERRING"
+          },
+          "action": {
+            "en": "'Atomic Transfer Started' event occurs; may not occur for a static port.",
+            "vi": "Xảy ra sự kiện 'Atomic Transfer Started'; có thể không xảy ra với cổng tĩnh."
+          }
+        },
+        {
+          "n": 5,
+          "from": {
+            "en": "HANDOFF",
+            "vi": "HANDOFF"
+          },
+          "trigger": {
+            "en": "The atomic transfer is completed.",
+            "vi": "Atomic transfer đã hoàn tất."
+          },
+          "to": {
+            "en": "ATOMIC TRANSFER COMPLETE",
+            "vi": "ATOMIC TRANSFER COMPLETE"
+          },
+          "action": {
+            "en": "'Atomic Transfer Complete' event occurs, after material appears or leaves the port (Transfer Verify).",
+            "vi": "Xảy ra sự kiện 'Atomic Transfer Complete', sau khi vật liệu xuất hiện hoặc rời cổng (Transfer Verify)."
+          }
+        },
+        {
+          "n": 6,
+          "from": {
+            "en": "ATOMIC TRANSFER COMPLETE",
+            "vi": "ATOMIC TRANSFER COMPLETE"
+          },
+          "trigger": {
+            "en": "The parent transfer job is completed.",
+            "vi": "Job cha đã hoàn tất."
+          },
+          "to": {
+            "en": "TRANSFER JOB COMPLETE",
+            "vi": "TRANSFER JOB COMPLETE"
+          },
+          "action": {
+            "en": "The atomic transfer is deleted; no status is kept afterwards.",
+            "vi": "Atomic transfer bị xóa; sau đó không còn trạng thái nào được giữ."
+          }
+        }
+      ]
+    },
+    {
+      "id": "extjob",
+      "name": {
+        "en": "Extended transfer job model (Figure 9; Tables 1 and 3)",
+        "vi": "Mô hình transfer job mở rộng (Hình 9; Bảng 1 và 3)"
+      },
+      "desc": {
+        "en": "Adds cancel, pause/resume, stop and abort to the basic job model. Stop and abort finish the job.",
+        "vi": "Thêm cancel, pause/resume, stop và abort vào mô hình job cơ bản. Stop và abort kết thúc job."
+      },
+      "flow": [
+        "QUEUED (or CANCELLED)",
+        "ACTIVE (PAUSE / STOP / ABORT substates)",
+        "COMPLETE"
+      ],
+      "states": [
+        {
+          "id": "TRANSFER JOB QUEUED",
+          "name": {
+            "en": "Transfer job queued",
+            "vi": "Transfer job đang xếp hàng"
+          },
+          "desc": {
+            "en": "Accepted but waiting. Jobs start in arrival order; a job waits until its locations are allocated.",
+            "vi": "Đã được nhận nhưng đang chờ. Job bắt đầu theo thứ tự đến; job chờ đến khi vị trí được cấp phát."
+          }
+        },
+        {
+          "id": "TRANSFER JOB ACTIVE",
+          "name": {
+            "en": "Transfer job active (AND of ports)",
+            "vi": "Transfer job đang active (AND các cổng)"
+          },
+          "desc": {
+            "en": "All atomic transfers of the job run here, port by port. Each port has its own sub-flow.",
+            "vi": "Mọi atomic transfer của job chạy ở đây, theo từng cổng. Mỗi cổng có luồng con riêng."
+          }
+        },
+        {
+          "id": "SELECT ATOMIC TRANSFER",
+          "name": {
+            "en": "Select atomic transfer",
+            "vi": "Chọn atomic transfer"
+          },
+          "desc": {
+            "en": "Picks the next atomic transfer for the port and allocates the port resources before leaving.",
+            "vi": "Chọn atomic transfer kế tiếp cho cổng và cấp phát tài nguyên cổng trước khi rời trạng thái này."
+          }
+        },
+        {
+          "id": "ATOMIC TRANSFER ACTIVE",
+          "name": {
+            "en": "Atomic transfer active",
+            "vi": "Atomic transfer đang chạy"
+          },
+          "desc": {
+            "en": "The selected atomic transfer runs (its own model, see the Atomic transfer tab).",
+            "vi": "Atomic transfer được chọn chạy (có mô hình riêng, xem tab Atomic transfer)."
+          }
+        },
+        {
+          "id": "RESTORE",
+          "name": {
+            "en": "Restore",
+            "vi": "Khôi phục"
+          },
+          "desc": {
+            "en": "The port returns to its preferred idle condition, goal-oriented (for example, a door closed).",
+            "vi": "Cổng trở về trạng thái nghỉ mong muốn, theo mục tiêu (ví dụ cửa đóng)."
+          }
+        },
+        {
+          "id": "AWAIT JOB COMPLETION",
+          "name": {
+            "en": "Await job completion",
+            "vi": "Chờ hoàn tất job"
+          },
+          "desc": {
+            "en": "This port has finished; the job waits until every port has finished.",
+            "vi": "Cổng này đã xong; job chờ đến khi mọi cổng xong."
+          }
+        },
+        {
+          "id": "TRANSFER JOB CANCELLED",
+          "name": {
+            "en": "Transfer job cancelled",
+            "vi": "Transfer job đã hủy"
+          },
+          "desc": {
+            "en": "A queued job removed by Cancel, Abort or Stop. No physical action.",
+            "vi": "Job đang chờ bị hủy bởi Cancel, Abort hoặc Stop. Không có hành động vật lý."
+          }
+        },
+        {
+          "id": "PAUSE",
+          "name": {
+            "en": "PAUSE (AND substate)",
+            "vi": "PAUSE (trạng thái con AND)"
+          },
+          "desc": {
+            "en": "Runs concurrently with execution. NOT PAUSED by default, then PAUSING, then PAUSED.",
+            "vi": "Chạy song song với thực thi. Mặc định NOT PAUSED, sau đó PAUSING, rồi PAUSED."
+          }
+        },
+        {
+          "id": "ABORT",
+          "name": {
+            "en": "ABORT (AND substate)",
+            "vi": "ABORT (trạng thái con AND)"
+          },
+          "desc": {
+            "en": "Coordinates the abort. NOT ABORTING normally; ABORTING while atomic transfers are still active.",
+            "vi": "Điều phối abort. Thường ở NOT ABORTING; ở ABORTING khi còn atomic transfer đang chạy."
+          }
+        },
+        {
+          "id": "STOP",
+          "name": {
+            "en": "STOP (AND substate)",
+            "vi": "STOP (trạng thái con AND)"
+          },
+          "desc": {
+            "en": "Coordinates an orderly stop. Atomic transfers in progress finish, then the job ends.",
+            "vi": "Điều phối việc dừng có trật tự. Các atomic transfer đang chạy hoàn tất, sau đó job kết thúc."
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "n": 1,
+          "from": {
+            "en": "(Transfer Job Created)",
+            "vi": "(Transfer Job Created)"
+          },
+          "trigger": {
+            "en": "The equipment accepts a transfer job from the host.",
+            "vi": "Thiết bị nhận một transfer job từ host."
+          },
+          "to": {
+            "en": "TRANSFER JOB QUEUED",
+            "vi": "TRANSFER JOB QUEUED"
+          },
+          "action": {
+            "en": "Place the job in the queue.",
+            "vi": "Đưa job vào hàng đợi."
+          }
+        },
+        {
+          "n": 2,
+          "from": {
+            "en": "TRANSFER JOB QUEUED",
+            "vi": "TRANSFER JOB QUEUED"
+          },
+          "trigger": {
+            "en": "Required material locations are allocated and equipment prerequisites are met.",
+            "vi": "Các vị trí vật liệu cần thiết đã được cấp phát và điều kiện riêng của thiết bị đã đáp ứng."
+          },
+          "to": {
+            "en": "TRANSFER JOB ACTIVE",
+            "vi": "TRANSFER JOB ACTIVE"
+          },
+          "action": {
+            "en": "Remove the job from the queue and send 'Transfer Job Started'.",
+            "vi": "Lấy job khỏi hàng đợi và gửi 'Transfer Job Started'."
+          }
+        },
+        {
+          "n": 4,
+          "from": {
+            "en": "SELECT ATOMIC TRANSFER",
+            "vi": "SELECT ATOMIC TRANSFER"
+          },
+          "trigger": {
+            "en": "An atomic transfer is selected for execution on this port.",
+            "vi": "Một atomic transfer được chọn để chạy trên cổng này."
+          },
+          "to": {
+            "en": "ATOMIC TRANSFER ACTIVE",
+            "vi": "ATOMIC TRANSFER ACTIVE"
+          },
+          "action": {
+            "en": "Move the selected atomic transfer from queued to setup (see Figure 8).",
+            "vi": "Chuyển atomic transfer được chọn từ queued sang setup (xem Hình 8)."
+          }
+        },
+        {
+          "n": 5,
+          "from": {
+            "en": "ATOMIC TRANSFER ACTIVE",
+            "vi": "ATOMIC TRANSFER ACTIVE"
+          },
+          "trigger": {
+            "en": "Atomic transfer complete event from the atomic transfer model.",
+            "vi": "Sự kiện atomic transfer hoàn tất từ mô hình atomic transfer."
+          },
+          "to": {
+            "en": "SELECT ATOMIC TRANSFER",
+            "vi": "SELECT ATOMIC TRANSFER"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 6,
+          "from": {
+            "en": "SELECT ATOMIC TRANSFER",
+            "vi": "SELECT ATOMIC TRANSFER"
+          },
+          "trigger": {
+            "en": "No atomic transfers remain for this port.",
+            "vi": "Không còn atomic transfer nào cho cổng này."
+          },
+          "to": {
+            "en": "RESTORE",
+            "vi": "RESTORE"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 7,
+          "from": {
+            "en": "RESTORE",
+            "vi": "RESTORE"
+          },
+          "trigger": {
+            "en": "The port returns to the desired idle condition.",
+            "vi": "Cổng trở về trạng thái nghỉ mong muốn."
+          },
+          "to": {
+            "en": "AWAIT JOB COMPLETION",
+            "vi": "AWAIT JOB COMPLETION"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 8,
+          "from": {
+            "en": "TRANSFER JOB ACTIVE",
+            "vi": "TRANSFER JOB ACTIVE"
+          },
+          "trigger": {
+            "en": "All atomic transfers for the job are completed.",
+            "vi": "Mọi atomic transfer của job đã hoàn tất."
+          },
+          "to": {
+            "en": "TRANSFER JOB COMPLETE",
+            "vi": "TRANSFER JOB COMPLETE"
+          },
+          "action": {
+            "en": "Send 'Transfer Job Complete'.",
+            "vi": "Gửi 'Transfer Job Complete'."
+          }
+        },
+        {
+          "n": 9,
+          "from": {
+            "en": "ABORTING",
+            "vi": "ABORTING"
+          },
+          "trigger": {
+            "en": "Abort process is complete.",
+            "vi": "Quá trình abort đã xong."
+          },
+          "to": {
+            "en": "TRANSFER JOB COMPLETE",
+            "vi": "TRANSFER JOB COMPLETE"
+          },
+          "action": {
+            "en": "Send 'Transfer Job Complete' with abnormal termination.",
+            "vi": "Gửi 'Transfer Job Complete' với kết thúc bất thường."
+          }
+        },
+        {
+          "n": 10,
+          "from": {
+            "en": "STOPPING",
+            "vi": "STOPPING"
+          },
+          "trigger": {
+            "en": "Stop process is complete.",
+            "vi": "Quá trình stop đã xong."
+          },
+          "to": {
+            "en": "TRANSFER JOB COMPLETE",
+            "vi": "TRANSFER JOB COMPLETE"
+          },
+          "action": {
+            "en": "Send 'Transfer Job Complete' with abnormal termination.",
+            "vi": "Gửi 'Transfer Job Complete' với kết thúc bất thường."
+          }
+        },
+        {
+          "n": 12,
+          "from": {
+            "en": "NOT PAUSED",
+            "vi": "NOT PAUSED"
+          },
+          "trigger": {
+            "en": "Host or equipment directs a pause.",
+            "vi": "Host hoặc thiết bị ra lệnh tạm dừng."
+          },
+          "to": {
+            "en": "PAUSING",
+            "vi": "PAUSING"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 13,
+          "from": {
+            "en": "PAUSING",
+            "vi": "PAUSING"
+          },
+          "trigger": {
+            "en": "All transfer job activity has ceased.",
+            "vi": "Mọi hoạt động của job đã dừng."
+          },
+          "to": {
+            "en": "PAUSED",
+            "vi": "PAUSED"
+          },
+          "action": {
+            "en": "'Transfer Job Paused' event occurs.",
+            "vi": "Xảy ra sự kiện 'Transfer Job Paused'."
+          }
+        },
+        {
+          "n": 14,
+          "from": {
+            "en": "PAUSED",
+            "vi": "PAUSED"
+          },
+          "trigger": {
+            "en": "Host directs the job to resume.",
+            "vi": "Host ra lệnh tiếp tục job."
+          },
+          "to": {
+            "en": "NOT PAUSED",
+            "vi": "NOT PAUSED"
+          },
+          "action": {
+            "en": "'Transfer Job Resumed' event occurs.",
+            "vi": "Xảy ra sự kiện 'Transfer Job Resumed'."
+          }
+        },
+        {
+          "n": 16,
+          "from": {
+            "en": "NOT STOPPING",
+            "vi": "NOT STOPPING"
+          },
+          "trigger": {
+            "en": "Stop is initiated.",
+            "vi": "Bắt đầu lệnh stop."
+          },
+          "to": {
+            "en": "STOPPING",
+            "vi": "STOPPING"
+          },
+          "action": {
+            "en": "Begin stop activities.",
+            "vi": "Bắt đầu các việc của stop."
+          }
+        },
+        {
+          "n": 18,
+          "from": {
+            "en": "NOT ABORTING",
+            "vi": "NOT ABORTING"
+          },
+          "trigger": {
+            "en": "Abort is initiated.",
+            "vi": "Bắt đầu lệnh abort."
+          },
+          "to": {
+            "en": "ABORTING",
+            "vi": "ABORTING"
+          },
+          "action": {
+            "en": "Begin abort activities.",
+            "vi": "Bắt đầu các việc của abort."
+          }
+        },
+        {
+          "n": 19,
+          "from": {
+            "en": "TRANSFER JOB QUEUED",
+            "vi": "TRANSFER JOB QUEUED"
+          },
+          "trigger": {
+            "en": "Cancel, Abort or Stop command is received.",
+            "vi": "Nhận lệnh Cancel, Abort hoặc Stop."
+          },
+          "to": {
+            "en": "TRANSFER JOB CANCELLED",
+            "vi": "TRANSFER JOB CANCELLED"
+          },
+          "action": {
+            "en": "Remove the job from the queue.",
+            "vi": "Lấy job khỏi hàng đợi."
+          }
+        }
+      ]
+    },
+    {
+      "id": "extatomic",
+      "name": {
+        "en": "Extended atomic transfer model (Figure 10; Tables 2 and 4)",
+        "vi": "Mô hình atomic transfer mở rộng (Hình 10; Bảng 2 và 4)"
+      },
+      "desc": {
+        "en": "Adds the WAIT state for StartHandoff, plus pause and abort inside the active transfer.",
+        "vi": "Thêm trạng thái WAIT chờ StartHandoff, cùng pause và abort bên trong transfer đang active."
+      },
+      "flow": [
+        "QUEUED",
+        "SETUP → (WAIT) → AWAITING → TRANSFERRING",
+        "COMPLETE"
+      ],
+      "states": [
+        {
+          "id": "ATOMIC TRANSFER QUEUED",
+          "name": {
+            "en": "Atomic transfer queued",
+            "vi": "Atomic transfer đang chờ"
+          },
+          "desc": {
+            "en": "Waiting for its turn at the port.",
+            "vi": "Chờ đến lượt tại cổng."
+          }
+        },
+        {
+          "id": "SETUP",
+          "name": {
+            "en": "Setup",
+            "vi": "Chuẩn bị (SETUP)"
+          },
+          "desc": {
+            "en": "Pre-transfer preparation.",
+            "vi": "Chuẩn bị trước khi chuyển."
+          }
+        },
+        {
+          "id": "WAIT",
+          "name": {
+            "en": "Wait for StartHandoff",
+            "vi": "Chờ StartHandoff"
+          },
+          "desc": {
+            "en": "AutoStart is off: the atomic transfer stops and waits for the host's StartHandoff command.",
+            "vi": "AutoStart tắt: atomic transfer dừng và chờ lệnh StartHandoff từ host."
+          }
+        },
+        {
+          "id": "AWAITING TRANSFER PARTNER",
+          "name": {
+            "en": "Awaiting transfer partner",
+            "vi": "Chờ đối tác chuyển giao"
+          },
+          "desc": {
+            "en": "Committed; waits for the partner (see Figure 10).",
+            "vi": "Đã cam kết; chờ đối tác (xem Hình 10)."
+          }
+        },
+        {
+          "id": "TRANSFERRING",
+          "name": {
+            "en": "Transferring",
+            "vi": "Đang chuyển giao"
+          },
+          "desc": {
+            "en": "The physical handoff is in progress.",
+            "vi": "Việc chuyển giao vật lý đang diễn ra."
+          }
+        },
+        {
+          "id": "HANDOFF",
+          "name": {
+            "en": "Handoff (SETUP-free)",
+            "vi": "Handoff"
+          },
+          "desc": {
+            "en": "Groups awaiting and transferring in one block.",
+            "vi": "Gom chờ và chuyển giao thành một khối."
+          }
+        },
+        {
+          "id": "ATOMIC TRANSFER COMPLETE",
+          "name": {
+            "en": "Atomic transfer complete",
+            "vi": "Atomic transfer hoàn tất"
+          },
+          "desc": {
+            "en": "Ends normally or abnormally; port resources are released.",
+            "vi": "Kết thúc bình thường hoặc bất thường; tài nguyên cổng được giải phóng."
+          }
+        },
+        {
+          "id": "PAUSE",
+          "name": {
+            "en": "PAUSE (AND substate)",
+            "vi": "PAUSE (trạng thái con AND)"
+          },
+          "desc": {
+            "en": "NOT PAUSED, PAUSING, PAUSED.",
+            "vi": "NOT PAUSED, PAUSING, PAUSED."
+          }
+        },
+        {
+          "id": "ABORT",
+          "name": {
+            "en": "ABORT (AND substate)",
+            "vi": "ABORT (trạng thái con AND)"
+          },
+          "desc": {
+            "en": "NOT ABORTING, ABORTING.",
+            "vi": "NOT ABORTING, ABORTING."
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "n": 2,
+          "from": {
+            "en": "ATOMIC TRANSFER QUEUED",
+            "vi": "ATOMIC TRANSFER QUEUED"
+          },
+          "trigger": {
+            "en": "The parent job selects this atomic transfer for a port.",
+            "vi": "Job cha chọn atomic transfer này cho cổng."
+          },
+          "to": {
+            "en": "SETUP",
+            "vi": "SETUP"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 3,
+          "from": {
+            "en": "SETUP",
+            "vi": "SETUP"
+          },
+          "trigger": {
+            "en": "Preparation is complete and TRAutoStart is TRUE.",
+            "vi": "Chuẩn bị xong và TRAutoStart = TRUE."
+          },
+          "to": {
+            "en": "AWAITING TRANSFER PARTNER",
+            "vi": "AWAITING TRANSFER PARTNER"
+          },
+          "action": {
+            "en": "'Committed to Transfer' event.",
+            "vi": "Xảy ra sự kiện 'Committed to Transfer'."
+          }
+        },
+        {
+          "n": 4,
+          "from": {
+            "en": "AWAITING TRANSFER PARTNER",
+            "vi": "AWAITING TRANSFER PARTNER"
+          },
+          "trigger": {
+            "en": "The transfer partner is ready.",
+            "vi": "Đối tác đã sẵn sàng."
+          },
+          "to": {
+            "en": "TRANSFERRING",
+            "vi": "TRANSFERRING"
+          },
+          "action": {
+            "en": "'Atomic Transfer Started' event.",
+            "vi": "Xảy ra sự kiện 'Atomic Transfer Started'."
+          }
+        },
+        {
+          "n": 5,
+          "from": {
+            "en": "HANDOFF",
+            "vi": "HANDOFF"
+          },
+          "trigger": {
+            "en": "The atomic transfer is completed.",
+            "vi": "Atomic transfer hoàn tất."
+          },
+          "to": {
+            "en": "ATOMIC TRANSFER COMPLETE",
+            "vi": "ATOMIC TRANSFER COMPLETE"
+          },
+          "action": {
+            "en": "'Atomic Transfer Complete' event.",
+            "vi": "Xảy ra sự kiện 'Atomic Transfer Complete'."
+          }
+        },
+        {
+          "n": 6,
+          "from": {
+            "en": "ATOMIC TRANSFER COMPLETE",
+            "vi": "ATOMIC TRANSFER COMPLETE"
+          },
+          "trigger": {
+            "en": "The parent job is completed.",
+            "vi": "Job cha đã hoàn tất."
+          },
+          "to": {
+            "en": "TRANSFER JOB COMPLETE",
+            "vi": "TRANSFER JOB COMPLETE"
+          },
+          "action": {
+            "en": "The atomic transfer is deleted.",
+            "vi": "Atomic transfer bị xóa."
+          }
+        },
+        {
+          "n": 7,
+          "from": {
+            "en": "ABORTING",
+            "vi": "ABORTING"
+          },
+          "trigger": {
+            "en": "The abort process is complete.",
+            "vi": "Quá trình abort đã xong."
+          },
+          "to": {
+            "en": "ATOMIC TRANSFER COMPLETE",
+            "vi": "ATOMIC TRANSFER COMPLETE"
+          },
+          "action": {
+            "en": "'Atomic Transfer Complete' event, noting abnormal termination.",
+            "vi": "Xảy ra sự kiện 'Atomic Transfer Complete', ghi nhận kết thúc bất thường."
+          }
+        },
+        {
+          "n": 9,
+          "from": {
+            "en": "NOT PAUSED",
+            "vi": "NOT PAUSED"
+          },
+          "trigger": {
+            "en": "The job moves to PAUSING (transition 12 of Figure 9).",
+            "vi": "Job chuyển sang PAUSING (bước 12 của Hình 9)."
+          },
+          "to": {
+            "en": "PAUSING",
+            "vi": "PAUSING"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 10,
+          "from": {
+            "en": "PAUSING",
+            "vi": "PAUSING"
+          },
+          "trigger": {
+            "en": "All atomic transfer activity has ceased.",
+            "vi": "Mọi hoạt động của atomic transfer đã dừng."
+          },
+          "to": {
+            "en": "PAUSED",
+            "vi": "PAUSED"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 11,
+          "from": {
+            "en": "PAUSED",
+            "vi": "PAUSED"
+          },
+          "trigger": {
+            "en": "The host directs the atomic transfer to resume.",
+            "vi": "Host ra lệnh tiếp tục atomic transfer."
+          },
+          "to": {
+            "en": "NOT PAUSED",
+            "vi": "NOT PAUSED"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 13,
+          "from": {
+            "en": "NOT ABORTING",
+            "vi": "NOT ABORTING"
+          },
+          "trigger": {
+            "en": "The job transitions to ABORTING (transition 18 of Figure 9).",
+            "vi": "Job chuyển sang ABORTING (bước 18 của Hình 9)."
+          },
+          "to": {
+            "en": "ABORTING",
+            "vi": "ABORTING"
+          },
+          "action": {
+            "en": "Begin abort activities; may be host- or equipment-initiated.",
+            "vi": "Bắt đầu các việc abort; có thể do host hoặc thiết bị khởi tạo."
+          }
+        },
+        {
+          "n": 14,
+          "from": {
+            "en": "ATOMIC TRANSFER QUEUED",
+            "vi": "ATOMIC TRANSFER QUEUED"
+          },
+          "trigger": {
+            "en": "Abnormal transfer job termination.",
+            "vi": "Job kết thúc bất thường."
+          },
+          "to": {
+            "en": "ATOMIC TRANSFER COMPLETE",
+            "vi": "ATOMIC TRANSFER COMPLETE"
+          },
+          "action": {
+            "en": "None. May be caused by a transfer job abort or stop.",
+            "vi": "Không có. Có thể do job bị abort hoặc stop."
+          }
+        },
+        {
+          "n": 15,
+          "from": {
+            "en": "SETUP",
+            "vi": "SETUP"
+          },
+          "trigger": {
+            "en": "Preparation is complete and TRAutoStart is FALSE.",
+            "vi": "Chuẩn bị xong và TRAutoStart = FALSE."
+          },
+          "to": {
+            "en": "WAIT",
+            "vi": "WAIT"
+          },
+          "action": {
+            "en": "Wait for a host command.",
+            "vi": "Chờ lệnh từ host."
+          }
+        },
+        {
+          "n": 16,
+          "from": {
+            "en": "WAIT",
+            "vi": "WAIT"
+          },
+          "trigger": {
+            "en": "The StartHandoff command is received from the host.",
+            "vi": "Nhận lệnh StartHandoff từ host."
+          },
+          "to": {
+            "en": "AWAITING TRANSFER PARTNER",
+            "vi": "AWAITING TRANSFER PARTNER"
+          },
+          "action": {
+            "en": "'Committed to Transfer 2' event.",
+            "vi": "Xảy ra sự kiện 'Committed to Transfer 2'."
+          }
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "tab": "macro",
+      "title": {
+        "en": "Macro-level services (host and equipment)",
+        "vi": "Dịch vụ mức macro (host và thiết bị)"
+      },
+      "head": [
+        {
+          "en": "Service",
+          "vi": "Dịch vụ"
+        },
+        {
+          "en": "Initiated by",
+          "vi": "Khởi tạo bởi"
+        },
+        {
+          "en": "Confirmed",
+          "vi": "Có xác nhận"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "TRJobCreate",
+            "vi": "TRJobCreate"
+          },
+          {
+            "en": "Host",
+            "vi": "Host"
+          },
+          {
+            "en": "Yes",
+            "vi": "Yes"
+          },
+          {
+            "en": "Ask the equipment to perform a transfer job.",
+            "vi": "Yêu cầu thiết bị thực hiện một transfer job."
+          }
+        ],
+        [
+          {
+            "en": "TRJobCommand",
+            "vi": "TRJobCommand"
+          },
+          {
+            "en": "Host",
+            "vi": "Host"
+          },
+          {
+            "en": "Yes",
+            "vi": "Yes"
+          },
+          {
+            "en": "Command that affects a job (for example pause, stop, abort).",
+            "vi": "Lệnh tác động đến job (ví dụ pause, stop, abort)."
+          }
+        ],
+        [
+          {
+            "en": "GetAttribute",
+            "vi": "GetAttribute"
+          },
+          {
+            "en": "Host",
+            "vi": "Host"
+          },
+          {
+            "en": "Yes",
+            "vi": "Yes"
+          },
+          {
+            "en": "Ask for attributes of a job or atomic transfer. Not specific to material movement.",
+            "vi": "Hỏi thuộc tính của job hoặc atomic transfer. Không chỉ dành cho vận chuyển vật liệu."
+          }
+        ],
+        [
+          {
+            "en": "TRJobAlert",
+            "vi": "TRJobAlert"
+          },
+          {
+            "en": "Equipment",
+            "vi": "Thiết bị"
+          },
+          {
+            "en": "No",
+            "vi": "No"
+          },
+          {
+            "en": "Tell the host that a job started or completed.",
+            "vi": "Báo host biết job đã bắt đầu hoặc đã hoàn tất."
+          }
+        ],
+        [
+          {
+            "en": "TRJobEvent",
+            "vi": "TRJobEvent"
+          },
+          {
+            "en": "Equipment",
+            "vi": "Thiết bị"
+          },
+          {
+            "en": "No",
+            "vi": "No"
+          },
+          {
+            "en": "Tell the host that a transfer-related event happened.",
+            "vi": "Báo host biết một sự kiện liên quan đến chuyển đã xảy ra."
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "micro",
+      "title": {
+        "en": "Micro-level services (between partners)",
+        "vi": "Dịch vụ mức micro (giữa hai đối tác)"
+      },
+      "head": [
+        {
+          "en": "Service",
+          "vi": "Dịch vụ"
+        },
+        {
+          "en": "Sent by",
+          "vi": "Gửi bởi"
+        },
+        {
+          "en": "Confirmed",
+          "vi": "Có xác nhận"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "HOReady",
+            "vi": "HOReady"
+          },
+          {
+            "en": "Each partner",
+            "vi": "Mỗi đối tác"
+          },
+          {
+            "en": "No",
+            "vi": "No"
+          },
+          {
+            "en": "Declares readiness to begin the transfer.",
+            "vi": "Khai báo sẵn sàng bắt đầu chuyển."
+          }
+        ],
+        [
+          {
+            "en": "HOCommand",
+            "vi": "HOCommand"
+          },
+          {
+            "en": "Primary",
+            "vi": "Primary"
+          },
+          {
+            "en": "Yes",
+            "vi": "Yes"
+          },
+          {
+            "en": "Asks the secondary to perform one activity in the transfer envelope.",
+            "vi": "Yêu cầu secondary thực hiện một hoạt động trong vùng chuyển."
+          }
+        ],
+        [
+          {
+            "en": "HOVerify",
+            "vi": "HOVerify"
+          },
+          {
+            "en": "Primary",
+            "vi": "Primary"
+          },
+          {
+            "en": "Yes",
+            "vi": "Yes"
+          },
+          {
+            "en": "Says all activity should be complete; asks the secondary to confirm.",
+            "vi": "Báo mọi hoạt động đã xong; yêu cầu secondary xác nhận."
+          }
+        ],
+        [
+          {
+            "en": "HOCancelReady",
+            "vi": "HOCancelReady"
+          },
+          {
+            "en": "Either partner",
+            "vi": "Một trong hai đối tác"
+          },
+          {
+            "en": "Yes",
+            "vi": "Yes"
+          },
+          {
+            "en": "Withdraws an earlier HOReady.",
+            "vi": "Rút lại HOReady đã gửi trước đó."
+          }
+        ],
+        [
+          {
+            "en": "HOHalt",
+            "vi": "HOHalt"
+          },
+          {
+            "en": "Either partner",
+            "vi": "Một trong hai đối tác"
+          },
+          {
+            "en": "Yes",
+            "vi": "Yes"
+          },
+          {
+            "en": "Stops all action; ends the transfer and needs manual intervention.",
+            "vi": "Dừng mọi hoạt động; kết thúc chuyển và cần can thiệp thủ công."
+          }
+        ]
+      ]
+    }
+  ],
+  "capabilities": [],
+  "quiz": [
+    {
+      "q": {
+        "en": "What is the main difference between the macro and micro levels?",
+        "vi": "Khác biệt chính giữa mức macro và mức micro là gì?"
+      },
+      "options": {
+        "en": [
+          "Macro: host coordinates; micro: partners synchronize the physical handoff",
+          "Macro: robots move the material; micro: the host moves it",
+          "Macro is optional; micro is required for every transfer",
+          "There is no difference; both are the same message set"
+        ],
+        "vi": [
+          "Macro: host điều phối; micro: hai đối tác đồng bộ bàn giao vật lý",
+          "Macro: robot di chuyển vật liệu; micro: host di chuyển",
+          "Macro là tùy chọn; micro bắt buộc với mọi lần chuyển",
+          "Không có khác biệt; cả hai dùng cùng bộ message"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "The host decides what, where and when (macro). The two partners perform the physical handoff in a peer-to-peer way (micro).",
+        "vi": "Host quyết định cái gì, ở đâu và khi nào (macro). Hai đối tác thực hiện bàn giao vật lý theo kiểu ngang hàng (micro)."
+      }
+    },
+    {
+      "q": {
+        "en": "How many changes of ownership does one atomic transfer contain?",
+        "vi": "Một atomic transfer có bao nhiêu lần đổi quyền sở hữu?"
+      },
+      "options": {
+        "en": [
+          "Exactly one",
+          "Two, one for send and one for receive",
+          "As many as the transfer agent needs",
+          "None: ownership does not change"
+        ],
+        "vi": [
+          "Đúng một",
+          "Hai, một cho gửi và một cho nhận",
+          "Bao nhiêu tùy tác nhân vận chuyển cần",
+          "Không có: quyền sở hữu không đổi"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "An atomic transfer has one sender and one receiver, so only one change of ownership occurs.",
+        "vi": "Atomic transfer có một bên gửi và một bên nhận, nên chỉ có một lần đổi quyền sở hữu."
+      }
+    },
+    {
+      "q": {
+        "en": "When does the SETUP state move to AWAITING TRANSFER PARTNER?",
+        "vi": "Trạng thái SETUP chuyển sang AWAITING TRANSFER PARTNER khi nào?"
+      },
+      "options": {
+        "en": [
+          "When all preparation is complete (Committed To Transfer)",
+          "When the material has left the port",
+          "When the host sends Transfer Job Complete",
+          "As soon as the job is queued"
+        ],
+        "vi": [
+          "Khi mọi chuẩn bị đã xong (Committed To Transfer)",
+          "Khi vật liệu đã rời cổng",
+          "Khi host gửi Transfer Job Complete",
+          "Ngay khi job vào hàng đợi"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Setup completes, the equipment commits, and the Committed To Transfer event occurs.",
+        "vi": "Setup hoàn tất, thiết bị cam kết và xảy ra sự kiện Committed To Transfer."
+      }
+    },
+    {
+      "q": {
+        "en": "When can HOCancelReady be accepted?",
+        "vi": "Khi nào HOCancelReady được chấp nhận?"
+      },
+      "options": {
+        "en": [
+          "Unless the partner has already sent its own HOReady for that transfer",
+          "Only after the atomic transfer has completed",
+          "Only when the host sends HOHalt",
+          "Always, even after both partners sent HOReady"
+        ],
+        "vi": [
+          "Trừ khi đối tác đã gửi HOReady của chính nó cho lần chuyển đó",
+          "Chỉ sau khi atomic transfer hoàn tất",
+          "Chỉ khi host gửi HOHalt",
+          "Luôn luôn, kể cả khi cả hai đã gửi HOReady"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Once both partners have sent HOReady, the transfer has begun and cannot be cancelled.",
+        "vi": "Khi cả hai đã gửi HOReady, việc chuyển đã bắt đầu và không thể hủy."
+      }
+    },
+    {
+      "q": {
+        "en": "What is required after an HOHalt message?",
+        "vi": "Sau thông điệp HOHalt cần làm gì?"
+      },
+      "options": {
+        "en": [
+          "Manual intervention before the halted equipment can move again",
+          "An automatic restart after 10 seconds",
+          "Only a new Transfer Job Create",
+          "Nothing; it is a warning only"
+        ],
+        "vi": [
+          "Can thiệp thủ công trước khi thiết bị bị dừng có thể chuyển động lại",
+          "Tự khởi động lại sau 10 giây",
+          "Chỉ cần một Transfer Job Create mới",
+          "Không cần gì; đó chỉ là cảnh báo"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "HOHalt stops all movement and needs manual intervention before the halted partner resumes.",
+        "vi": "HOHalt dừng mọi chuyển động và cần can thiệp thủ công trước khi đối tác bị dừng hoạt động lại."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "Transfer object",
+        "vi": "Đối tượng chuyển giao"
+      },
+      "def": {
+        "en": "Anything moved by material movement: product, carriers, reticles, fixtures.",
+        "vi": "Bất cứ thứ gì được vận chuyển: sản phẩm, carrier, reticle, đồ gá."
+      }
+    },
+    {
+      "term": {
+        "en": "Transfer job",
+        "vi": "Transfer job"
+      },
+      "def": {
+        "en": "The host's objective: one atomic transfer or a compound of several, created and then removed.",
+        "vi": "Mục tiêu của host: một atomic transfer hoặc nhiều cái gộp lại; được tạo rồi xóa."
+      }
+    },
+    {
+      "term": {
+        "en": "Atomic transfer",
+        "vi": "Atomic transfer"
+      },
+      "def": {
+        "en": "One handoff between two partners with one change of ownership.",
+        "vi": "Một lần bàn giao giữa hai đối tác với đúng một lần đổi quyền sở hữu."
+      }
+    },
+    {
+      "term": {
+        "en": "Primary / secondary partner",
+        "vi": "Đối tác primary / secondary"
+      },
+      "def": {
+        "en": "Primary controls the micro-level transfer; secondary is passive or controlled by primary.",
+        "vi": "Primary điều khiển việc chuyển ở mức micro; secondary thụ động hoặc do primary điều khiển."
+      }
+    },
+    {
+      "term": {
+        "en": "HOReady",
+        "vi": "HOReady"
+      },
+      "def": {
+        "en": "Micro message: 'I am prepared for this atomic transfer'.",
+        "vi": "Thông điệp micro: 'tôi đã sẵn sàng cho atomic transfer này'."
+      }
+    },
+    {
+      "term": {
+        "en": "Restore",
+        "vi": "Restore"
+      },
+      "def": {
+        "en": "Returns port resources to the preferred idle condition after a transfer.",
+        "vi": "Đưa tài nguyên cổng về trạng thái nghỉ mong muốn sau khi chuyển."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e32-e30",
+      "name": {
+        "en": "SEMI E30 (GEM)",
+        "vi": "SEMI E30 (GEM)"
+      },
+      "desc": {
+        "en": "Material movement refers to E30 for the communications and control model.",
+        "vi": "Vận chuyển vật liệu tham chiếu E30 cho mô hình liên lạc và điều khiển."
+      }
+    },
+    {
+      "id": "related-e32-e39",
+      "name": {
+        "en": "SEMI E39 (Object Services)",
+        "vi": "SEMI E39 (Object Services)"
+      },
+      "desc": {
+        "en": "Defines GetAttr and the attribute tables. It replaces the GetAttribute message in later revisions.",
+        "vi": "Định nghĩa GetAttr và bảng thuộc tính. Thay thế thông điệp GetAttribute ở các bản sau."
+      }
+    },
+    {
+      "id": "related-e32-e23",
+      "name": {
+        "en": "SEMI E23 (Parallel I/O)",
+        "vi": "SEMI E23 (Parallel I/O)"
+      },
+      "desc": {
+        "en": "A cassette transfer parallel I/O interface that can be combined with the macro level.",
+        "vi": "Giao diện I/O song song cho cassette, có thể kết hợp với mức macro."
+      }
+    },
+    {
+      "id": "related-e32-e5",
+      "name": {
+        "en": "SEMI E5 (SECS-II)",
+        "vi": "SEMI E5 (SECS-II)"
+      },
+      "desc": {
+        "en": "Message formats used when MMM is mapped to SECS-II (see E32.1).",
+        "vi": "Định dạng message khi MMM được ánh xạ sang SECS-II (xem E32.1)."
+      }
+    }
+  ]
+}

@@ -1,0 +1,532 @@
+{
+  "_readme": "Nội dung SEMI E116.1 (ánh xạ SECS-II cho EPT). Tóm tắt giải thích để học, diễn đạt bằng lời riêng. Bảng ánh xạ lấy từ các bảng của chuẩn gốc; đối chiếu bản gốc trước khi triển khai. Chuẩn cha là E116 (parent = e116).",
+  "id": "e116-1",
+  "code": "SEMI E116.1",
+  "name": {
+    "en": "Equipment Performance Tracking · SECS-II",
+    "vi": "Theo dõi hiệu năng thiết bị · SECS-II"
+  },
+  "revision": "E116.1-0323 reapproved 0324 (source file SEMI-E116-01)",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. Check SEMI E116.1 before implementing.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Hãy kiểm tra SEMI E116.1 trước khi triển khai."
+  },
+  "tabs": [
+    "overview",
+    "attributes",
+    "mapping",
+    "dataitems",
+    "quiz"
+  ],
+  "overview": {
+    "en": "E116.1 maps every EPT transition to an S6 F11/F12 event report, and gives the SECS-II form of each tracker attribute and variable. The tracker objects are read with GetAttr, and the host can only change DisableEventOnTransition.",
+    "vi": "E116.1 ánh xạ mọi chuyển EPT thành event report S6 F11/F12, và cho dạng SECS-II của từng thuộc tính và biến tracker. Đọc đối tượng tracker bằng GetAttr, và host chỉ đổi được DisableEventOnTransition."
+  },
+  "analogy": {
+    "en": "E116 is the list of facts the equipment must report. E116.1 is the form and the wording each fact must follow on the wire.",
+    "vi": "E116 là danh sách các thông tin thiết bị phải báo. E116.1 là mẫu và cách diễn đạt mỗi thông tin phải theo trên đường truyền."
+  },
+  "lessons": [
+    {
+      "id": "e1161-purpose",
+      "title": {
+        "en": "1–3. Purpose, scope and references",
+        "vi": "1–3. Mục đích, phạm vi và tài liệu"
+      },
+      "body": {
+        "en": "<p>E116.1 maps the E116 EPT tracker objects, events and status variables onto SECS-II. It applies to all E116 implementations that use SECS-II (E5). Compliance needs both E116 and E5. Object access uses E39, and the tracker objects cannot be created or deleted by the host.</p>",
+        "vi": "<p>E116.1 ánh xạ các đối tượng tracker, sự kiện và biến trạng thái của E116 sang SECS-II. Áp dụng cho mọi triển khai E116 dùng SECS-II (E5). Tuân thủ cần cả E116 và E5. Truy cập đối tượng dùng E39, và host không tạo hay xóa được đối tượng tracker.</p>"
+      }
+    },
+    {
+      "id": "e1161-attrs",
+      "title": {
+        "en": "4. Tracker object SECS-II attributes",
+        "vi": "4. Thuộc tính SECS-II của đối tượng tracker"
+      },
+      "body": {
+        "en": "<p>The host reads every attribute with GetAttr, and writes only the read-write ones with SetAttr. The main forms are: state values (EPTState, PreviousEPTState) as U1 enumerations; EPTStateTime as U4 seconds; BlockedReason as U1 with codes 0 to 9; TaskType and PreviousTaskType as U1 with codes 0 to 6; Transition as U1 from 1 to 9; TrackerEventID as U4 or U8. DisableEventOnTransition is a list of U1 transition numbers from 1 to 9, in order, with no repeats.</p>",
+        "vi": "<p>Host đọc mọi thuộc tính bằng GetAttr, và chỉ ghi các thuộc tính đọc-ghi bằng SetAttr. Các dạng chính: giá trị trạng thái (EPTState, PreviousEPTState) là liệt kê U1; EPTStateTime là U4 theo giây; BlockedReason là U1 với mã 0 đến 9; TaskType và PreviousTaskType là U1 với mã 0 đến 6; Transition là U1 từ 1 đến 9; TrackerEventID là U4 hoặc U8. DisableEventOnTransition là danh sách số chuyển U1 từ 1 đến 9, theo thứ tự, không lặp.</p>"
+      }
+    },
+    {
+      "id": "e1161-events",
+      "title": {
+        "en": "5. Event mapping",
+        "vi": "5. Ánh xạ sự kiện"
+      },
+      "body": {
+        "en": "<p>Every EPT event uses S6 F11/F12 (Event Report send and acknowledge). The standard allows two implementations, and both can run at the same time. In the first, one collection event covers all equipment transitions and one covers each module. In the second, each transition has its own event: nine equipment transition events and nine module transition events shared by all modules. The host tells modules apart with EPTObjID or EPTElementName.</p>",
+        "vi": "<p>Mọi sự kiện EPT dùng S6 F11/F12 (gửi và xác nhận Event Report). Chuẩn cho phép hai cách triển khai, và có thể chạy đồng thời. Cách thứ nhất: một sự kiện thu thập cho mọi chuyển của thiết bị, và một sự kiện cho mỗi module. Cách thứ hai: mỗi chuyển có sự kiện riêng: chín sự kiện chuyển thiết bị và chín sự kiện chuyển module dùng chung cho mọi module. Host phân biệt module bằng EPTObjID hoặc EPTElementName.</p>"
+      }
+    },
+    {
+      "id": "e1161-vars",
+      "title": {
+        "en": "6. Variable mapping",
+        "vi": "6. Ánh xạ biến"
+      },
+      "body": {
+        "en": "<p>Each variable is a data variable (DV) for the event, or a status variable (SV) with an index. The variable is updated on each transition and is not affected by DisableEventOnTransition, which only controls reports. Text variables use 20 with A, and the timestamp of the transition is text in the E5 time format. Clock uses the CLOCK item.</p>",
+        "vi": "<p>Mỗi biến là biến dữ liệu (DV) cho sự kiện, hoặc biến trạng thái (SV) có chỉ số. Biến được cập nhật ở mỗi chuyển và không bị ảnh hưởng bởi DisableEventOnTransition, vốn chỉ điều khiển việc báo cáo. Biến văn bản dùng 20 với A, và dấu thời gian chuyển là văn bản theo định dạng thời gian E5. Clock dùng item CLOCK.</p>"
+      }
+    },
+    {
+      "id": "e1161-check",
+      "title": {
+        "en": "Practical checks",
+        "vi": "Kiểm tra thực tế"
+      },
+      "body": {
+        "en": "<ul><li>Check the enumerations: TaskType 6 is Waiting, and BlockedReason 7 to 9 are reserved, so do not send them.</li><li>Keep the status variable index in step with the module list: index 0 is the equipment, and index i matches the ith module.</li><li>Test DisableEventOnTransition by sending an empty list first, so you know the default state before you disable any transition.</li></ul>",
+        "vi": "<ul><li>Kiểm tra enumeration: TaskType 6 là Waiting, và BlockedReason 7 đến 9 là dự trữ, không gửi các giá trị này.</li><li>Giữ chỉ số biến trạng thái khớp với danh sách module: chỉ số 0 là thiết bị, chỉ số i khớp module thứ i.</li><li>Kiểm tra DisableEventOnTransition bằng cách gửi danh sách rỗng trước, để biết trạng thái mặc định trước khi tắt chuyển nào.</li></ul>"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "tab": "attributes",
+      "title": {
+        "en": "EPTTracker SECS-II attributes (Table 1, summary)",
+        "vi": "Thuộc tính SECS-II EPTTracker (Bảng 1, tóm tắt)"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "SECS-II form",
+          "vi": "Dạng SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          "ObjType",
+          "20 (A[10]): 'EPTTracker'"
+        ],
+        [
+          "ObjID",
+          "20 (A[1..80]) OBJECTIDENTIFIER"
+        ],
+        [
+          "BlockedReason",
+          "51 (U1): 0 to 9"
+        ],
+        [
+          "BlockedReasonText",
+          "20 (A)"
+        ],
+        [
+          "EPTElementType",
+          "51 (U1): 0 Equipment, 1 Production module, 2 EFEM/Load port"
+        ],
+        [
+          "EPTState",
+          "51 (U1): 0 Idle, 1 Busy, 2 Blocked"
+        ],
+        [
+          "EPTStateTime",
+          "54 (U4)"
+        ],
+        [
+          "EPTElementName",
+          "20 (A)"
+        ],
+        [
+          "PreviousEPTState",
+          "51 (U1): 0 Idle, 1 Busy, 2 Blocked, 3 No State"
+        ],
+        [
+          "PreviousTaskName",
+          "20 (A[0..80])"
+        ],
+        [
+          "PreviousTaskType",
+          "51 (U1): 0 to 6"
+        ],
+        [
+          "TaskName",
+          "20 (A[0..80])"
+        ],
+        [
+          "TaskType",
+          "51 (U1): 0 to 6"
+        ],
+        [
+          "TransitionTimestamp",
+          "20: timestamp in E5 format"
+        ],
+        [
+          "Transition",
+          "51 (U1): 1 to 9"
+        ],
+        [
+          "TrackerEventID",
+          "54 (U4) or 50 (U8)"
+        ],
+        [
+          "DisableEventOnTransition",
+          "L,n of 51 (U1), each 1 to 9"
+        ]
+      ]
+    },
+    {
+      "tab": "mapping",
+      "title": {
+        "en": "Event to SECS-II message (Table 2, summary)",
+        "vi": "Sự kiện sang message SECS-II (Bảng 2, tóm tắt)"
+      },
+      "head": [
+        {
+          "en": "Event",
+          "vi": "Sự kiện"
+        },
+        {
+          "en": "Stream, function",
+          "vi": "Stream, function"
+        },
+        {
+          "en": "SECS-II message",
+          "vi": "Message SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          "EPTStateChangeEvent i",
+          "S6, F11/F12",
+          {
+            "en": "Event Report send / acknowledge",
+            "vi": "Event Report gửi / xác nhận"
+          }
+        ],
+        [
+          {
+            "en": "EPTEquipmentTransition 1 to 9",
+            "vi": "EPTEquipmentTransition 1 đến 9"
+          },
+          "S6, F11/F12",
+          {
+            "en": "Event Report send / acknowledge",
+            "vi": "Event Report gửi / xác nhận"
+          }
+        ],
+        [
+          {
+            "en": "EPTModuleTransition 1 to 9",
+            "vi": "EPTModuleTransition 1 đến 9"
+          },
+          "S6, F11/F12",
+          {
+            "en": "Event Report send / acknowledge",
+            "vi": "Event Report gửi / xác nhận"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "dataitems",
+      "title": {
+        "en": "Variable items (Table 3, summary)",
+        "vi": "Item biến (Bảng 3, tóm tắt)"
+      },
+      "head": [
+        {
+          "en": "Variable",
+          "vi": "Biến"
+        },
+        {
+          "en": "Class",
+          "vi": "Lớp"
+        },
+        {
+          "en": "Format",
+          "vi": "Định dạng"
+        }
+      ],
+      "rows": [
+        [
+          "EPTObjID / EPTObjID_i",
+          "DV / SV",
+          "20 (A[1..80])"
+        ],
+        [
+          "EPTElementName / _i",
+          "DV / SV",
+          "20 (A[1..80])"
+        ],
+        [
+          "EPTElementType / _i",
+          "DV / SV",
+          "51 (U1)"
+        ],
+        [
+          "EPTState / _i",
+          "DV / SV",
+          "51 (U1)"
+        ],
+        [
+          "PreviousEPTState / _i",
+          "DV / SV",
+          "51 (U1)"
+        ],
+        [
+          "EPTStateTime / _i",
+          "DV / SV",
+          "54 (U4)"
+        ],
+        [
+          "TaskName / _i",
+          "DV / SV",
+          "20 (A[0..80])"
+        ],
+        [
+          "TaskType / _i",
+          "DV / SV",
+          "51 (U1)"
+        ],
+        [
+          "PreviousTaskName / _i",
+          "DV / SV",
+          "20 (A[0..80])"
+        ],
+        [
+          "PreviousTaskType / _i",
+          "DV / SV",
+          "51 (U1)"
+        ],
+        [
+          "BlockedReason / _i",
+          "DV / SV",
+          "51 (U1)"
+        ],
+        [
+          "BlockedReasonText / _i",
+          "DV / SV",
+          "20 (A[0..80])"
+        ],
+        [
+          "TransitionTimestamp_i",
+          "SV",
+          "20 (A)"
+        ],
+        [
+          "Transition_i",
+          "SV",
+          "51 (U1)"
+        ],
+        [
+          "TrackerEventID_i",
+          "SV",
+          "54 (U4) or 50 (U8)"
+        ],
+        [
+          "NumberOfEPTModules",
+          "SV",
+          "54 (U4)"
+        ]
+      ]
+    },
+    {
+      "tab": "dataitems",
+      "title": {
+        "en": "Additional item (Table 4)",
+        "vi": "Item bổ sung (Bảng 4)"
+      },
+      "head": [
+        {
+          "en": "Variable",
+          "vi": "Biến"
+        },
+        {
+          "en": "SECS-II item",
+          "vi": "Item SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          "Clock",
+          "CLOCK"
+        ]
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": {
+        "en": "Which SECS-II message carries every EPT event?",
+        "vi": "Message SECS-II nào mang mọi sự kiện EPT?"
+      },
+      "options": {
+        "en": [
+          "S14, F9/F10",
+          "S6, F11/F12",
+          "S16, F27/F28",
+          "S1, F3/F4"
+        ],
+        "vi": [
+          "S14, F9/F10",
+          "S6, F11/F12",
+          "S16, F27/F28",
+          "S1, F3/F4"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "All EPT events, including the transition-specific ones, use the Event Report, S6 F11 and its reply F12.",
+        "vi": "Mọi sự kiện EPT, kể cả sự kiện theo chuyển, dùng Event Report, S6 F11 và phản hồi F12."
+      }
+    },
+    {
+      "q": {
+        "en": "What is the SECS-II format of BlockedReason?",
+        "vi": "Định dạng SECS-II của BlockedReason là gì?"
+      },
+      "options": {
+        "en": [
+          "20 (A)",
+          "51 (U1)",
+          "54 (U4)",
+          "11 (BOOLEAN)"
+        ],
+        "vi": [
+          "20 (A)",
+          "51 (U1)",
+          "54 (U4)",
+          "11 (BOOLEAN)"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "BlockedReason is an enumeration sent as U1, with codes 0 to 9.",
+        "vi": "BlockedReason là liệt kê gửi dưới dạng U1, với mã 0 đến 9."
+      }
+    },
+    {
+      "q": {
+        "en": "Which index refers to the equipment in the status variables?",
+        "vi": "Chỉ số nào chỉ thiết bị trong biến trạng thái?"
+      },
+      "options": {
+        "en": [
+          "1",
+          "0",
+          "9",
+          "The last one"
+        ],
+        "vi": [
+          "1",
+          "0",
+          "9",
+          "Cái cuối cùng"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "Index 0 is the equipment, and index i from 1 is the ith module.",
+        "vi": "Chỉ số 0 là thiết bị, chỉ số i từ 1 là module thứ i."
+      }
+    },
+    {
+      "q": {
+        "en": "What does the host send to turn off reports for transitions 1 and 4?",
+        "vi": "Host gửi gì để tắt báo cáo cho chuyển 1 và 4?"
+      },
+      "options": {
+        "en": [
+          "SetAttr DisableEventOnTransition = {1,4}",
+          "GetAttr EPTState",
+          "CreateObject EPTTracker",
+          "S6 F12"
+        ],
+        "vi": [
+          "SetAttr DisableEventOnTransition = {1,4}",
+          "GetAttr EPTState",
+          "CreateObject EPTTracker",
+          "S6 F12"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "DisableEventOnTransition is the only read-write attribute, set with SetAttr to a list of transition numbers.",
+        "vi": "DisableEventOnTransition là thuộc tính đọc-ghi duy nhất, đặt bằng SetAttr với danh sách số chuyển."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "S6 F11/F12",
+        "vi": "S6 F11/F12"
+      },
+      "def": {
+        "en": "Event Report send and acknowledge, used for every EPT event.",
+        "vi": "Gửi và xác nhận Event Report, dùng cho mọi sự kiện EPT."
+      }
+    },
+    {
+      "term": {
+        "en": "DV / SV",
+        "vi": "DV / SV"
+      },
+      "def": {
+        "en": "Data variable in an event, and status variable with an index.",
+        "vi": "Biến dữ liệu trong sự kiện, và biến trạng thái có chỉ số."
+      }
+    },
+    {
+      "term": {
+        "en": "EPTObjID",
+        "vi": "EPTObjID"
+      },
+      "def": {
+        "en": "Identifies which tracker, equipment or module, sent an event.",
+        "vi": "Xác định tracker nào (thiết bị hay module) đã gửi sự kiện."
+      }
+    },
+    {
+      "term": {
+        "en": "DisableEventOnTransition",
+        "vi": "DisableEventOnTransition"
+      },
+      "def": {
+        "en": "The only writable tracker attribute: a list of transitions to silence.",
+        "vi": "Thuộc tính tracker duy nhất có thể ghi: danh sách chuyển cần tắt."
+      }
+    },
+    {
+      "term": {
+        "en": "CLOCK",
+        "vi": "CLOCK"
+      },
+      "def": {
+        "en": "The E5 item carrying the time of the transition.",
+        "vi": "Item E5 mang thời điểm của chuyển."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e1161-e116",
+      "name": {
+        "en": "SEMI E116 (Equipment Performance Tracking)",
+        "vi": "SEMI E116 (Theo dõi hiệu năng thiết bị)"
+      },
+      "desc": {
+        "en": "The state model, tracker objects and events this standard maps.",
+        "vi": "Mô hình trạng thái, đối tượng tracker và sự kiện mà chuẩn này ánh xạ."
+      }
+    },
+    {
+      "id": "related-e1161-e5",
+      "name": {
+        "en": "SEMI E5 (SECS-II)",
+        "vi": "SEMI E5 (SECS-II)"
+      },
+      "desc": {
+        "en": "The message format for every item in this mapping.",
+        "vi": "Định dạng message cho mọi item trong ánh xạ này."
+      }
+    }
+  ]
+}

@@ -95,6 +95,46 @@
       svcmap: { en: "Services → SECS-II", vi: "Dịch vụ → SECS-II" },
       paramsmap: { en: "Parameters → data items", vi: "Tham số → data item" },
       cevents: { en: "Collection events", vi: "Collection event" },
+      scope: { en: "Scope", vi: "Phạm vi" },
+      design: { en: "Design & element types", vi: "Thiết kế & loại element" },
+      conformance: { en: "Conformance", vi: "Tuân thủ" },
+      tags: { en: "Tag library", vi: "Tag library" },
+      example: { en: "Example graph", vi: "Đồ thị ví dụ" },
+      schema: { en: "Schema", vi: "Schema" },
+      concepts: { en: "Concepts", vi: "Khái niệm" },
+      exm: { en: "Core vocabulary", vi: "Thuật ngữ cốt lõi" },
+      behav: { en: "Behavior", vi: "Hành vi" },
+      xstate: { en: "State model", vi: "Mô hình trạng thái" },
+      xobj: { en: "Object attributes", vi: "Thuộc tính đối tượng" },
+      xmsg: { en: "Messages", vi: "Thông điệp" },
+      xdetail: { en: "Parameters", vi: "Tham số" },
+      xfund: { en: "Compliance levels", vi: "Mức tuân thủ" },
+      e41msg: { en: "Message mapping", vi: "Ánh xạ thông điệp" },
+      e41data: { en: "Data items", vi: "Data item" },
+      e41impl: { en: "Object access", vi: "Truy cập đối tượng" },
+      rtypes: { en: "Recipe types", vi: "Các loại recipe" },
+      identify: { en: "Identifiers", vi: "Định danh" },
+      advanced: { en: "Advanced capabilities", vi: "Khả năng nâng cao" },
+      rns: { en: "Namespace", vi: "Namespace" },
+      drns: { en: "Distributed namespace", vi: "Namespace phân tán" },
+      exec: { en: "Recipe executor", vi: "Recipe executor" },
+      fsm: { en: "Recipe state model", vi: "Mô hình trạng thái recipe" },
+      ops: { en: "Operations", vi: "Thao tác" },
+      nsops: { en: "Namespace operations", vi: "Thao tác namespace" },
+      exops: { en: "Executor operations", vi: "Thao tác executor" },
+      rmsvc: { en: "Message services", vi: "Dịch vụ thông điệp" },
+      rmcomp: { en: "Compliance areas", vi: "Lĩnh vực tuân thủ" },
+      e42map: { en: "Message mapping", vi: "Ánh xạ thông điệp" },
+      e42data: { en: "Data items", vi: "Data item" },
+      e42rules: { en: "Mapping rules", vi: "Quy tắc ánh xạ" },
+      material: { en: "Material state", vi: "Trạng thái vật liệu" },
+      svcgroups: { en: "Service groups", vi: "Nhóm dịch vụ" },
+      handoff: { en: "Handoff", vi: "Bàn giao" },
+      support: { en: "Exceptions, recipes, events", vi: "Ngoại lệ, recipe, sự kiện" },
+      gem: { en: "GEM & scenario", vi: "GEM & kịch bản" },
+      sessions: { en: "Sessions", vi: "Session" },
+      cfg: { en: "Configuration", vi: "Cấu hình" },
+      exvals: { en: "Example values", vi: "Giá trị ví dụ" },
       quiz: { en: "Quiz", vi: "Quiz" }
     },
     states: { en: "States", vi: "Các trạng thái" },
@@ -379,7 +419,7 @@
   // ---------- Overview (both standards) ----------
   function overviewHTML() {
     const family = data.id.split("-")[0];
-    const diagram = data.id === "e84" ? pioSVG() : data.id === "e40" ? e40OverviewSVG() : data.id === "e40-1" ? e401SVG() : data.id === "e90" ? e90OverviewSVG() : data.id === "e90-1" ? e901SVG() : data.id === "e94" ? e94ObjSVG() : data.id === "e94-1" ? e941SVG() : data.id === "e116" ? e116OverviewSVG() : data.id === "e116-1" ? e1161SVG() : family === "e30" ? gemSVG() : family === "e32" ? e32OverviewSVG() : family === "e37" ? hsmsSVG() : family === "e39" ? ossSVG() : systemSVG();
+    const diagram = data.id === "e84" ? pioSVG() : data.id === "e40" ? e40OverviewSVG() : data.id === "e40-1" ? e401SVG() : data.id === "e90" ? e90OverviewSVG() : data.id === "e90-1" ? e901SVG() : data.id === "e94" ? e94ObjSVG() : data.id === "e94-1" ? e941SVG() : data.id === "e116" ? e116OverviewSVG() : data.id === "e116-1" ? e1161SVG() : family === "e30" ? gemSVG() : family === "e32" ? e32OverviewSVG() : family === "e36" ? e36OverviewSVG() : data.id === "e38" ? e38OverviewSVG() : data.id === "e41" || data.id === "e41-1" ? e41OverviewSVG() : data.id === "e42" || data.id === "e42-1" ? e42OverviewSVG() : family === "e37" ? hsmsSVG() : family === "e39" ? ossSVG() : systemSVG();
     const analogy = `<div class="card callout"><span class="tag">${lang() === "vi" ? "Ví dụ dễ hiểu" : "Easy analogy"}</span><p>${L(data.analogy)}</p></div>`;
     const lessons = data.lessons.map((ls) => `
       <article class="card lesson"><h2>${L(ls.title)}</h2><div class="lesson-body">${L(ls.body)}</div></article>`).join("");
@@ -794,8 +834,9 @@
       const p2 = smRectPt(B, -dx, -dy);
       const s = [p1[0] + nx, p1[1] + ny];
       const e = [p2[0] + nx, p2[1] + ny];
-      const mx = (s[0] + e[0]) / 2;
-      const my = (s[1] + e[1]) / 2;
+      const ov = (layout.lbl || {})[`${a}>>${c}`];
+      const mx = ov ? ov[0] : (s[0] + e[0]) / 2;
+      const my = ov ? ov[1] : (s[1] + e[1]) / 2;
       const label = ns.join(", ");
       const w = Math.max(20, label.length * 6.4 + 10);
       edges += `<path d="M${s[0].toFixed(1)} ${s[1].toFixed(1)} L${e[0].toFixed(1)} ${e[1].toFixed(1)}" fill="none" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#semiArr)"/>
@@ -1074,6 +1115,414 @@
       <text x="320" y="190" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="700">${e32t("micro", "micro")}</text>
       <text x="320" y="246" text-anchor="middle" fill="#8aa0bf" font-size="11">${e32t("Summary drawing (not the standard's own figure).", "Hình tóm tắt (không phải hình gốc của tiêu chuẩn).")}</text>
     </svg>`;
+
+  // ---------- E36: equipment information tagging figures ----------
+  const e36OverviewSVG = () => `
+    <svg viewBox="0 0 740 120" role="img" aria-label="E36 markup flow">${ARROW}
+      <rect x="10" y="30" width="160" height="60" rx="8" fill="#16243d" stroke="#22d3ee"/>
+      <text x="90" y="56" text-anchor="middle" fill="#e6edf7" font-size="12">${e32t("Information", "Thông tin")}</text>
+      <text x="90" y="74" text-anchor="middle" fill="#8aa0bf" font-size="11">${e32t("manual, procedure, recipe", "sổ tay, quy trình, recipe")}</text>
+      <rect x="200" y="30" width="160" height="60" rx="8" fill="#16243d" stroke="#22d3ee"/>
+      <text x="280" y="56" text-anchor="middle" fill="#e6edf7" font-size="12">${e32t("Tags and metadata", "Thẻ và metadata")}</text>
+      <text x="280" y="74" text-anchor="middle" fill="#8aa0bf" font-size="11">${e32t("E36 + Tag Library (E36.1)", "E36 + Tag Library (E36.1)")}</text>
+      <rect x="390" y="30" width="160" height="60" rx="8" fill="#16243d" stroke="#22d3ee"/>
+      <text x="470" y="56" text-anchor="middle" fill="#e6edf7" font-size="12">${e32t("Valid XML / SGML", "XML / SGML hợp lệ")}</text>
+      <text x="470" y="74" text-anchor="middle" fill="#8aa0bf" font-size="11">${e32t("well-formed, DTD-checked", "well-formed, kiểm tra DTD")}</text>
+      <rect x="570" y="30" width="160" height="60" rx="8" fill="#16243d" stroke="#22d3ee"/>
+      <text x="650" y="56" text-anchor="middle" fill="#e6edf7" font-size="12">${e32t("Use", "Sử dụng")}</text>
+      <text x="650" y="74" text-anchor="middle" fill="#8aa0bf" font-size="11">${e32t("exchange, print, search", "trao đổi, in, tìm kiếm")}</text>
+      <path d="M170 60 L200 60" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#semiArr)"/>
+      <path d="M360 60 L390 60" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#semiArr)"/>
+      <path d="M550 60 L570 60" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#semiArr)"/>
+      <text x="370" y="112" text-anchor="middle" fill="#8aa0bf" font-size="11">${e32t("Summary drawing (not a figure of the standard).", "Hình tóm tắt (không phải hình gốc của tiêu chuẩn).")}</text>
+    </svg>`;
+  const E36_CLASSES = [
+    ["Configuration", "one unique piece of equipment", "một thiết bị duy nhất"],
+    ["Manual", "a document in a manual set", "một tài liệu trong bộ sổ tay"],
+    ["Recipe", "process, test or qualification set-up", "thiết lập quy trình, kiểm thử, đánh giá"],
+    ["Procedure", "a sequence of operations", "một chuỗi thao tác"],
+    ["Component", "a physical or logical part", "một bộ phận vật lý hoặc logic"],
+    ["Narrative", "free text and graphics", "văn bản và hình tự do"],
+    ["ErrorCode", "equipment error description", "mô tả lỗi thiết bị"],
+    ["Media", "a linked file with caption", "tệp liên kết kèm chú thích"],
+    ["SafetyItem", "safety information", "thông tin an toàn"],
+    ["Company", "legal entity that makes the equipment", "pháp nhân sản xuất thiết bị"],
+    ["Publisher", "business unit that owns the content", "đơn vị kinh doanh sở hữu nội dung"],
+  ];
+  const e36SchemaSVG = () => {
+    let s = `<rect x="20" y="108" width="160" height="44" rx="8" fill="#16243d" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="100" y="128" text-anchor="middle" fill="#e6edf7" font-size="13" font-weight="700">E36Item</text>
+      <text x="100" y="144" text-anchor="middle" fill="#8aa0bf" font-size="10">${e32t("root class", "lớp gốc")}</text>`;
+    E36_CLASSES.forEach((c, i) => {
+      const y = 8 + i * 24;
+      const cy = y + 10;
+      s += `<path d="M180 130 C205 130 205 ${cy} 230 ${cy}" fill="none" stroke="#8aa0bf" stroke-width="1.2"/>
+        <rect x="230" y="${y}" width="150" height="20" rx="5" fill="#16243d" stroke="#22d3ee"/>
+        <text x="305" y="${cy + 4}" text-anchor="middle" fill="#e6edf7" font-size="11" font-weight="600">${c[0]}</text>
+        <text x="396" y="${cy + 4}" fill="#8aa0bf" font-size="11">${e32t(c[1], c[2])}</text>`;
+    });
+    return `<svg viewBox="0 0 740 275" role="img" aria-label="E36Item class hierarchy">${ARROW}${s}
+      <text x="20" y="270" fill="#8aa0bf" font-size="11">${e32t("Summary drawing of the R2-1 schema: every tag inherits from E36Item.", "Hình tóm tắt schema R2-1: mọi thẻ kế thừa từ E36Item.")}</text></svg>`;
+  };
+  const E36_EXAMPLE = [
+    ["Component", "D7C2E128-A1F2-4FAC", ["dc:title = \"Cables\"", "partName = \"Pump control\""]],
+    ["Component", "C89722A8-2B03-4DDF", ["dc:title = \"Cables\"", "partName = \"Power Cable\""]],
+    ["Procedure", "CA46B949-B999-40B3", ["dc:title = \"How To Use This Manual\"", "procedureType = \"OperationProcedure\""]],
+    ["Recipe", "F9A6EB40-2DE4-4AF5", ["dc:title = \"Some Operation\"", "recipeType = \"ProcessRecipe\""]],
+    ["SafetyItem", "0566910F-2C23-443F", ["dc:title = \"Hazardous Material Detection\"", "releaseDate = \"4/29/2003\""]],
+  ];
+  const e36ExampleSVG = () => {
+    let s = "";
+    E36_EXAMPLE.forEach((r, i) => {
+      const y0 = 40 + i * 58;
+      const cy = y0 + 23;
+      s += `<rect x="10" y="${y0}" width="190" height="46" rx="8" fill="#16243d" stroke="#22d3ee"/>
+        <text x="105" y="${y0 + 19}" text-anchor="middle" fill="#e6edf7" font-size="12" font-weight="600">e36base:${r[0]}</text>
+        <text x="105" y="${y0 + 35}" text-anchor="middle" fill="#8aa0bf" font-size="10">${r[1]}…</text>
+        <rect x="330" y="${y0 + 2}" width="380" height="20" rx="4" fill="none" stroke="#8aa0bf"/>
+        <text x="340" y="${y0 + 16}" fill="#e6edf7" font-size="11">${r[2][0]}</text>
+        <rect x="330" y="${y0 + 24}" width="380" height="20" rx="4" fill="none" stroke="#8aa0bf"/>
+        <text x="340" y="${y0 + 38}" fill="#e6edf7" font-size="11">${r[2][1]}</text>
+        <path d="M200 ${cy - 8} L330 ${y0 + 12}" stroke="#fbbf24" stroke-width="1.4" marker-end="url(#semiArr)"/>
+        <path d="M200 ${cy + 8} L330 ${y0 + 34}" stroke="#fbbf24" stroke-width="1.4" marker-end="url(#semiArr)"/>`;
+    });
+    return `<svg viewBox="0 0 740 335" role="img" aria-label="Identity and metadata example graph">${ARROW}
+      <text x="10" y="24" fill="#8aa0bf" font-size="11">${e32t("Subject (record)", "Chủ thể (bản ghi)")}</text>
+      <text x="330" y="24" fill="#8aa0bf" font-size="11">${e32t("Literal values (predicate = value)", "Giá trị chữ (vị từ = giá trị)")}</text>
+      ${s}
+      <text x="10" y="330" fill="#8aa0bf" font-size="11">${e32t("Summary drawing of Figure R1-1 (validation result) with the five sample records.", "Hình tóm tắt của Figure R1-1 (kết quả kiểm tra) với năm bản ghi mẫu.")}</text></svg>`;
+  };
+
+  // ---------- E38: cluster tool communications figures ----------
+  const e38Box = (x, y, w, h, t) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#16243d" stroke="#22d3ee"/><text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" fill="#e6edf7" font-size="12">${t}</text>`;
+  const e38Ell = (cx, cy, rx, ry, t) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#16243d" stroke="#fbbf24"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#e6edf7" font-size="12">${t}</text>`;
+  const e38Arr = (x1, y1, x2, y2, lbl, lx, ly) => `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="#fbbf24" stroke-width="1.4" marker-end="url(#semiArr)"/><text x="${lx}" y="${ly}" fill="#8aa0bf" font-size="10.5">${e32t(...lbl)}</text>`;
+  const e38OverviewSVG = () => `
+    <svg viewBox="0 0 720 130" role="img" aria-label="Cluster tool overview">${ARROW}
+      ${e38Box(10, 30, 150, 56, e32t("Factory", "Nhà máy"))}
+      ${e38Box(195, 30, 160, 56, e32t("Cassette module", "Cassette module"))}
+      ${e38Box(390, 30, 160, 56, e32t("Transport module", "Transport module"))}
+      ${e38Box(560, 30, 150, 56, e32t("Process modules", "Process module"))}
+      <path d="M160 58 L195 58" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#semiArr)"/>
+      <path d="M355 58 L390 58" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#semiArr)"/>
+      <path d="M550 58 L560 58" stroke="#fbbf24" stroke-width="1.6" marker-end="url(#semiArr)"/>
+      <text x="360" y="120" text-anchor="middle" fill="#8aa0bf" font-size="11">${e32t("Summary drawing (not a figure of the standard). The cluster controller supervises all modules over the services.", "Hình tóm tắt (không phải hình gốc của tiêu chuẩn). Cluster controller giám sát mọi module qua các dịch vụ.")}</text>
+    </svg>`;
+  const e38FigureSVG = () => `
+    <svg viewBox="0 0 720 420" role="img" aria-label="Cluster tool module illustration">${ARROW}
+      ${e38Ell(360, 50, 80, 28, "Material")}
+      ${e38Box(50, 110, 160, 50, "Material Movement")}
+      ${e38Box(510, 110, 160, 50, "Material Processing")}
+      ${e38Ell(360, 200, 85, 30, "Module Resources")}
+      ${e38Box(40, 300, 160, 44, "Exception Handling")}
+      ${e38Box(520, 300, 160, 44, "Recipe Management")}
+      ${e38Box(190, 362, 160, 40, "Event Reporting")}
+      ${e38Box(370, 362, 160, 40, "Object Services")}
+      ${e38Arr(130, 110, 290, 70, ["specifies movement of", "xác định chuyển động của"], 120, 90)}
+      ${e38Arr(590, 110, 430, 70, ["specifies processing of", "xác định xử lý của"], 470, 90)}
+      ${e38Arr(180, 160, 285, 192, ["specifies movement by", "xác định chuyển động bởi"], 110, 180)}
+      ${e38Arr(540, 160, 435, 192, ["specifies processing by", "xác định xử lý bởi"], 470, 180)}
+      ${e38Arr(120, 300, 280, 222, ["uses for exception report/recovery", "dùng cho báo cáo/khôi phục ngoại lệ"], 40, 270)}
+      ${e38Arr(600, 300, 470, 225, ["uses for process definition", "dùng để định nghĩa xử lý"], 540, 262)}
+      ${e38Arr(600, 160, 600, 300, ["refers to process specification", "tham chiếu đặc tả xử lý"], 606, 236)}
+      ${e38Arr(270, 362, 320, 230, ["provides reporting on", "cung cấp báo cáo về"], 215, 330)}
+      ${e38Arr(450, 362, 400, 230, ["provides access to", "cung cấp truy cập tới"], 430, 330)}
+    </svg>`;
+  const e38ModuleSVG = () => `
+    <svg viewBox="0 0 720 370" role="img" aria-label="Cluster tool module information model">${ARROW}
+      ${e38Box(280, 8, 160, 40, "Cluster Controller")}
+      ${e38Box(20, 90, 130, 36, "Cluster Tool")}
+      ${e38Box(230, 90, 130, 36, "Module")}
+      ${e38Box(460, 90, 130, 36, "Module Resource")}
+      ${e38Box(600, 90, 110, 36, "Material Location")}
+      ${e38Box(600, 170, 110, 36, "Material")}
+      ${e38Box(20, 220, 130, 36, "Transport Module")}
+      ${e38Box(230, 220, 130, 36, "Interface Flange")}
+      ${e38Box(430, 220, 130, 36, "Attached Module")}
+      ${e38Box(340, 320, 120, 36, "Process Module")}
+      ${e38Box(500, 320, 120, 36, "Cassette Module")}
+      ${e38Arr(280, 28, 150, 90, ["controlled by", "được điều khiển bởi"], 190, 52)}
+      ${e38Arr(360, 48, 525, 90, ["supervises", "giám sát"], 470, 60)}
+      <path d="M150 108 L230 108" stroke="#8aa0bf" stroke-width="1.2"/>
+      <text x="158" y="100" fill="#8aa0bf" font-size="10.5">${e32t("contains 3+", "chứa 3+")}</text>
+      <path d="M360 108 L460 108" stroke="#8aa0bf" stroke-width="1.2"/>
+      <text x="364" y="124" fill="#8aa0bf" font-size="10.5">${e32t("contains and coordinates 1+", "chứa và điều phối 1+")}</text>
+      <path d="M590 108 L600 108" stroke="#8aa0bf" stroke-width="1.2"/>
+      <path d="M655 126 L655 170" stroke="#8aa0bf" stroke-width="1.2"/>
+      <text x="662" y="152" fill="#8aa0bf" font-size="10.5">${e32t("occupied by", "bị chiếm bởi")}</text>
+      <path d="M270 126 L90 220" stroke="#8aa0bf" stroke-width="1.2"/>
+      <text x="140" y="180" fill="#8aa0bf" font-size="10.5">${e32t("may be a", "có thể là")}</text>
+      <path d="M150 238 L230 238" stroke="#8aa0bf" stroke-width="1.2"/>
+      <text x="152" y="232" fill="#8aa0bf" font-size="10.5">${e32t("contains 2+", "chứa 2+")}</text>
+      <path d="M360 238 L430 238" stroke="#8aa0bf" stroke-width="1.2"/>
+      <text x="364" y="232" fill="#8aa0bf" font-size="10.5">${e32t("attaches 1+", "gắn 1+")}</text>
+      <path d="M480 256 L400 320" stroke="#8aa0bf" stroke-width="1.2"/>
+      <path d="M495 256 L560 320" stroke="#8aa0bf" stroke-width="1.2"/>
+      <text x="420" y="300" fill="#8aa0bf" font-size="10.5">${e32t("may be a", "có thể là")}</text>
+      <text x="20" y="366" fill="#8aa0bf" font-size="11">${e32t("Summary drawing of Figure 5 (labels simplified; multiplicities as in the standard).", "Hình tóm tắt của Hình 5 (nhãn rút gọn; số lượng theo tiêu chuẩn).")}</text>
+    </svg>`;
+  const E38_MAT_LAYOUT = {
+    W: 760, H: 380, aria: "Cluster material state model",
+    nodes: {
+      "EXECUTING": [20, 40, 210, 240],
+      "ARRIVED INPUT CM": [60, 84, 150, 36],
+      "TRANSFERRING BETWEEN MODULES": [60, 160, 150, 44, "TRANSFERRING|BETWEEN MODULES"],
+      "ARRIVED OUTPUT CM": [60, 232, 150, 36],
+      "IN PM": [280, 40, 200, 240],
+      "ARRIVED INPUT PORT": [305, 84, 150, 36, "ARRIVED INPUT|PORT"],
+      "PROCESSING": [305, 160, 150, 36],
+      "READY OUTPUT PORT": [305, 232, 150, 36, "READY OUTPUT|PORT"],
+      "PROCESS": [500, 40, 240, 240],
+      "UNPROCESSED": [525, 84, 190, 34],
+      "IN PROCESS": [525, 160, 190, 34],
+      "PROCESSED": [525, 232, 190, 34],
+      "READY FOR PROCESSING IN CLUSTER": [20, 320, 190, 44, "READY FOR|PROCESSING IN CLUSTER"],
+      "PROCESSING IN CLUSTER COMPLETE": [300, 320, 200, 44, "PROCESSING IN|CLUSTER COMPLETE"],
+      "PROCESSING IN CLUSTER PARTIAL": [530, 320, 200, 44, "PROCESSING IN|CLUSTER PARTIAL"],
+    },
+    groups: ["EXECUTING", "IN PM", "PROCESS"],
+    aliases: {
+      "Ready for processing in cluster": "READY FOR PROCESSING IN CLUSTER",
+      "Arrived input CM": "ARRIVED INPUT CM",
+      "Transferring between modules": "TRANSFERRING BETWEEN MODULES",
+      "In PM: arrived input port": "ARRIVED INPUT PORT",
+      "In PM: processing": "PROCESSING",
+      "In PM: ready output port": "READY OUTPUT PORT",
+      "Unprocessed": "UNPROCESSED",
+      "In process": "IN PROCESS",
+      "Processed": "PROCESSED",
+      "Arrived output CM": "ARRIVED OUTPUT CM",
+      "Processing in cluster complete": "PROCESSING IN CLUSTER COMPLETE",
+    },
+  };
+  const e38SessionSVG = () => `
+    <svg viewBox="0 0 720 300" role="img" aria-label="Required HSMS sessions">${ARROW}
+      ${e38Box(280, 10, 160, 40, "Cluster Controller")}
+      ${e38Box(40, 120, 160, 40, "Cassette Module")}
+      ${e38Box(520, 120, 160, 40, "Process Module")}
+      ${e38Box(280, 230, 160, 40, "Transport Module")}
+      ${e38Arr(300, 50, 120, 120, ["object, material, exception, event", "object, vật liệu, ngoại lệ, sự kiện"], 110, 80)}
+      ${e38Arr(420, 50, 600, 120, ["object, processing, recipe, material, exception, event", "object, xử lý, recipe, vật liệu, ngoại lệ, sự kiện"], 480, 80)}
+      ${e38Arr(360, 50, 360, 230, ["object, material, exception, event", "object, vật liệu, ngoại lệ, sự kiện"], 370, 150)}
+      ${e38Arr(200, 140, 280, 240, ["object, material", "object, vật liệu"], 205, 205)}
+      ${e38Arr(520, 140, 440, 240, ["object, material", "object, vật liệu"], 470, 205)}
+      <text x="20" y="292" fill="#8aa0bf" font-size="11">${e32t("Summary drawing of Table 1. The arrow points from client to server; the client opens the connection.", "Hình tóm tắt của Bảng 1. Mũi tên trỏ từ client tới server; client mở kết nối.")}</text>
+    </svg>`;
+
+  // ---------- E41: exception management figures ----------
+  const e41OverviewSVG = () => `
+    <svg viewBox="0 0 720 210" role="img" aria-label="Exception management overview">${ARROW}
+      ${e38Box(30, 70, 200, 64, "EXCEPTION AGENT")}
+      ${e38Box(490, 70, 200, 64, "DECISION AUTHORITY")}
+      <path d="M230 92 L490 92" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#semiArr)"/>
+      <text x="360" y="84" text-anchor="middle" fill="#e6edf7" font-size="11">${e32t("EX POST, EX CLEARED (reports)", "EX POST, EX CLEARED (báo cáo)")}</text>
+      <path d="M490 122 L230 122" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#semiArr)"/>
+      <text x="360" y="150" text-anchor="middle" fill="#e6edf7" font-size="11">${e32t("EX RECOVER, EX RECOVERY ABORT (requests)", "EX RECOVER, EX RECOVERY ABORT (yêu cầu)")}</text>
+      <text x="30" y="200" fill="#8aa0bf" font-size="11">${e32t("Summary of the four message groups. Error conditions can use recovery; alarms only report.", "Tóm tắt bốn nhóm thông điệp. Error condition có thể khôi phục; alarm chỉ báo cáo.")}</text>
+    </svg>`;
+  const E41_SEQ_REPORT = {
+    W: 640, aria: "Exception reporting message flow",
+    parts: [{ id: "A", label: "EXCEPTION AGENT", x: 120 }, { id: "D", label: "DECISION AUTHORITY", x: 440 }],
+    steps: [
+      { note: e32t("Abnormal situation detected", "Phát hiện bất thường"), at: "A" },
+      { f: "A", t: "D", label: "EX POST" },
+      { note: e32t("Situation resolved", "Bất thường đã hết"), at: "A" },
+      { f: "A", t: "D", label: "EX CLEARED" },
+    ],
+  };
+  const E41_SEQ_RECOVERY = {
+    W: 640, aria: "Recovery action message flow",
+    parts: [{ id: "A", label: "EXCEPTION AGENT", x: 120 }, { id: "D", label: "DECISION AUTHORITY", x: 440 }],
+    steps: [
+      { f: "A", t: "D", label: "EX POST" },
+      { note: e32t("Choose a supplied action", "Chọn một hành động"), at: "D" },
+      { f: "D", t: "A", label: "EX RECOVER" },
+      { f: "A", t: "D", label: "EX RECOVER ACK" },
+      { note: e32t("Action runs to completion", "Hành động chạy đến khi xong"), at: "A" },
+      { f: "A", t: "D", label: "EX CLEARED" },
+      { f: "A", t: "D", label: "EX RECOVERY COMPLETE" },
+    ],
+  };
+  const E41_STATE_LAYOUT = {
+    W: 760, H: 340, aria: "Exception condition state model",
+    nodes: {
+      "CLEARED": [40, 157, 130, 36],
+      "SET": [220, 60, 260, 230],
+      "NOT POSTED": [250, 90, 130, 40],
+      "POSTED": [250, 200, 130, 40],
+      "NOTRECOVERING": [580, 70, 150, 36],
+      "RECOVERING": [525, 160, 120, 36],
+      "ABORTING-RECOVERY": [580, 250, 150, 36],
+    },
+    groups: ["SET"],
+    lbl: {
+      "CLEARED>>SET": [195, 160],
+      "SET>>CLEARED": [195, 196],
+      "NOT POSTED>>POSTED": [345, 165],
+      "POSTED>>NOT POSTED": [282, 165],
+      "NOTRECOVERING>>RECOVERING": [648, 122],
+      "RECOVERING>>NOTRECOVERING": [608, 150],
+    },
+    decor: [
+      { x: 10, y: 10, w: 740, h: 320, label: "EXSTATE" },
+      { x: 30, y: 40, w: 470, h: 280, label: "REPORTING" },
+      { x: 515, y: 40, w: 225, h: 280, label: "RECOVERY" },
+    ],
+  };
+  const e41FigSeq = (L) => seqSVG(L);
+  // ---------- E41: end ----------
+
+  // ---------- E42: recipe management figures ----------
+  const e42OverviewSVG = () => `
+    <svg viewBox="0 0 720 230" role="img" aria-label="Recipe management overview">${ARROW}
+      ${e38Box(265, 10, 190, 50, "NAMESPACE MANAGER")}
+      ${e38Box(20, 130, 200, 56, "RECIPE NAMESPACE")}
+      ${e38Box(500, 130, 200, 56, "RECIPE EXECUTOR")}
+      <path d="M300 60 L150 130" stroke="#8aa0bf" stroke-dasharray="4 4" fill="none"/>
+      <path d="M420 60 L560 130" stroke="#8aa0bf" stroke-dasharray="4 4" fill="none"/>
+      <path d="M220 150 L500 150" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#semiArr)"/>
+      <text x="360" y="143" text-anchor="middle" fill="#e6edf7" font-size="11">download</text>
+      <path d="M500 172 L220 172" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#semiArr)"/>
+      <text x="360" y="192" text-anchor="middle" fill="#e6edf7" font-size="11">upload</text>
+      <text x="20" y="222" fill="#8aa0bf" font-size="11">${e32t("Managed recipes sit in the namespace under the manager; execution recipes sit in the executor.", "Managed recipe nằm trong namespace dưới manager; execution recipe nằm trong executor.")}</text>
+    </svg>`;
+
+  const e42Area = (x, y, w, h, title, lines) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#16243d" stroke="#22d3ee"/>
+      <text x="${x + w / 2}" y="${y + 24}" text-anchor="middle" fill="#e6edf7" font-size="12" font-weight="600">${title}</text>
+      ${lines.map((ln, i) => `<text x="${x + w / 2}" y="${y + 50 + i * 16}" text-anchor="middle" fill="#8aa0bf" font-size="11">${ln}</text>`).join("")}`;
+
+  const e42FigRecipeTypes = () => `
+    <svg viewBox="0 0 720 240" role="img" aria-label="Recipe types">${ARROW}
+      <rect x="150" y="10" width="420" height="60" rx="10" fill="none" stroke="#8aa0bf" stroke-dasharray="5 4"/>
+      <text x="168" y="28" fill="#8aa0bf" font-size="11">${e32t("RECIPE (supertype, not implemented)", "RECIPE (siêu kiểu, không triển khai)")}</text>
+      <text x="360" y="54" text-anchor="middle" fill="#e6edf7" font-size="12">${e32t("body + common attributes", "phần thân + thuộc tính chung")}</text>
+      <path d="M250 70 L155 130 M470 70 L565 130" stroke="#8aa0bf" fill="none"/>
+      ${e38Box(40, 130, 230, 60, "MANAGED RECIPE")}
+      ${e38Box(450, 130, 230, 60, "EXECUTION RECIPE")}
+      <path d="M270 152 L450 152" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#semiArr)"/>
+      <text x="360" y="146" text-anchor="middle" fill="#e6edf7" font-size="11">download</text>
+      <path d="M450 176 L270 176" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#semiArr)"/>
+      <text x="360" y="198" text-anchor="middle" fill="#e6edf7" font-size="11">upload</text>
+      <text x="20" y="230" fill="#8aa0bf" font-size="11">${e32t("Managed: in a namespace (attributes, body, agent-specific datasets). Execution: in the executor (no agent-specific dataset).", "Managed: trong namespace (thuộc tính, phần thân, tập dữ liệu riêng cho agent). Execution: trong executor (không có tập dữ liệu riêng cho agent).")}</text>
+    </svg>`;
+
+  const e42FigClassTree = () => `
+    <svg viewBox="0 0 560 330" role="img" aria-label="Recipe classes for a furnace">${ARROW}
+      ${e38Box(40, 20, 170, 40, "PROCESS")}
+      ${e38Box(40, 95, 170, 40, "FURNACE")}
+      ${e38Box(40, 170, 170, 40, "DIFFUSION")}
+      ${e38Box(40, 245, 170, 40, "NORMAL CYCLE")}
+      ${e38Box(300, 245, 230, 40, "DryOx;4 (recipe)")}
+      ${e38Box(330, 20, 170, 40, "SERVICE")}
+      ${e38Box(330, 95, 170, 40, "CALIBRATION")}
+      ${e38Box(330, 170, 170, 40, "CLEANING")}
+      <path d="M125 60 L125 95 M125 135 L125 170 M125 210 L125 245 M210 265 L300 265 M415 60 L415 95 M415 135 L415 170" stroke="#8aa0bf" fill="none"/>
+      <text x="20" y="312" fill="#8aa0bf" font-size="11">${e32t("Identifier of DryOx;4: /PROCESS/FURNACE/DIFFUSION/NORMAL CYCLE/DryOx;4", "Định danh của DryOx;4: /PROCESS/FURNACE/DIFFUSION/NORMAL CYCLE/DryOx;4")}</text>
+      <text x="20" y="328" fill="#8aa0bf" font-size="11">${e32t("PROCESS and SERVICE are primary classes. CALIBRATION and CLEANING are typical SERVICE subclasses (illustrative).", "PROCESS và SERVICE là lớp chính. CALIBRATION và CLEANING là các lớp con SERVICE điển hình (minh họa).")}</text>
+    </svg>`;
+
+  const e42FigNamespace = () => `
+    <svg viewBox="0 0 720 330" role="img" aria-label="Recipe namespace model">${ARROW}
+      ${e38Box(250, 10, 220, 50, "RECIPE NAMESPACE MANAGER")}
+      <rect x="30" y="110" width="660" height="200" rx="12" fill="none" stroke="#8aa0bf" stroke-dasharray="5 4"/>
+      <text x="46" y="130" fill="#8aa0bf" font-size="11">${e32t("RECIPE NAMESPACE (passive)", "RECIPE NAMESPACE (thụ động)")}</text>
+      ${e38Box(60, 160, 230, 80, "RECIPE NAMESPACE SEGMENT")}
+      ${e38Box(430, 160, 230, 80, "RECIPE (managed)")}
+      <path d="M360 60 L360 110" stroke="#fbbf24" stroke-width="1.4" marker-end="url(#semiArr)"/>
+      <text x="372" y="90" fill="#e6edf7" font-size="11">${e32t("manages", "quản lý")}</text>
+      <path d="M300 60 L175 160" stroke="#8aa0bf" stroke-dasharray="4 4" fill="none"/>
+      <text x="200" y="122" fill="#8aa0bf" font-size="11">${e32t("supervises", "giám sát")}</text>
+      <path d="M290 200 L430 200" stroke="#fbbf24" stroke-width="1.4" marker-end="url(#semiArr)"/>
+      <text x="360" y="192" text-anchor="middle" fill="#e6edf7" font-size="11">0..*</text>
+      <text x="20" y="326" fill="#8aa0bf" font-size="11">${e32t("Identifiers are unique inside the namespace. The manager keeps integrity; the segment does the storage.", "Định danh là duy nhất bên trong namespace. Manager giữ tính toàn vẹn; segment thực hiện lưu trữ.")}</text>
+    </svg>`;
+
+  const e42FigSupervisor = () => `
+    <svg viewBox="0 0 720 280" role="img" aria-label="Namespace provided by supervisor">${ARROW}
+      ${e38Box(230, 10, 260, 60, "SUPERVISOR (centralized namespace)")}
+      ${e38Box(20, 150, 170, 60, "DISKLESS MODULE 1")}
+      ${e38Box(190, 150, 170, 60, "DISKLESS MODULE 2")}
+      ${e38Box(360, 150, 170, 60, "DISKLESS MODULE 3")}
+      ${e38Box(530, 150, 170, 60, "DISKLESS MODULE 4")}
+      <path d="M360 70 L105 150 M360 70 L275 150 M360 70 L445 150 M360 70 L615 150" stroke="#8aa0bf" fill="none"/>
+      <text x="20" y="252" fill="#8aa0bf" font-size="11">${e32t("Each module uses the supervisor's namespace; its recipe executor still runs the recipes.", "Mỗi module dùng namespace của supervisor; recipe executor của nó vẫn chạy recipe.")}</text>
+    </svg>`;
+
+  const e42FigDRNS = () => `
+    <svg viewBox="0 0 720 320" role="img" aria-label="Distributed recipe namespace model">${ARROW}
+      ${e38Box(240, 10, 240, 56, "DRNS MANAGER")}
+      ${e38Box(20, 120, 200, 56, "DRNS (namespace)")}
+      ${e38Box(500, 120, 200, 56, "DRNS RECORDER")}
+      ${e38Box(40, 230, 150, 60, "DRNS SEGMENT")}
+      ${e38Box(235, 230, 150, 60, "DRNS SEGMENT")}
+      ${e38Box(430, 230, 250, 60, "DRNS SEGMENT (master)")}
+      <path d="M280 66 L120 120 M440 66 L600 120 M320 66 L115 230 M320 66 L310 230 M320 66 L555 230" stroke="#8aa0bf" fill="none"/>
+      <text x="20" y="314" fill="#8aa0bf" font-size="11">${e32t("Segments attach to the manager. The recorder backs up the segment list and change requests in progress.", "Segment gắn vào manager. Recorder sao lưu danh sách segment và yêu cầu thay đổi đang xử lý.")}</text>
+    </svg>`;
+
+  const e42FigExecStorage = () => `
+    <svg viewBox="0 0 720 280" role="img" aria-label="Object model for recipe executor">${ARROW}
+      <rect x="20" y="15" width="680" height="250" rx="12" fill="none" stroke="#8aa0bf" stroke-dasharray="5 4"/>
+      <text x="36" y="36" fill="#8aa0bf" font-size="11">RECIPE EXECUTOR</text>
+      ${e42Area(50, 70, 190, 160, "VERIFICATION AREA", [e32t("Unverified downloads", "Bản download chưa verify"), e32t("Discard or move", "Hủy hoặc chuyển"), e32t("after the check", "sau khi kiểm tra")])}
+      ${e42Area(265, 70, 190, 160, "RECIPE EXECUTION", [e32t("Selected executable", "Bản thực thi đã chọn"), e32t("copy, fully protected", "được bảo vệ hoàn toàn"), e32t("for this cycle", "cho chu kỳ này")])}
+      ${e42Area(480, 70, 190, 160, "EXECUTION RECIPE", [e32t("Optional extra storage", "Lưu trữ thêm tùy chọn"), e32t("for recipes not selected", "cho recipe chưa chọn"), e32t("protected unless allowed", "được bảo vệ trừ khi cho phép")])}
+      <path d="M240 150 L265 150" stroke="#fbbf24" stroke-width="1.4" marker-end="url(#semiArr)"/>
+      <text x="252" y="142" text-anchor="middle" fill="#e6edf7" font-size="10">${e32t("select", "select")}</text>
+      <path d="M480 190 L455 190" stroke="#fbbf24" stroke-width="1.4" marker-end="url(#semiArr)"/>
+      <text x="467" y="182" text-anchor="middle" fill="#e6edf7" font-size="10">${e32t("select", "select")}</text>
+    </svg>`;
+
+  const e42FigFSM = () => {
+    const rows = [
+      ["VERIFICATION", "UNVERIFIED", "VERIFIED", "verify / update"],
+      ["APPROVAL", "UNAPPROVED", "APPROVED", "approve / unprotect"],
+      ["PROTECTION", "UNPROTECTED", "PROTECTED", "protect / unprotect"],
+      ["LINKAGE", "UNLINKED", "LINKED", "link / unlink"],
+      ["CERTIFICATION", "UNCERTIFIED", "CERTIFIED", "certify / de-certify"],
+    ];
+    const body = rows.map((r, i) => {
+      const y0 = 60 + i * 52;
+      return `<text x="40" y="${y0 + 20}" fill="#e6edf7" font-size="11" font-weight="600">${r[0]}</text>
+        <rect x="200" y="${y0}" width="170" height="30" rx="8" fill="#16243d" stroke="#22d3ee"/>
+        <text x="285" y="${y0 + 19}" text-anchor="middle" fill="#e6edf7" font-size="11">${r[1]}</text>
+        <rect x="450" y="${y0}" width="170" height="30" rx="8" fill="#16243d" stroke="#22d3ee"/>
+        <text x="535" y="${y0 + 19}" text-anchor="middle" fill="#e6edf7" font-size="11">${r[2]}</text>
+        <path d="M370 ${y0 + 12} L450 ${y0 + 12}" stroke="#fbbf24" stroke-width="1.3" marker-end="url(#semiArr)"/>
+        <path d="M450 ${y0 + 24} L370 ${y0 + 24}" stroke="#22d3ee" stroke-width="1.3" marker-end="url(#semiArr)"/>
+        <text x="410" y="${y0 + 42}" text-anchor="middle" fill="#8aa0bf" font-size="10">${r[3]}</text>`;
+    }).join("");
+    return `
+    <svg viewBox="0 0 720 350" role="img" aria-label="Recipe available state model">${ARROW}
+      <rect x="20" y="15" width="680" height="315" rx="12" fill="none" stroke="#8aa0bf" stroke-dasharray="5 4"/>
+      <text x="36" y="36" fill="#8aa0bf" font-size="11">${e32t("RECIPE AVAILABLE (AND-substates, all active at once)", "RECIPE AVAILABLE (các trạng thái con AND, hoạt động cùng lúc)")}</text>
+      ${body}
+      <text x="30" y="344" fill="#8aa0bf" font-size="11">${e32t("Creating a recipe starts every row in its first state. Yellow arrows go forward; blue arrows go back.", "Tạo recipe đưa mọi hàng về trạng thái đầu. Mũi tên vàng là chiều thuận; mũi tên xanh là chiều ngược.")}</text>
+    </svg>`;
+  };
+
+  const E42_VERIFY_SEQ = {
+    W: 720, aria: "Verify recipe scenario",
+    parts: [{ id: "U", label: "SERVICE USER", x: 110 }, { id: "M", label: "NAMESPACE MANAGER", x: 360 }, { id: "E", label: "RECIPE EXECUTOR", x: 610 }],
+    steps: [
+      { f: "U", t: "M", label: "RMNAction (verify)" },
+      { f: "M", t: "U", label: "intent to comply" },
+      { f: "M", t: "E", label: "verify request" },
+      { f: "E", t: "M", label: "result, refs, params" },
+      { f: "M", t: "U", label: "RMNComplete" },
+    ],
+  };
+  const E42_SELECT_SEQ = {
+    W: 660, aria: "RMESelect with RMEComplete notification",
+    parts: [{ id: "U", label: "SERVICE USER", x: 150 }, { id: "E", label: "RECIPE EXECUTOR", x: 500 }],
+    steps: [
+      { f: "U", t: "E", label: "RMESelect" },
+      { f: "E", t: "U", label: "intent to perform" },
+      { note: e32t("Validate the set; move to execution area", "Xác nhận cả tập; chuyển vào vùng thực thi"), at: "E" },
+      { f: "E", t: "U", label: "RMEComplete" },
+    ],
+  };
+  // ---------- E42: end ----------
 
   // ---------- E30: GEM capabilities ----------
   function capabilitiesHTML() {
@@ -1554,6 +2003,46 @@
 
   const RENDER = {
     overview: overviewHTML,
+    exm: () => tablesHTML("exm"),
+    behav: () => figBlock(1, "Exception Reporting Message Flow", "Luồng thông điệp báo cáo ngoại lệ", e41FigSeq(E41_SEQ_REPORT),
+      lang() === "vi" ? "EX POST báo cáo khi bất thường được phát hiện và được gửi lại khi thông tin thay đổi; EX CLEARED báo khi bất thường không còn. Hai thông điệp này không cần trả lời." : "EX POST reports when an abnormal situation is detected and is re-sent when its information changes; EX CLEARED reports when it is gone. Neither needs an answer.") +
+      figBlock(2, "Recovery Action Message Flow", "Luồng thông điệp hành động khôi phục", e41FigSeq(E41_SEQ_RECOVERY),
+      lang() === "vi" ? "Decision authority chọn một hành động trong danh sách EX POST. Agent nhận và chạy, rồi báo EX RECOVERY COMPLETE khi xong. Hoàn tất khôi phục không có nghĩa bất thường đã hết; chỉ EX CLEARED mới cho biết điều đó." : "The decision authority picks one action from the EX POST list. The agent accepts, runs it, and sends EX RECOVERY COMPLETE when done. Recovery complete does not mean the situation is resolved; only EX CLEARED says that."),
+    xstate: () => figBlock(3, "Exception Condition State Model", "Mô hình trạng thái exception condition",
+      smGraph(E41_STATE_LAYOUT, getModel("exstate")),
+      lang() === "vi" ? "Hình tóm tắt từ Bảng 1. Các chuyển vào (1, 2, 3, 5, 10) và vòng lặp POSTED→POSTED khi danh sách khôi phục đổi (7) không vẽ mũi tên; bảng chuyển đầy đủ nằm bên dưới." : "Summary drawing of Table 1. Entry transitions (1, 2, 3, 5, 10) and the POSTED self-loop for a changed recovery list (7) are not drawn as arrows; the full table follows below.") + stateModelHTML("exstate"),
+    xobj: () => tablesHTML("xobj"),
+    xmsg: () => tablesHTML("xmsg"),
+    xdetail: () => tablesHTML("xdetail"),
+    xfund: () => tablesHTML("xfund"),
+    e41msg: () => tablesHTML("e41msg"),
+    e41data: () => tablesHTML("e41data"),
+    e41impl: () => tablesHTML("e41impl"),
+    rtypes: () => figBlock("3.1", "Recipe Types", "Các loại recipe", e42FigRecipeTypes(),
+      lang() === "vi" ? "Recipe là siêu kiểu trừu tượng. Managed recipe nằm trong namespace; execution recipe nằm trong executor và không có tập dữ liệu riêng cho agent." : "The recipe supertype is abstract. Managed recipes live in a namespace; execution recipes live in the executor and have no agent-specific dataset.") + tablesHTML("rtypes"),
+    identify: () => figBlock("3.4", "Recipe Classes for a Furnace", "Lớp recipe của một lò", e42FigClassTree(),
+      lang() === "vi" ? "Hình minh họa cây lớp. Định danh đầy đủ đi từ lớp chính xuống lớp con rồi tới tên và phiên bản." : "Illustrative class tree. The full identifier runs from the primary class down through subclasses, then name and version.") + tablesHTML("identify"),
+    advanced: () => tablesHTML("advanced"),
+    rns: () => figBlock("4.1", "Recipe Namespace Model", "Mô hình recipe namespace", e42FigNamespace(),
+      lang() === "vi" ? "Manager là giao diện và người ra quyết định; segment là nơi lưu trữ thực tế; recipe là đối tượng được quản lý." : "The manager is the interface and decision maker; the segment is the real storage; recipes are the managed objects.") +
+      figBlock("4.3", "Namespace Provided by Supervisor", "Namespace do supervisor cung cấp", e42FigSupervisor(),
+      lang() === "vi" ? "Một supervisor cấp namespace tập trung cho bốn module không có đĩa; mỗi module vẫn chạy recipe bằng executor của mình." : "One supervisor provides a centralized namespace to four diskless modules; each module still runs recipes with its own executor.") + tablesHTML("rns"),
+    drns: () => figBlock("5.2", "Distributed Recipe Namespace Model", "Mô hình recipe namespace phân tán", e42FigDRNS(),
+      lang() === "vi" ? "DRNS manager điều khiển nhiều segment và một recorder. Master segment giữ bản đầy đủ; dedicated segment giữ tập dữ liệu của một agent." : "The DRNS manager controls several segments and a recorder. A master segment holds a full copy; dedicated segments hold one agent's dataset.") + tablesHTML("drns"),
+    exec: () => figBlock("6.3", "Object Model for Recipe Executor", "Mô hình đối tượng recipe executor", e42FigExecStorage(),
+      lang() === "vi" ? "Executor có vùng kiểm tra, vùng thực thi và lưu trữ tùy chọn. Recipe được chọn đi vào vùng thực thi và được bảo vệ hoàn toàn." : "The executor has a verification area, an execution area and optional storage. A selected recipe moves into the execution area and is fully protected.") + tablesHTML("exec"),
+    fsm: () => figBlock("8.7", "Recipe Available State Model", "Mô hình trạng thái recipe sẵn sàng", e42FigFSM(),
+      lang() === "vi" ? "Hình tóm tắt: năm trạng thái con hoạt động đồng thời như các thành phần AND. Bảng chuyển đầy đủ (Bảng 8.1) không được chép lại." : "Summary drawing: five substates run concurrently as AND components. The full transition table (Table 8.1) is not reproduced."),
+    ops: () => tablesHTML("ops"),
+    nsops: () => figBlock("9.2", "Verify Scenario", "Kịch bản kiểm tra recipe", seqSVG(E42_VERIFY_SEQ),
+      lang() === "vi" ? "Manager nhận RMNAction, báo đã nhận lệnh, nhờ executor kiểm tra, rồi gửi RMNComplete với kết quả." : "The manager receives RMNAction, signals intent, asks an executor to verify, then sends RMNComplete with the result.") + tablesHTML("nsops"),
+    exops: () => figBlock("11.2", "RMESelect with RMEComplete Notification", "RMESelect với thông báo RMEComplete", seqSVG(E42_SELECT_SEQ),
+      lang() === "vi" ? "Executor báo đã nhận yêu cầu chọn, xác nhận cả tập recipe rồi gửi đúng một thông báo RMEComplete khi xong." : "The executor signals intent, validates the recipe set, and sends exactly one RMEComplete when selection finishes.") + tablesHTML("exops"),
+    rmsvc: () => tablesHTML("rmsvc"),
+    rmcomp: () => tablesHTML("rmcomp"),
+    e42map: () => tablesHTML("e42map"),
+    e42data: () => tablesHTML("e42data"),
+    e42rules: () => tablesHTML("e42rules"),
     connection: () => stateModelHTML("connection"),
     procedures: capabilitiesHTML,
     oss: capabilitiesHTML,
@@ -1644,6 +2133,34 @@
     svcmap: () => tablesHTML("svcmap"),
     paramsmap: () => tablesHTML("paramsmap"),
     cevents: () => tablesHTML("cevents"),
+    scope: () => tablesHTML("scope"),
+    design: () => tablesHTML("design"),
+    conformance: () => tablesHTML("conformance"),
+    tags: () => tablesHTML("tags"),
+    example: () => figBlock(2, "Identity and Metadata Example Graph", "Đồ thị ví dụ nhận dạng và metadata",
+      e36ExampleSVG(),
+      e32t("Summary of Figure R1-1. Each subject is a record; each box is a literal value. Arrows show which predicate and value belong to each record.", "Tóm tắt Figure R1-1. Mỗi chủ thể là một bản ghi; mỗi hộp là giá trị chữ. Mũi tên cho biết vị từ và giá trị nào thuộc bản ghi nào.")),
+    concepts: () => figBlock(3, "Cluster Tool Module Illustration", "Minh họa module của cluster tool",
+      e38FigureSVG(),
+      e32t("Figure 3 of the standard: material, movement, processing and the module resources that carry them out, plus the support domains.", "Hình 3 của tiêu chuẩn: vật liệu, chuyển động, xử lý và các module resource thực hiện, cùng các miền hỗ trợ.")) +
+      figBlock(5, "Cluster Tool Module Information Model", "Mô hình thông tin module cluster tool",
+      e38ModuleSVG(),
+      e32t("Each cluster tool has at least one process module, transport module and cassette module. Modules contain module resources, which contain material locations.", "Mỗi cluster tool có ít nhất một process module, transport module và cassette module. Module chứa module resource, và module resource chứa material location.")) + tablesHTML("concepts"),
+    material: () => figBlock(19, "Cluster Material State Model", "Mô hình trạng thái vật liệu trong cluster",
+      smGraph(E38_MAT_LAYOUT, getModel("material")),
+      e32t("Summary drawing of Figure 19. Numbers are the transitions in Table 1. Figure 19 also shows a PARTIAL outcome that Table 1 does not define.", "Hình tóm tắt của Hình 19. Số là các chuyển trạng thái trong Bảng 1. Hình 19 cũng có kết quả PARTIAL mà Bảng 1 không định nghĩa.")) + stateModelHTML("material"),
+    svcgroups: () => tablesHTML("svcgroups"),
+    handoff: () => tablesHTML("handoff"),
+    support: () => tablesHTML("support"),
+    gem: () => tablesHTML("gem"),
+    sessions: () => figBlock(1, "Required HSMS Sessions", "Các session HSMS bắt buộc",
+      e38SessionSVG(),
+      e32t("Each arrow is one required session. The client connects in Active mode; the server waits in Passive mode.", "Mỗi mũi tên là một session bắt buộc. Client kết nối ở chế độ Active; server chờ ở chế độ Passive.")) + tablesHTML("sessions"),
+    cfg: () => tablesHTML("cfg"),
+    exvals: () => tablesHTML("exvals"),
+    schema: () => figBlock(1, "E36Item Class Hierarchy", "Cây lớp E36Item",
+      e36SchemaSVG(),
+      e32t("Each tag class is a subclass of E36Item. The class decides which metadata properties the tag may carry.", "Mỗi lớp thẻ là lớp con của E36Item. Lớp quyết định những thuộc tính metadata nào thẻ được mang.")),
     quiz: quizHTML
   };
 })();

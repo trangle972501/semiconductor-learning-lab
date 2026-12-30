@@ -1,0 +1,1465 @@
+{
+  "_readme": "Nội dung SEMI E38 (Cluster Tool Module Communications, CTMC). Tiêu chuẩn đã được rút năm 2007 (bản tạm thời). Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng. Hình 3, 5 và 19 là hình vẽ lại từ tiêu chuẩn, đánh số theo tiêu chuẩn gốc.",
+  "id": "e38",
+  "code": "E38",
+  "name": {
+    "en": "E38 · Cluster Tool Module Communications (CTMC)",
+    "vi": "E38 · Truyền thông module cluster tool (CTMC)"
+  },
+  "revision": {
+    "en": "E38-1296 (Withdrawn 0307). Companion: E38.1 (HSMS communications environment), also withdrawn.",
+    "vi": "E38-1296 (Đã rút 0307). Chuẩn con: E38.1 (môi trường truyền thông HSMS), cũng đã rút."
+  },
+  "verifyNote": {
+    "en": "Withdrawn in 2007. Written as a learning summary in our own words. Check the current cluster-tool standards before using any detail in a new design.",
+    "vi": "Đã rút năm 2007. Viết như bản tóm tắt để học, bằng lời riêng. Hãy kiểm tra các tiêu chuẩn cluster tool hiện hành trước khi dùng bất kỳ chi tiết nào trong thiết kế mới."
+  },
+  "tabs": [
+    "overview",
+    "scope",
+    "concepts",
+    "material",
+    "svcgroups",
+    "handoff",
+    "support",
+    "gem",
+    "quiz"
+  ],
+  "overview": {
+    "en": "A cluster tool joins process, transport and cassette modules into one isolated system. SEMI E38 defines the services those modules use to talk to each other and to a cluster controller, so modules from different suppliers can work together.",
+    "vi": "Cluster tool ghép các process, transport và cassette module thành một hệ thống cách ly. SEMI E38 định nghĩa các dịch vụ mà các module dùng để nói chuyện với nhau và với cluster controller, để các module từ nhiều nhà cung cấp làm việc được cùng nhau."
+  },
+  "analogy": {
+    "en": "A cluster tool is like a hotel kitchen with a head chef (the controller), several stations (process modules), a waiter who carries plates between them (transport module), and a hatch to the dining room (cassette module). E38 is the rulebook for hand-offs between stations, so any waiter can serve any station.",
+    "vi": "Cluster tool giống một bếp khách sạn có bếp trưởng (controller), nhiều bàn chế biến (process module), một người phục vụ mang đĩa giữa các bàn (transport module) và cửa ra phòng ăn (cassette module). E38 là bộ quy tắc bàn giao giữa các bàn, để người phục vụ nào cũng phục vụ được mọi bàn."
+  },
+  "lessons": [
+    {
+      "id": "e38-status",
+      "title": {
+        "en": "1. Status and purpose: a withdrawn provisional standard",
+        "vi": "1. Trạng thái và mục đích: tiêu chuẩn tạm thời đã rút"
+      },
+      "body": {
+        "en": "<p>SEMI E38 (CTMC) defines the communication services that let the <b>modules</b> of one cluster tool work together under automated control. The 1996 edition was <b>provisional</b>: parts of it depend on general services not yet standardized, so those sections were left out until they were balloted separately.</p><p>The standard was <b>balloted and approved for withdrawal in 2007</b>. Use it to understand the cluster architecture and why modules are modeled the way they are. Do not treat it as a current requirement for a new design without checking what replaced it.</p>",
+        "vi": "<p>SEMI E38 (CTMC) định nghĩa các dịch vụ truyền thông để các <b>module</b> của một cluster tool phối hợp với nhau dưới điều khiển tự động. Bản 1996 là bản <b>tạm thời (provisional)</b>: một phần phụ thuộc vào dịch vụ chung chưa được chuẩn hóa, nên các mục đó bị bỏ đi cho đến khi được bỏ phiếu riêng.</p><p>Tiêu chuẩn đã được <b>bỏ phiếu và phê duyệt rút năm 2007</b>. Hãy dùng nó để hiểu kiến trúc cluster và lý do các module được mô hình hóa như vậy. Không nên coi đây là yêu cầu hiện hành cho thiết kế mới nếu chưa kiểm tra tiêu chuẩn thay thế.</p>"
+      }
+    },
+    {
+      "id": "e38-scope",
+      "title": {
+        "en": "2. Scope: inside the cluster, not to the factory",
+        "vi": "2. Phạm vi: bên trong cluster, không phải với nhà máy"
+      },
+      "body": {
+        "en": "<p>E38 covers communication <b>with and among the modules</b> of one cluster tool. It does not model the cluster as a single equipment; the factory link is outside its scope and belongs to GEM (E30) and MMMS (E32). The cluster controller's own logic (scheduling, operator interface, recipe editing) is also outside scope, although the controller is modeled as the supervisor that uses the services.</p><p>The standard also places no restriction on where the control logic runs. Full compliance, however, means implementing the whole layered structure.</p>",
+        "vi": "<p>E38 bao phủ truyền thông <b>với và giữa các module</b> của một cluster tool. Nó không mô hình cluster như một thiết bị duy nhất; liên kết với nhà máy nằm ngoài phạm vi và thuộc GEM (E30) cùng MMMS (E32). Logic riêng của cluster controller (lập lịch, giao diện người vận hành, soạn thảo recipe) cũng ngoài phạm vi, dù controller được mô hình như bên giám sát dùng các dịch vụ.</p><p>Tiêu chuẩn cũng không quy định logic điều khiển chạy ở đâu. Tuy nhiên, tuân thủ đầy đủ nghĩa là triển khai toàn bộ cấu trúc nhiều lớp.</p>"
+      }
+    },
+    {
+      "id": "e38-terms",
+      "title": {
+        "en": "3. Key terms and data types",
+        "vi": "3. Thuật ngữ chính và kiểu dữ liệu"
+      },
+      "body": {
+        "en": "<p>The most important terms are: <b>cluster tool</b> (an integrated, isolated system of process, transport and cassette modules); <b>module</b> (an independently operable unit); <b>attached module</b> (a module that attaches to the transport module at an interface flange); <b>interface flange</b> and <b>isolation valve</b> (the boundary between a module and the transport module); <b>material location</b> and <b>material slot</b> (a place that holds one material, in a carrier); <b>atomic transfer</b> (one handoff of one material with one change of ownership); <b>transfer job</b>; <b>process job</b>; <b>module resource</b>; and <b>recipe</b>.</p><p>Data types used by the services are: positive integer, unsigned integer, integer, enumerated, boolean, text, formatted text, structure, list and ordered list.</p>",
+        "vi": "<p>Các thuật ngữ quan trọng nhất: <b>cluster tool</b> (hệ thống tích hợp, cách ly gồm process, transport và cassette module); <b>module</b> (đơn vị vận hành độc lập); <b>attached module</b> (module gắn vào transport module tại một interface flange); <b>interface flange</b> và <b>isolation valve</b> (ranh giới giữa module và transport module); <b>material location</b> và <b>material slot</b> (vị trí chứa một vật liệu, trong carrier); <b>atomic transfer</b> (một lần bàn giao một vật liệu với đúng một lần đổi quyền sở hữu); <b>transfer job</b>; <b>process job</b>; <b>module resource</b>; và <b>recipe</b>.</p><p>Các kiểu dữ liệu dùng trong dịch vụ: số nguyên dương, số nguyên không âm, số nguyên, enumerated, boolean, text, formatted text, structure, list và ordered list.</p>"
+      }
+    },
+    {
+      "id": "e38-modules",
+      "title": {
+        "en": "4. Three module types around one controller",
+        "vi": "4. Ba loại module quanh một controller"
+      },
+      "body": {
+        "en": "<p>A cluster tool has at least one of each module type, and each has one critical job:</p><ul><li><b>Process module (PM)</b> adds value to material: material enters through an interface flange, is transformed, and leaves through the same or another flange.</li><li><b>Transport module (TM)</b> moves material between attached modules with a robotic handler. It also manages the isolation valves so that one module's atmosphere does not contaminate another.</li><li><b>Cassette module (CM)</b> is the only gateway to the factory. It presents one material at a time to the transport module, whatever form the material arrived in.</li></ul><p>The <b>cluster controller</b> supervises the module resources through the standard services. It can be one platform, distributed, or built into a module. Figure 5 below shows these relationships.</p>",
+        "vi": "<p>Một cluster tool có ít nhất một module của mỗi loại, và mỗi loại có một nhiệm vụ then chốt:</p><ul><li><b>Process module (PM)</b> làm tăng giá trị vật liệu: vật liệu vào qua interface flange, được biến đổi, rồi ra qua cùng hoặc flange khác.</li><li><b>Transport module (TM)</b> chuyển vật liệu giữa các attached module bằng tay robot. Nó cũng quản lý các isolation valve để khí quyển của module này không làm nhiễm module khác.</li><li><b>Cassette module (CM)</b> là cửa duy nhất ra nhà máy. Nó chỉ đưa một vật liệu mỗi lần cho transport module, bất kể vật liệu đến ở dạng nào.</li></ul><p><b>Cluster controller</b> giám sát các module resource qua các dịch vụ chuẩn. Nó có thể là một nền tảng, phân tán, hoặc tích hợp vào module. Hình 5 bên dưới thể hiện các quan hệ này.</p>"
+      }
+    },
+    {
+      "id": "e38-material",
+      "title": {
+        "en": "5. Material and process job",
+        "vi": "5. Vật liệu và process job"
+      },
+      "body": {
+        "en": "<p>Material arrives from the factory either in a carrier (a cassette, or a batch boat in a batch process module) or as single material. Carriers hold an <b>ordered set of material slots</b>, and each slot holds one material. A single material can also be <b>assigned</b> to an empty slot before it arrives, so the controller knows where it will go.</p><p>The <b>process job</b> controls processing in one process module. It exists from just before the material arrives until just after it leaves, so pre-conditioning and post-conditioning can happen. A job may cover a group of materials only if the same processing applies to all of them, and processing starts and ends together. Starting, cancelling, stopping, aborting and pausing a process job are the high-level controls; the low-level control of the process module remains application-specific.</p>",
+        "vi": "<p>Vật liệu đến từ nhà máy hoặc trong carrier (cassette, hoặc boat ở module xử lý theo mẻ), hoặc là vật liệu đơn. Carrier chứa một <b>tập có thứ tự các material slot</b>, mỗi slot giữ một vật liệu. Một vật liệu đơn cũng có thể được <b>gán</b> vào một slot trống trước khi đến, để controller biết nó sẽ đi đâu.</p><p><b>Process job</b> điều khiển việc xử lý trong một process module. Job tồn tại từ ngay trước khi vật liệu đến đến ngay sau khi nó rời đi, để có thể tiền xử lý và hậu xử lý. Một job chỉ gom nhiều vật liệu khi mọi vật liệu cùng được xử lý giống nhau, và việc xử lý bắt đầu và kết thúc đồng thời. Bắt đầu, hủy, dừng, abort và tạm dừng process job là các điều khiển mức cao; điều khiển mức thấp của process module vẫn phụ thuộc ứng dụng.</p>"
+      }
+    },
+    {
+      "id": "e38-movement",
+      "title": {
+        "en": "6. Material movement: intratool, intertool and carrier mapping",
+        "vi": "6. Di chuyển vật liệu: trong cluster, với nhà máy và ánh xạ carrier"
+      },
+      "body": {
+        "en": "<p><b>Intratool transfer</b> moves material from one attached module to another through the transport module. The cluster controller creates one TM transfer job for the transport module and one AM transfer job for each attached module. The attached module is the <b>primary</b> partner: it asks for the handoff micro moves. The transport module is the <b>secondary</b> partner and does the physical moving with its end effector.</p><p><b>Intertool transfer</b> exchanges carriers or single material with the factory at the cassette module. The job is passive: the operator or another factory mechanism does the physical handoff, and the partner attributes are not significant until transfer is automated.</p><p><b>Carrier mapping</b> reports which slots hold material. A slot can be in one of five states: SlotUnknown, SlotEmpty, SlotOccupied, SlotActive (material is arriving or leaving) or SlotDisabled (no carrier).</p>",
+        "vi": "<p><b>Chuyển trong cluster</b> đưa vật liệu từ một attached module sang module khác qua transport module. Cluster controller tạo một TM transfer job cho transport module và một AM transfer job cho mỗi attached module. Attached module là đối tác <b>primary</b>: nó yêu cầu các micro move bàn giao. Transport module là đối tác <b>secondary</b> và thực hiện việc di chuyển vật lý bằng end effector.</p><p><b>Chuyển với nhà máy</b> trao đổi carrier hoặc vật liệu đơn với nhà máy tại cassette module. Job ở dạng thụ động: người vận hành hoặc cơ chế khác ngoài nhà máy thực hiện bàn giao vật lý, và các thuộc tính đối tác không có ý nghĩa cho đến khi chuyển được tự động hóa.</p><p><b>Ánh xạ carrier</b> báo slot nào có vật liệu. Một slot có một trong năm trạng thái: SlotUnknown, SlotEmpty, SlotOccupied, SlotActive (vật liệu đang đến hoặc rời đi) hoặc SlotDisabled (không có carrier).</p>"
+      }
+    },
+    {
+      "id": "e38-handoff",
+      "title": {
+        "en": "7. The handoff protocol in three phases",
+        "vi": "7. Giao thức bàn giao ba pha"
+      },
+      "body": {
+        "en": "<p>Every transfer between a transport module and an attached module runs in three phases:</p><ol><li><b>Synchronization</b>: each partner declares it is ready with <i>HOReady</i>. Only when both have it does the attached module direct the handoff. Either side can withdraw its ready declaration with <i>HOCancelReady</i>, but only while still synchronizing.</li><li><b>Physical handoff</b>: the attached module's port resource directs the move with <i>HOCommand</i>. The commands are Pick (remove material from the port), Place (put material into the port), Extend (reach to a fixed position) and Retract (withdraw). Pick and Place are not needed if the robot has no vertical motion.</li><li><b>Verification</b>: the attached module sends <i>HOVerify</i> to confirm the handoff happened. Only this completes the handoff, and the transport module decides how isolation is re-established.</li></ol><p><i>HOHalt</i> ceases all transfer activity at any moment and ends the handoff. The transport module must isolate its environment before opening to an attached module.</p>",
+        "vi": "<p>Mỗi lần chuyển giữa transport module và attached module chạy theo ba pha:</p><ol><li><b>Đồng bộ</b>: mỗi đối tác khai báo sẵn sàng bằng <i>HOReady</i>. Chỉ khi cả hai đã có, attached module mới chỉ đạo bàn giao. Bên nào cũng có thể rút khai báo sẵn sàng bằng <i>HOCancelReady</i>, nhưng chỉ khi vẫn đang đồng bộ.</li><li><b>Bàn giao vật lý</b>: port resource của attached module chỉ đạo việc di chuyển bằng <i>HOCommand</i>. Các lệnh là Pick (lấy vật liệu ra khỏi cổng), Place (đặt vật liệu vào cổng), Extend (vươn tới vị trí cố định) và Retract (rút về). Pick và Place không cần nếu robot không có chuyển động thẳng đứng.</li><li><b>Kiểm tra</b>: attached module gửi <i>HOVerify</i> để xác nhận bàn giao đã xảy ra. Chỉ bước này mới hoàn tất bàn giao, và transport module quyết định cách thiết lập lại cách ly.</li></ol><p><i>HOHalt</i> dừng mọi hoạt động chuyển ở bất kỳ thời điểm nào và kết thúc bàn giao. Transport module phải cách ly khí quyển của mình trước khi mở ra attached module.</p>"
+      }
+    },
+    {
+      "id": "e38-lifecycle",
+      "title": {
+        "en": "8. Material lifecycle state model",
+        "vi": "8. Mô hình trạng thái vòng đời vật liệu"
+      },
+      "body": {
+        "en": "<p>The <b>material</b> is the central object of the cluster, so its lifecycle gives the logic of the standard. Figure 19 shows the high-level behavior of one material inside the cluster. A material enters at the input cassette, is moved to a process module, is processed (its process sub-state moves from <i>unprocessed</i> to <i>in process</i> to <i>processed</i>), and may be moved to another module for the next step. When all steps are done, it returns to the output cassette and leaves. The table lists the 12 normal transitions. Other exception transitions are not detailed in this standard.</p><p>Note that a material may go back to the input cassette before processing starts, because it has not been physically changed.</p>",
+        "vi": "<p><b>Vật liệu</b> là đối tượng trung tâm của cluster, nên vòng đời của nó là xương sống của tiêu chuẩn. Hình 19 thể hiện hành vi mức cao của một vật liệu trong cluster. Vật liệu vào tại cassette đầu vào, được chuyển đến một process module, được xử lý (trạng thái xử lý đi từ <i>chưa xử lý</i> sang <i>đang xử lý</i> rồi <i>đã xử lý</i>), và có thể được chuyển đến module khác cho bước kế tiếp. Khi mọi bước xong, vật liệu quay về cassette đầu ra và rời đi. Bảng liệt kê 12 chuyển trạng thái bình thường. Các chuyển trạng thái ngoại lệ không được tiêu chuẩn này mô tả chi tiết.</p><p>Lưu ý: vật liệu có thể quay về cassette đầu vào trước khi xử lý bắt đầu, vì nó chưa bị thay đổi về mặt vật lý.</p>"
+      }
+    },
+    {
+      "id": "e38-support",
+      "title": {
+        "en": "9. Exceptions, recipes, events and clock",
+        "vi": "9. Ngoại lệ, recipe, sự kiện và đồng hồ"
+      },
+      "body": {
+        "en": "<p><b>Exception management</b> separates <i>alarms</i> (serious, need human help, cannot be recovered by the module) from <i>error conditions</i> (may be recovered by a recovery action chosen by the <b>decision authority</b>, normally the cluster controller). Modules post and clear exceptions, and the controller can request one recovery action at a time.</p><p><b>Recipe management</b> lets a module store, verify, select, deselect and delete recipes through a <b>recipe executor</b>. Local editing and namespaces are optional.</p><p><b>Event reporting</b> has two modes: event-based reports tied to collection events, and time-based <b>trace</b> reports with a set sample period. Both use SEMI E53 messages. Because several service users can share one provider, a data acquisition system can connect without going through the cluster controller.</p><p><b>Clock services</b> keep module clocks in step with the cluster controller. The module returns its current time on a get and sets it on a set, with a resolution from seconds down to centiseconds.</p>",
+        "vi": "<p><b>Quản lý ngoại lệ</b> tách <i>alarm</i> (nghiêm trọng, cần người can thiệp, module không tự khôi phục được) khỏi <i>error condition</i> (có thể khôi phục bằng hành động khôi phục do <b>decision authority</b> chọn, thường là cluster controller). Module báo và xóa ngoại lệ, còn controller có thể yêu cầu một hành động khôi phục tại một thời điểm.</p><p><b>Quản lý recipe</b> cho phép module lưu, kiểm tra, chọn, bỏ chọn và xóa recipe qua một <b>recipe executor</b>. Soạn thảo cục bộ và namespace là tùy chọn.</p><p><b>Báo cáo sự kiện</b> có hai chế độ: báo cáo theo sự kiện gắn với collection event, và báo cáo <b>trace</b> theo thời gian với chu kỳ lấy mẫu xác định. Cả hai dùng thông điệp SEMI E53. Vì nhiều service user có thể dùng chung một provider, một hệ thống thu thập dữ liệu có thể kết nối mà không qua cluster controller.</p><p><b>Dịch vụ đồng hồ</b> giữ đồng hồ các module đồng bộ với cluster controller. Module trả về thời gian hiện tại khi được get và đặt lại khi được set, với độ phân giải từ giây đến centi-giây.</p>"
+      }
+    },
+    {
+      "id": "e38-services",
+      "title": {
+        "en": "10. Service groups and required services by module",
+        "vi": "10. Nhóm dịch vụ và dịch vụ bắt buộc theo module"
+      },
+      "body": {
+        "en": "<p>The services are grouped into object services, processing management, material movement management, exception management, recipe management, event reporting and clock. Each group reuses a general SEMI standard (E39 for objects, E40 for processing, E32 for material movement, E42 for recipes, E53 for events) and adds cluster-specific limits. Each module type needs only part of the set:</p><ul><li><b>Transport module</b>: material movement (transfer jobs and handoff), exceptions, events, objects.</li><li><b>Cassette module</b>: material I/O with the factory, handoff with the transport module, exceptions, events, objects.</li><li><b>Process module</b>: processing management, recipe management, material I/O, handoff, exceptions, events, objects.</li></ul>",
+        "vi": "<p>Các dịch vụ được nhóm thành object services, processing management, material movement management, exception management, recipe management, event reporting và clock. Mỗi nhóm dùng lại một tiêu chuẩn SEMI chung (E39 cho object, E40 cho processing, E32 cho material movement, E42 cho recipe, E53 cho event) và thêm giới hạn riêng của cluster. Mỗi loại module chỉ cần một phần bộ dịch vụ:</p><ul><li><b>Transport module</b>: di chuyển vật liệu (transfer job và bàn giao), ngoại lệ, sự kiện, object.</li><li><b>Cassette module</b>: I/O vật liệu với nhà máy, bàn giao với transport module, ngoại lệ, sự kiện, object.</li><li><b>Process module</b>: processing management, recipe management, I/O vật liệu, bàn giao, ngoại lệ, sự kiện, object.</li></ul>"
+      }
+    },
+    {
+      "id": "e38-gem",
+      "title": {
+        "en": "11. Application notes: GEM and direct access",
+        "vi": "11. Ghi chú ứng dụng: GEM và truy cập trực tiếp"
+      },
+      "body": {
+        "en": "<p>Appendix 1 (an official part of the standard) discusses the factory host connection. Two points matter most:</p><ul><li><b>Direct access</b> to modules by a factory host can simplify the cluster controller and give flexibility. However, it adds network load, can slow the physical work of a module, can put the controller out of step with its modules, and the standard defines <b>no access security</b>. The note recommends no active control and no configuration changes from outside, and event-based reporting instead of polling.</li><li><b>GEM mapping</b>: GEM assumes one flat object space, one job at a time and one operator interface. A cluster needs a hierarchy, so the note suggests a flat name space exposed by the controller, a module number in the event ID (for example in the top byte), a job ID parameter in job messages, and GEM alarms for only those exceptions that really need a human.</li></ul>",
+        "vi": "<p>Phụ lục 1 (phần chính thức của tiêu chuẩn) bàn về kết nối giữa cluster và host nhà máy. Hai điểm quan trọng nhất:</p><ul><li><b>Truy cập trực tiếp</b> tới module từ host nhà máy có thể làm cluster controller đơn giản hơn và linh hoạt hơn. Tuy nhiên nó thêm tải mạng, có thể làm chậm công việc vật lý của module, có thể làm controller lệch với module, và tiêu chuẩn <b>không định nghĩa bảo mật truy cập</b>. Ghi chú khuyến nghị không điều khiển chủ động và không thay đổi cấu hình từ bên ngoài, và dùng báo cáo theo sự kiện thay vì hỏi vòng.</li><li><b>Ánh xạ GEM</b>: GEM giả định một không gian đối tượng phẳng, một job tại một thời điểm và một giao diện người vận hành. Cluster cần cấu trúc phân cấp, nên ghi chú gợi ý một không gian tên phẳng do controller cung cấp, số module đặt trong mã sự kiện (ví dụ byte cao nhất), tham số job ID trong các thông điệp job, và chỉ dùng alarm GEM cho các ngoại lệ thật sự cần người xử lý.</li></ul>"
+      }
+    },
+    {
+      "id": "e38-scenario",
+      "title": {
+        "en": "12. Typical operating scenario: one wafer through two process modules",
+        "vi": "12. Kịch bản vận hành điển hình: một wafer qua hai process module"
+      },
+      "body": {
+        "en": "<p>Appendix A1-2 follows one wafer from the factory cassette through two process modules and back. It is one example, not the only allowed scenario. The steps are: the cassette arrives and is handed to the cassette module; wafers are mapped; a transfer job moves wafer 1 from the cassette to process module 1; the wafer is handed off and processed; it moves to process module 2 and is processed there after a manual start; then it returns to the cassette, which goes back to the factory. Each step is a service exchange such as TRJobCreate, WAFERSLOT set, HOReady, or TRJobComplete.</p>",
+        "vi": "<p>Phụ lục A1-2 theo dõi một wafer từ cassette nhà máy, qua hai process module, rồi quay lại. Đây là một ví dụ, không phải kịch bản duy nhất được phép. Các bước là: cassette đến và được chuyển cho cassette module; wafer được ánh xạ; một transfer job chuyển wafer 1 từ cassette sang process module 1; wafer được bàn giao và xử lý; rồi chuyển sang process module 2 và được xử lý sau khi người vận hành bắt đầu thủ công; cuối cùng quay về cassette, cassette trả về nhà máy. Mỗi bước là một trao đổi dịch vụ như TRJobCreate, đặt WAFERSLOT, HOReady hoặc TRJobComplete.</p>"
+      }
+    }
+  ],
+  "stateModels": [
+    {
+      "id": "material",
+      "name": {
+        "en": "Cluster material state model (Figure 19; Table 1)",
+        "vi": "Mô hình trạng thái vật liệu trong cluster (Hình 19; Bảng 1)"
+      },
+      "desc": {
+        "en": "Lifecycle of one material through the cassette, the process modules and back out to the factory.",
+        "vi": "Vòng đời của một vật liệu qua cassette, các process module và quay ra nhà máy."
+      },
+      "flow": [
+        "READY",
+        "ARRIVED INPUT CM",
+        "TRANSFERRING",
+        "PROCESSING (in PM)",
+        "ARRIVED OUTPUT CM",
+        "COMPLETE"
+      ],
+      "states": [
+        {
+          "id": "READY FOR PROCESSING IN CLUSTER",
+          "name": {
+            "en": "Ready for processing in cluster",
+            "vi": "Sẵn sàng xử lý trong cluster"
+          },
+          "desc": {
+            "en": "Material has been received at the cassette module and the cluster takes responsibility for it.",
+            "vi": "Vật liệu đã được nhận tại cassette module và cluster nhận trách nhiệm xử lý."
+          }
+        },
+        {
+          "id": "NOT IN CLUSTER TOOL",
+          "name": {
+            "en": "Not in cluster tool",
+            "vi": "Chưa vào cluster tool"
+          },
+          "desc": {
+            "en": "Material is still in the factory, outside the cluster.",
+            "vi": "Vật liệu vẫn ở nhà máy, bên ngoài cluster."
+          }
+        },
+        {
+          "id": "ARRIVED INPUT CM",
+          "name": {
+            "en": "Arrived input cassette module",
+            "vi": "Đã đến cassette đầu vào"
+          },
+          "desc": {
+            "en": "Material waits in the input cassette module for a transfer to a process module.",
+            "vi": "Vật liệu chờ trong cassette đầu vào để được chuyển đến một process module."
+          }
+        },
+        {
+          "id": "TRANSFERRING BETWEEN MODULES",
+          "name": {
+            "en": "Transferring between modules",
+            "vi": "Đang chuyển giữa các module"
+          },
+          "desc": {
+            "en": "Material is carried by the transport module.",
+            "vi": "Vật liệu được transport module mang đi."
+          }
+        },
+        {
+          "id": "ARRIVED INPUT PORT",
+          "name": {
+            "en": "In process module: arrived input port",
+            "vi": "Trong PM: đã đến cổng đầu vào"
+          },
+          "desc": {
+            "en": "Material has arrived at the process module's input port and waits for processing.",
+            "vi": "Vật liệu đã đến cổng đầu vào của process module và chờ xử lý."
+          }
+        },
+        {
+          "id": "PROCESSING",
+          "name": {
+            "en": "In process module: processing",
+            "vi": "Trong PM: đang xử lý"
+          },
+          "desc": {
+            "en": "The process module processes the material according to the recipe.",
+            "vi": "Process module xử lý vật liệu theo recipe."
+          }
+        },
+        {
+          "id": "READY OUTPUT PORT",
+          "name": {
+            "en": "In process module: ready output port",
+            "vi": "Trong PM: sẵn sàng ở cổng đầu ra"
+          },
+          "desc": {
+            "en": "Processing is done; material waits to be moved to the next module.",
+            "vi": "Xử lý xong; vật liệu chờ được chuyển sang module kế tiếp."
+          }
+        },
+        {
+          "id": "ARRIVED OUTPUT CM",
+          "name": {
+            "en": "Arrived output cassette module",
+            "vi": "Đã đến cassette đầu ra"
+          },
+          "desc": {
+            "en": "Material has returned to the output cassette module.",
+            "vi": "Vật liệu đã quay về cassette đầu ra."
+          }
+        },
+        {
+          "id": "UNPROCESSED",
+          "name": {
+            "en": "Process sub-state: unprocessed",
+            "vi": "Trạng thái xử lý: chưa xử lý"
+          },
+          "desc": {
+            "en": "The process sub-state before any processing begins.",
+            "vi": "Trạng thái xử lý trước khi bắt đầu xử lý."
+          }
+        },
+        {
+          "id": "IN PROCESS",
+          "name": {
+            "en": "Process sub-state: in process",
+            "vi": "Trạng thái xử lý: đang xử lý"
+          },
+          "desc": {
+            "en": "Processing has started; more steps may follow.",
+            "vi": "Đã bắt đầu xử lý; có thể còn các bước sau."
+          }
+        },
+        {
+          "id": "PROCESSED",
+          "name": {
+            "en": "Process sub-state: processed",
+            "vi": "Trạng thái xử lý: đã xử lý"
+          },
+          "desc": {
+            "en": "All required process steps in the cluster are done.",
+            "vi": "Mọi bước xử lý cần thiết trong cluster đã xong."
+          }
+        },
+        {
+          "id": "PROCESSING IN CLUSTER COMPLETE",
+          "name": {
+            "en": "Processing in cluster complete",
+            "vi": "Hoàn tất xử lý trong cluster"
+          },
+          "desc": {
+            "en": "Material has left the cluster after all steps succeeded.",
+            "vi": "Vật liệu rời cluster sau khi mọi bước đã thành công."
+          }
+        },
+        {
+          "id": "PROCESSING IN CLUSTER PARTIAL",
+          "name": {
+            "en": "Processing in cluster partial",
+            "vi": "Xử lý trong cluster một phần"
+          },
+          "desc": {
+            "en": "Material left the cluster before all steps were done (drawn in Figure 19, not defined by a Table 1 transition).",
+            "vi": "Vật liệu rời cluster khi chưa xong mọi bước (có trong Hình 19, nhưng không có chuyển trạng thái nào trong Bảng 1 định nghĩa)."
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "n": 1,
+          "from": {
+            "en": "Ready for processing in cluster",
+            "vi": "Sẵn sàng xử lý trong cluster"
+          },
+          "trigger": {
+            "en": "Material received at cluster CM",
+            "vi": "Vật liệu được nhận tại CM của cluster"
+          },
+          "to": {
+            "en": "Arrived input CM",
+            "vi": "Đã đến cassette đầu vào"
+          },
+          "action": {
+            "en": "CM input/output transfer job; carrier mapping",
+            "vi": "CM input/output transfer job; carrier mapping"
+          }
+        },
+        {
+          "n": 2,
+          "from": {
+            "en": "Not in cluster tool",
+            "vi": "Chưa vào cluster tool"
+          },
+          "trigger": {
+            "en": "Material received at cluster CM",
+            "vi": "Vật liệu được nhận tại CM của cluster"
+          },
+          "to": {
+            "en": "Arrived input CM",
+            "vi": "Đã đến cassette đầu vào"
+          },
+          "action": {
+            "en": "Default entry into executing",
+            "vi": "Vào mặc định trong nhánh executing"
+          }
+        },
+        {
+          "n": 3,
+          "from": {
+            "en": "Not in cluster tool",
+            "vi": "Chưa vào cluster tool"
+          },
+          "trigger": {
+            "en": "Material received at cluster CM",
+            "vi": "Vật liệu được nhận tại CM của cluster"
+          },
+          "to": {
+            "en": "Unprocessed",
+            "vi": "Chưa xử lý"
+          },
+          "action": {
+            "en": "Default entry into the process sub-state",
+            "vi": "Vào mặc định trạng thái xử lý"
+          }
+        },
+        {
+          "n": 4,
+          "from": {
+            "en": "Arrived input CM",
+            "vi": "Đã đến cassette đầu vào"
+          },
+          "trigger": {
+            "en": "Initiate material transfer to PM",
+            "vi": "Khởi tạo chuyển vật liệu đến PM"
+          },
+          "to": {
+            "en": "Transferring between modules",
+            "vi": "Đang chuyển giữa các module"
+          },
+          "action": {
+            "en": "Initiate PM process job; TM transfer job; source AM transfer job (CM send); destination AM transfer job (PM receive)",
+            "vi": "Khởi tạo PM process job; TM transfer job; AM transfer job nguồn (CM gửi); AM transfer job đích (PM nhận)"
+          }
+        },
+        {
+          "n": 5,
+          "from": {
+            "en": "Transferring between modules",
+            "vi": "Đang chuyển giữa các module"
+          },
+          "trigger": {
+            "en": "Material arrived in PM",
+            "vi": "Vật liệu đã đến PM"
+          },
+          "to": {
+            "en": "In PM: arrived input port",
+            "vi": "Trong PM: đã đến cổng đầu vào"
+          },
+          "action": {
+            "en": "None",
+            "vi": "Không có"
+          }
+        },
+        {
+          "n": 6,
+          "from": {
+            "en": "In PM: arrived input port",
+            "vi": "Trong PM: đã đến cổng đầu vào"
+          },
+          "trigger": {
+            "en": "Processing initiated on material",
+            "vi": "Bắt đầu xử lý vật liệu"
+          },
+          "to": {
+            "en": "In PM: processing",
+            "vi": "Trong PM: đang xử lý"
+          },
+          "action": {
+            "en": "PM processes the material",
+            "vi": "PM xử lý vật liệu"
+          }
+        },
+        {
+          "n": 7,
+          "from": {
+            "en": "Unprocessed",
+            "vi": "Chưa xử lý"
+          },
+          "trigger": {
+            "en": "Processing initiated on material",
+            "vi": "Bắt đầu xử lý vật liệu"
+          },
+          "to": {
+            "en": "In process",
+            "vi": "Đang xử lý"
+          },
+          "action": {
+            "en": "None",
+            "vi": "Không có"
+          }
+        },
+        {
+          "n": 8,
+          "from": {
+            "en": "In PM: processing",
+            "vi": "Trong PM: đang xử lý"
+          },
+          "trigger": {
+            "en": "PM processing complete",
+            "vi": "PM xử lý xong"
+          },
+          "to": {
+            "en": "In PM: ready output port",
+            "vi": "Trong PM: sẵn sàng ở cổng đầu ra"
+          },
+          "action": {
+            "en": "None",
+            "vi": "Không có"
+          }
+        },
+        {
+          "n": 9,
+          "from": {
+            "en": "In process",
+            "vi": "Đang xử lý"
+          },
+          "trigger": {
+            "en": "All required process steps in cluster completed",
+            "vi": "Mọi bước xử lý cần thiết trong cluster đã xong"
+          },
+          "to": {
+            "en": "Processed",
+            "vi": "Đã xử lý"
+          },
+          "action": {
+            "en": "None",
+            "vi": "Không có"
+          }
+        },
+        {
+          "n": 10,
+          "from": {
+            "en": "In PM: ready output port",
+            "vi": "Trong PM: sẵn sàng ở cổng đầu ra"
+          },
+          "trigger": {
+            "en": "Initiate intratool material transfer",
+            "vi": "Khởi tạo chuyển vật liệu trong cluster"
+          },
+          "to": {
+            "en": "Transferring between modules",
+            "vi": "Đang chuyển giữa các module"
+          },
+          "action": {
+            "en": "Initiate next PM process job if processing still required; TM transfer job; source AM transfer job (send); destination AM transfer job (receive)",
+            "vi": "Khởi tạo PM process job tiếp theo nếu còn cần xử lý; TM transfer job; AM transfer job nguồn (gửi); AM transfer job đích (nhận)"
+          }
+        },
+        {
+          "n": 11,
+          "from": {
+            "en": "Transferring between modules",
+            "vi": "Đang chuyển giữa các module"
+          },
+          "trigger": {
+            "en": "Arrived output CM",
+            "vi": "Đã đến CM đầu ra"
+          },
+          "to": {
+            "en": "Arrived output CM",
+            "vi": "Đã đến cassette đầu ra"
+          },
+          "action": {
+            "en": "CM input/output transfer job",
+            "vi": "CM input/output transfer job"
+          }
+        },
+        {
+          "n": 12,
+          "from": {
+            "en": "Arrived output CM",
+            "vi": "Đã đến cassette đầu ra"
+          },
+          "trigger": {
+            "en": "Transfer back to factory complete",
+            "vi": "Chuyển trả về nhà máy xong"
+          },
+          "to": {
+            "en": "Processing in cluster complete",
+            "vi": "Hoàn tất xử lý trong cluster"
+          },
+          "action": {
+            "en": "None",
+            "vi": "Không có"
+          }
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "tab": "scope",
+      "title": {
+        "en": "What the standard covers",
+        "vi": "Tiêu chuẩn bao phủ gì"
+      },
+      "head": [
+        {
+          "en": "Area",
+          "vi": "Lĩnh vực"
+        },
+        {
+          "en": "Inside E38",
+          "vi": "Trong E38"
+        },
+        {
+          "en": "Outside E38",
+          "vi": "Ngoài E38"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Module communication",
+            "vi": "Module communication"
+          },
+          {
+            "en": "Services among PM, TM, CM and the controller",
+            "vi": "Dịch vụ giữa PM, TM, CM và controller"
+          },
+          {
+            "en": "Factory link (GEM, MMMS)",
+            "vi": "Liên kết nhà máy (GEM, MMMS)"
+          }
+        ],
+        [
+          {
+            "en": "Controller logic",
+            "vi": "Controller logic"
+          },
+          {
+            "en": "Supervision through the services",
+            "vi": "Giám sát qua các dịch vụ"
+          },
+          {
+            "en": "Scheduling, HMI, recipe editing",
+            "vi": "Lập lịch, HMI, soạn thảo recipe"
+          }
+        ],
+        [
+          {
+            "en": "Material",
+            "vi": "Material"
+          },
+          {
+            "en": "Movement, carrier mapping, handoff",
+            "vi": "Di chuyển, ánh xạ carrier, bàn giao"
+          },
+          {
+            "en": "Consumable gases and fluids",
+            "vi": "Khí và chất lỏng tiêu hao"
+          }
+        ],
+        [
+          {
+            "en": "Reliable transport",
+            "vi": "Reliable transport"
+          },
+          {
+            "en": "Named in supplementary standards",
+            "vi": "Nêu trong tiêu chuẩn bổ trợ"
+          },
+          {
+            "en": "Defined by E38.1 for HSMS",
+            "vi": "E38.1 định nghĩa cho HSMS"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "concepts",
+      "title": {
+        "en": "Module types",
+        "vi": "Các loại module"
+      },
+      "head": [
+        {
+          "en": "Module",
+          "vi": "Module"
+        },
+        {
+          "en": "Role",
+          "vi": "Vai trò"
+        },
+        {
+          "en": "Also a specialization of",
+          "vi": "Là chuyên biệt của"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Process module (PM)",
+            "vi": "Process module (PM)"
+          },
+          {
+            "en": "Provides manufacturing value to material",
+            "vi": "Tạo giá trị chế tạo cho vật liệu"
+          },
+          {
+            "en": "Attached module",
+            "vi": "Attached module"
+          }
+        ],
+        [
+          {
+            "en": "Transport module (TM)",
+            "vi": "Transport module (TM)"
+          },
+          {
+            "en": "Transfers material between attached modules",
+            "vi": "Chuyển vật liệu giữa các attached module"
+          },
+          {
+            "en": "Module",
+            "vi": "Module"
+          }
+        ],
+        [
+          {
+            "en": "Cassette module (CM)",
+            "vi": "Cassette module (CM)"
+          },
+          {
+            "en": "Exchanges material with the factory",
+            "vi": "Trao đổi vật liệu với nhà máy"
+          },
+          {
+            "en": "Attached module",
+            "vi": "Attached module"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "handoff",
+      "title": {
+        "en": "Handoff phases",
+        "vi": "Các pha bàn giao"
+      },
+      "head": [
+        {
+          "en": "Phase",
+          "vi": "Pha"
+        },
+        {
+          "en": "Controlled by",
+          "vi": "Được điều khiển bởi"
+        },
+        {
+          "en": "Purpose",
+          "vi": "Mục đích"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "1. Synchronization",
+            "vi": "1. Synchronization"
+          },
+          {
+            "en": "Both partners (HOReady)",
+            "vi": "Cả hai đối tác (HOReady)"
+          },
+          {
+            "en": "Both ready before physical movement",
+            "vi": "Cả hai sẵn sàng trước khi di chuyển"
+          }
+        ],
+        [
+          {
+            "en": "2. Physical handoff",
+            "vi": "2. Physical handoff"
+          },
+          {
+            "en": "Attached module port (HOCommand)",
+            "vi": "Cổng attached module (HOCommand)"
+          },
+          {
+            "en": "Move material",
+            "vi": "Di chuyển vật liệu"
+          }
+        ],
+        [
+          {
+            "en": "3. Verification",
+            "vi": "3. Verification"
+          },
+          {
+            "en": "Attached module (HOVerify)",
+            "vi": "Attached module (HOVerify)"
+          },
+          {
+            "en": "Confirm handoff completed",
+            "vi": "Xác nhận bàn giao đã hoàn tất"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "handoff",
+      "title": {
+        "en": "HOCommand activities for the transfer resource",
+        "vi": "Các hoạt động HOCommand cho transfer resource"
+      },
+      "head": [
+        {
+          "en": "Command",
+          "vi": "Lệnh"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Pick",
+            "vi": "Pick"
+          },
+          {
+            "en": "Remove material from the intratool port",
+            "vi": "Lấy vật liệu khỏi cổng nội bộ"
+          }
+        ],
+        [
+          {
+            "en": "Place",
+            "vi": "Place"
+          },
+          {
+            "en": "Put material into the intratool port",
+            "vi": "Đặt vật liệu vào cổng nội bộ"
+          }
+        ],
+        [
+          {
+            "en": "Extend",
+            "vi": "Extend"
+          },
+          {
+            "en": "Reach into the port to a predefined position",
+            "vi": "Vươn vào cổng đến vị trí định sẵn"
+          }
+        ],
+        [
+          {
+            "en": "Retract",
+            "vi": "Retract"
+          },
+          {
+            "en": "Withdraw from the port",
+            "vi": "Rút ra khỏi cổng"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "svcgroups",
+      "title": {
+        "en": "Service groups and main messages",
+        "vi": "Nhóm dịch vụ và thông điệp chính"
+      },
+      "head": [
+        {
+          "en": "Group",
+          "vi": "Nhóm"
+        },
+        {
+          "en": "Main messages",
+          "vi": "Thông điệp chính"
+        },
+        {
+          "en": "General standard",
+          "vi": "Tiêu chuẩn chung"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Object services",
+            "vi": "Object services"
+          },
+          {
+            "en": "Get, Set",
+            "vi": "Get, Set"
+          },
+          {
+            "en": "E39",
+            "vi": "E39"
+          }
+        ],
+        [
+          {
+            "en": "Processing management",
+            "vi": "Processing management"
+          },
+          {
+            "en": "PRJobCreate, PRJobCommand (abort), PRJobAlert",
+            "vi": "PRJobCreate, PRJobCommand (abort), PRJobAlert"
+          },
+          {
+            "en": "E40",
+            "vi": "E40"
+          }
+        ],
+        [
+          {
+            "en": "Material movement",
+            "vi": "Material movement"
+          },
+          {
+            "en": "TRJobCreate, TRJobCommand (abort), TRJobAlert, HOReady, HOCommand, HOVerify, HOCancelReady, HOHalt",
+            "vi": "TRJobCreate, TRJobCommand (abort), TRJobAlert, HOReady, HOCommand, HOVerify, HOCancelReady, HOHalt"
+          },
+          {
+            "en": "E32",
+            "vi": "E32"
+          }
+        ],
+        [
+          {
+            "en": "Exception management",
+            "vi": "Exception management"
+          },
+          {
+            "en": "EXPost, EXCleared, EXRecover, EXRecoveryComplete, EXRecoveryAbort",
+            "vi": "EXPost, EXCleared, EXRecover, EXRecoveryComplete, EXRecoveryAbort"
+          },
+          {
+            "en": "E41 (draft)",
+            "vi": "E41 (dự thảo)"
+          }
+        ],
+        [
+          {
+            "en": "Recipe management",
+            "vi": "Recipe management"
+          },
+          {
+            "en": "RMEDnldVer, RMEDelete, RMESelect, RMEDeselect, RMEComplete",
+            "vi": "RMEDnldVer, RMEDelete, RMESelect, RMEDeselect, RMEComplete"
+          },
+          {
+            "en": "E42",
+            "vi": "E42"
+          }
+        ],
+        [
+          {
+            "en": "Event reporting",
+            "vi": "Event reporting"
+          },
+          {
+            "en": "EventReportRequest/Send, DataReportCreate/Delete/Request, CollectionEventLink/Unlink, TraceReportCreate/Delete/Request/Send/Reset",
+            "vi": "EventReportRequest/Send, DataReportCreate/Delete/Request, CollectionEventLink/Unlink, TraceReportCreate/Delete/Request/Send/Reset"
+          },
+          {
+            "en": "E53",
+            "vi": "E53"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "support",
+      "title": {
+        "en": "Exception, recipe and clock details",
+        "vi": "Chi tiết ngoại lệ, recipe và đồng hồ"
+      },
+      "head": [
+        {
+          "en": "Area",
+          "vi": "Lĩnh vực"
+        },
+        {
+          "en": "Key rule",
+          "vi": "Quy tắc chính"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Exception condition",
+            "vi": "Exception condition"
+          },
+          {
+            "en": "Alarm cannot be recovered by the module; error condition can be",
+            "vi": "Alarm không tự khôi phục được; error condition thì có thể"
+          }
+        ],
+        [
+          {
+            "en": "Exception recovery",
+            "vi": "Exception recovery"
+          },
+          {
+            "en": "One recovery action at a time; abort ceases recovery",
+            "vi": "Một hành động khôi phục tại một thời điểm; abort dừng khôi phục"
+          }
+        ],
+        [
+          {
+            "en": "Recipe executor",
+            "vi": "Recipe executor"
+          },
+          {
+            "en": "Download, verify, select, deselect, delete; multi-part recipes optional",
+            "vi": "Download, kiểm tra, chọn, bỏ chọn, xóa; recipe nhiều phần là tùy chọn"
+          }
+        ],
+        [
+          {
+            "en": "Clock",
+            "vi": "Clock"
+          },
+          {
+            "en": "Set and get Time; resolution seconds to centiseconds",
+            "vi": "Set và get Time; độ phân giải từ giây đến centi-giây"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "gem",
+      "title": {
+        "en": "GEM capabilities and their cluster issues",
+        "vi": "Các khả năng GEM và vấn đề với cluster"
+      },
+      "head": [
+        {
+          "en": "GEM capability",
+          "vi": "Khả năng GEM"
+        },
+        {
+          "en": "Cluster issue",
+          "vi": "Vấn đề với cluster"
+        },
+        {
+          "en": "Suggested approach",
+          "vi": "Hướng đề xuất"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Data collection / variables",
+            "vi": "Data collection / variables"
+          },
+          {
+            "en": "Flat address space does not fit a hierarchy",
+            "vi": "Không gian địa chỉ phẳng không hợp với cấu trúc phân cấp"
+          },
+          {
+            "en": "Flat name space from the controller",
+            "vi": "Không gian tên phẳng từ controller"
+          }
+        ],
+        [
+          {
+            "en": "Event notification",
+            "vi": "Event notification"
+          },
+          {
+            "en": "Events occur at modules; need uniqueness and source",
+            "vi": "Sự kiện xảy ra tại module; cần duy nhất và biết nguồn"
+          },
+          {
+            "en": "Module number in CEID",
+            "vi": "Số module trong CEID"
+          }
+        ],
+        [
+          {
+            "en": "Alarms",
+            "vi": "Alarms"
+          },
+          {
+            "en": "CTMC exceptions are a superset of GEM alarms",
+            "vi": "Ngoại lệ CTMC là tập lớn hơn alarm GEM"
+          },
+          {
+            "en": "Only true alarms go to GEM",
+            "vi": "Chỉ alarm thật mới gửi GEM"
+          }
+        ],
+        [
+          {
+            "en": "Remote control",
+            "vi": "Remote control"
+          },
+          {
+            "en": "GEM assumes one job at a time",
+            "vi": "GEM giả định một job tại một thời điểm"
+          },
+          {
+            "en": "Job ID parameter in job messages",
+            "vi": "Tham số job ID trong thông điệp job"
+          }
+        ],
+        [
+          {
+            "en": "Process program",
+            "vi": "Process program"
+          },
+          {
+            "en": "RMS recipes differ from GEM process programs",
+            "vi": "Recipe RMS khác process program GEM"
+          },
+          {
+            "en": "Translate recipe to process program",
+            "vi": "Dịch recipe sang process program"
+          }
+        ],
+        [
+          {
+            "en": "Clock",
+            "vi": "Clock"
+          },
+          {
+            "en": "Host needs consistent event ordering",
+            "vi": "Host cần thứ tự sự kiện nhất quán"
+          },
+          {
+            "en": "Resync module clocks on host set",
+            "vi": "Đồng bộ lại đồng hồ module khi host set"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "gem",
+      "title": {
+        "en": "Operating scenario: main steps",
+        "vi": "Kịch bản vận hành: các bước chính"
+      },
+      "head": [
+        {
+          "en": "Step",
+          "vi": "Bước"
+        },
+        {
+          "en": "What happens",
+          "vi": "Điều gì xảy ra"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "1",
+            "vi": "1"
+          },
+          {
+            "en": "Cassette arrives from the factory and is handed to the cassette module",
+            "vi": "Cassette đến từ nhà máy và được bàn giao cho cassette module"
+          }
+        ],
+        [
+          {
+            "en": "2",
+            "vi": "2"
+          },
+          {
+            "en": "Wafers in the slots are mapped to IDs",
+            "vi": "Wafer trong các slot được ánh xạ sang ID"
+          }
+        ],
+        [
+          {
+            "en": "3",
+            "vi": "3"
+          },
+          {
+            "en": "Transfer job moves wafer 1 from cassette to process module 1",
+            "vi": "Transfer job chuyển wafer 1 từ cassette sang process module 1"
+          }
+        ],
+        [
+          {
+            "en": "4-7",
+            "vi": "4-7"
+          },
+          {
+            "en": "Cassette module sends; wafer is handed to the transport module (GET) and then to PM1 (PUT)",
+            "vi": "Cassette module gửi; wafer được bàn giao cho transport module (GET) rồi cho PM1 (PUT)"
+          }
+        ],
+        [
+          {
+            "en": "8",
+            "vi": "8"
+          },
+          {
+            "en": "Wafer is processed in PM1",
+            "vi": "Wafer được xử lý trong PM1"
+          }
+        ],
+        [
+          {
+            "en": "9-13",
+            "vi": "9-13"
+          },
+          {
+            "en": "Transfer to process module 2 using GET from PM1 and PUT into PM2",
+            "vi": "Chuyển sang process module 2 bằng GET từ PM1 và PUT vào PM2"
+          }
+        ],
+        [
+          {
+            "en": "14",
+            "vi": "14"
+          },
+          {
+            "en": "Processing in PM2 starts on manual start",
+            "vi": "Xử lý trong PM2 bắt đầu khi người vận hành khởi động thủ công"
+          }
+        ],
+        [
+          {
+            "en": "15-19",
+            "vi": "15-19"
+          },
+          {
+            "en": "Wafer returns from PM2 through the transport module to the cassette module",
+            "vi": "Wafer quay từ PM2 qua transport module về cassette module"
+          }
+        ],
+        [
+          {
+            "en": "20",
+            "vi": "20"
+          },
+          {
+            "en": "Cassette module sends the cassette back to the factory",
+            "vi": "Cassette module gửi cassette về nhà máy"
+          }
+        ]
+      ]
+    }
+  ],
+  "capabilities": [],
+  "quiz": [
+    {
+      "q": {
+        "en": "Which module type moves material between attached modules?",
+        "vi": "Loại module nào chuyển vật liệu giữa các attached module?"
+      },
+      "options": {
+        "en": [
+          "Transport module",
+          "Cassette module",
+          "Process module",
+          "Cluster controller"
+        ],
+        "vi": [
+          "Transport module",
+          "Cassette module",
+          "Process module",
+          "Cluster controller"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "The transport module carries material between attached modules with its robotic handler.",
+        "vi": "Transport module mang vật liệu giữa các attached module bằng robot."
+      }
+    },
+    {
+      "q": {
+        "en": "In an intratool transfer, which partner is primary?",
+        "vi": "Trong chuyển nội bộ cluster, đối tác nào là primary?"
+      },
+      "options": {
+        "en": [
+          "The attached module",
+          "The transport module",
+          "The cassette module's operator",
+          "The cluster controller"
+        ],
+        "vi": [
+          "Attached module",
+          "Transport module",
+          "Người vận hành cassette module",
+          "Cluster controller"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "The attached module requests the handoff micro moves (primary); the transport module performs them (secondary).",
+        "vi": "Attached module yêu cầu các micro move bàn giao (primary); transport module thực hiện chúng (secondary)."
+      }
+    },
+    {
+      "q": {
+        "en": "Which message starts synchronization of a handoff?",
+        "vi": "Thông điệp nào bắt đầu đồng bộ bàn giao?"
+      },
+      "options": {
+        "en": [
+          "HOReady",
+          "HOHalt",
+          "HOVerify",
+          "HOCommand Pick"
+        ],
+        "vi": [
+          "HOReady",
+          "HOHalt",
+          "HOVerify",
+          "HOCommand Pick"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Each partner declares readiness with HOReady; only when both have it does the physical handoff start.",
+        "vi": "Mỗi đối tác khai báo sẵn sàng bằng HOReady; chỉ khi cả hai có mới bắt đầu bàn giao vật lý."
+      }
+    },
+    {
+      "q": {
+        "en": "Which HOCommand removes material from the intratool port?",
+        "vi": "Lệnh HOCommand nào lấy vật liệu ra khỏi cổng nội bộ?"
+      },
+      "options": {
+        "en": [
+          "Pick",
+          "Place",
+          "Extend",
+          "Retract"
+        ],
+        "vi": [
+          "Pick",
+          "Place",
+          "Extend",
+          "Retract"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Pick takes all actions needed to remove material from the port; Place is the opposite.",
+        "vi": "Pick thực hiện mọi hành động cần để lấy vật liệu khỏi cổng; Place là ngược lại."
+      }
+    },
+    {
+      "q": {
+        "en": "What is the status of this standard?",
+        "vi": "Tình trạng của tiêu chuẩn này là gì?"
+      },
+      "options": {
+        "en": [
+          "Withdrawn in 2007 (provisional edition)",
+          "Current and mandatory",
+          "Replaced by E38.1 in 2007",
+          "Under ballot for its first edition"
+        ],
+        "vi": [
+          "Đã rút năm 2007 (bản tạm thời)",
+          "Hiện hành và bắt buộc",
+          "Thay thế bởi E38.1 năm 2007",
+          "Đang bỏ phiếu bản đầu tiên"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "The notice says it was balloted and approved for withdrawal in 2007.",
+        "vi": "Thông báo ghi tiêu chuẩn đã được bỏ phiếu và phê duyệt rút năm 2007."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "Atomic transfer",
+        "vi": "Atomic transfer"
+      },
+      "def": {
+        "en": "One handoff of one material between two partners, with one change of ownership.",
+        "vi": "Một lần bàn giao một vật liệu giữa hai đối tác, với một lần đổi quyền sở hữu."
+      }
+    },
+    {
+      "term": {
+        "en": "Interface flange",
+        "vi": "Interface flange"
+      },
+      "def": {
+        "en": "The boundary plane between an attached module and the transport module.",
+        "vi": "Mặt phân cách giữa attached module và transport module."
+      }
+    },
+    {
+      "term": {
+        "en": "Material slot",
+        "vi": "Material slot"
+      },
+      "def": {
+        "en": "A location in a carrier that holds one material and has an identifier.",
+        "vi": "Vị trí trong carrier giữ một vật liệu và có định danh."
+      }
+    },
+    {
+      "term": {
+        "en": "Decision authority",
+        "vi": "Decision authority"
+      },
+      "def": {
+        "en": "The entity that chooses the recovery action for an error condition (normally the cluster controller).",
+        "vi": "Thực thể chọn hành động khôi phục cho error condition (thường là cluster controller)."
+      }
+    },
+    {
+      "term": {
+        "en": "HOCancelReady",
+        "vi": "HOCancelReady"
+      },
+      "def": {
+        "en": "Withdraws an earlier HOReady, only during synchronization.",
+        "vi": "Rút lại HOReady đã gửi, chỉ trong giai đoạn đồng bộ."
+      }
+    },
+    {
+      "term": {
+        "en": "Trace report",
+        "vi": "Trace report"
+      },
+      "def": {
+        "en": "Time-based data reporting, started and stopped by collection events.",
+        "vi": "Báo cáo dữ liệu theo thời gian, bắt đầu và dừng bởi collection event."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e38-e30",
+      "name": {
+        "en": "SEMI E30 (GEM)",
+        "vi": "SEMI E30 (GEM)"
+      },
+      "desc": {
+        "en": "The factory host interface that the application notes compare against.",
+        "vi": "Giao diện host nhà máy mà ghi chú ứng dụng đối chiếu."
+      }
+    },
+    {
+      "id": "related-e38-e32",
+      "name": {
+        "en": "SEMI E32 (MMM)",
+        "vi": "SEMI E32 (MMM)"
+      },
+      "desc": {
+        "en": "The material movement standard whose transfer job and atomic transfer model CTMC follows.",
+        "vi": "Tiêu chuẩn vận chuyển vật liệu mà mô hình transfer job và atomic transfer của CTMC theo."
+      }
+    },
+    {
+      "id": "related-e38-e39",
+      "name": {
+        "en": "SEMI E39 (Object Services)",
+        "vi": "SEMI E39 (Object Services)"
+      },
+      "desc": {
+        "en": "Defines the Get and Set object services used by every module.",
+        "vi": "Định nghĩa dịch vụ object Get và Set được mọi module dùng."
+      }
+    },
+    {
+      "id": "related-e38-e38-1",
+      "name": {
+        "en": "SEMI E38.1 (HSMS environment)",
+        "vi": "SEMI E38.1 (môi trường HSMS)"
+      },
+      "desc": {
+        "en": "The communications environment that carries the CTMC messages.",
+        "vi": "Môi trường truyền thông mang thông điệp CTMC."
+      }
+    },
+    {
+      "id": "related-e38-e21",
+      "name": {
+        "en": "SEMI E21 (Cluster module interface)",
+        "vi": "SEMI E21 (Giao diện module cluster)"
+      },
+      "desc": {
+        "en": "The mechanical interface and wafer transport standard for cluster tool modules.",
+        "vi": "Tiêu chuẩn cơ khí và vận chuyển wafer cho module cluster."
+      }
+    }
+  ]
+}

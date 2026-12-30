@@ -61,6 +61,74 @@
       }
     },
     {
+      "id": "e36",
+      "file": "e36.json",
+      "label": {
+        "en": "SEMI E36 · Equipment Information Tagging",
+        "vi": "SEMI E36 · Gắn thẻ thông tin thiết bị"
+      }
+    },
+    {
+      "id": "e36-1",
+      "parent": "e36",
+      "file": "e36-1.json",
+      "label": {
+        "en": "E36.1 · Tag Library and metadata",
+        "vi": "E36.1 · Tag Library và metadata"
+      }
+    },
+    {
+      "id": "e38",
+      "file": "e38.json",
+      "label": {
+        "en": "SEMI E38 · Cluster tool communications (withdrawn)",
+        "vi": "SEMI E38 · Truyền thông cluster tool (đã rút)"
+      }
+    },
+    {
+      "id": "e38-1",
+      "parent": "e38",
+      "file": "e38-1.json",
+      "label": {
+        "en": "E38.1 · HSMS/SECS-II for cluster tools (withdrawn)",
+        "vi": "E38.1 · HSMS/SECS-II cho cluster tool (đã rút)"
+      }
+    },
+    {
+      "id": "e41",
+      "file": "e41.json",
+      "label": {
+        "en": "SEMI E41 · Exception Management (EM)",
+        "vi": "SEMI E41 · Quản lý ngoại lệ (EM)"
+      }
+    },
+    {
+      "id": "e41-1",
+      "parent": "e41",
+      "file": "e41-1.json",
+      "label": {
+        "en": "E41.1 · SECS-II for exception management",
+        "vi": "E41.1 · SECS-II cho quản lý ngoại lệ"
+      }
+    },
+    {
+      "id": "e42",
+      "file": "e42.json",
+      "label": {
+        "en": "SEMI E42 · Quản lý recipe (RMS)",
+        "vi": "SEMI E42 · Quản lý recipe (RMS)"
+      }
+    },
+    {
+      "id": "e42-1",
+      "parent": "e42",
+      "file": "e42-1.json",
+      "label": {
+        "en": "E42.1 · SECS-II cho quản lý recipe",
+        "vi": "E42.1 · SECS-II cho quản lý recipe"
+      }
+    },
+    {
       "id": "e37",
       "file": "e37.json",
       "label": {

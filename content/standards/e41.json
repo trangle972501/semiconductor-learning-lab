@@ -1,0 +1,1338 @@
+{
+  "_readme": "Nội dung SEMI E41 (Exception Management, EM). Tiêu chuẩn đang Inactive (vẫn có hiệu lực sử dụng). Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng. Hình 1–3 là hình vẽ lại từ tiêu chuẩn: Hình 1–2 vẽ theo luồng thông điệp, Hình 3 vẽ theo Bảng 1.",
+  "id": "e41",
+  "code": "E41",
+  "name": {
+    "en": "E41 · Exception Management (EM)",
+    "vi": "E41 · Quản lý ngoại lệ (EM)"
+  },
+  "revision": {
+    "en": "E41-95 (Inactive status; still valid for use). Companion: E41.1 (SECS-II mapping).",
+    "vi": "E41-95 (trạng thái Inactive; vẫn có hiệu lực sử dụng). Chuẩn con: E41.1 (ánh xạ SECS-II)."
+  },
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. Check the SEMI E41 document before relying on any detail in a real project.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Hãy kiểm tra tài liệu SEMI E41 trước khi dùng bất kỳ chi tiết nào trong dự án thật."
+  },
+  "tabs": [
+    "overview",
+    "exm",
+    "behav",
+    "xstate",
+    "xobj",
+    "xmsg",
+    "xdetail",
+    "xfund",
+    "quiz"
+  ],
+  "overview": {
+    "en": "E41 lets equipment report abnormal situations to a decision maker and lets that decision maker choose a recovery, so the factory can keep automated control. Each problem is an exception condition with a state, and the standard defines the messages and the state model that drive it.",
+    "vi": "E41 cho phép thiết bị báo cáo bất thường cho người ra quyết định và cho phép người đó chọn cách khôi phục, để nhà máy giữ được điều khiển tự động. Mỗi vấn đề là một exception condition có trạng thái, và tiêu chuẩn định nghĩa các thông điệp cùng mô hình trạng thái điều khiển nó."
+  },
+  "analogy": {
+    "en": "Think of a building's fire-alarm panel with a manual override. The panel (exception agent) watches each zone and lights it up when there is a problem; the operator at the console (decision authority) chooses which fix to try from the list the panel offers. Some alarms only need to be seen, not fixed.",
+    "vi": "Hãy nghĩ đến bảng báo cháy của một tòa nhà có công tắc điều khiển thủ công. Bảng (exception agent) theo dõi từng khu vực và báo đèn khi có sự cố; người vận hành tại bàn điều khiển (decision authority) chọn cách sửa trong danh sách bảng đưa ra. Có những báo động chỉ cần được nhìn thấy, không cần sửa."
+  },
+  "lessons": [
+    {
+      "id": "e41-status",
+      "title": {
+        "en": "1. Status and purpose: interactive exception handling",
+        "vi": "1. Trạng thái và mục đích: xử lý ngoại lệ tương tác"
+      },
+      "body": {
+        "en": "<p>E41 (Exception Management, EM) defines how equipment reports <b>abnormal situations</b> to a remote decision maker, and how that decision maker can ask the equipment to <b>recover</b> from some of them, without giving up automated control. It was first published in 1995 and is <b>Inactive</b> but still valid for use.</p><p>The standard describes the concept, the behavior, and the messaging services. It does not define the protocol; the SECS-II mapping is in the companion standard E41.1.</p>",
+        "vi": "<p>E41 (Exception Management, EM) định nghĩa cách thiết bị báo cáo <b>tình huống bất thường</b> cho một bên ra quyết định từ xa, và cách bên đó yêu cầu thiết bị <b>khôi phục</b> từ một số tình huống, mà không từ bỏ điều khiển tự động. Tiêu chuẩn phát hành lần đầu năm 1995 và đang <b>Inactive</b> nhưng vẫn có hiệu lực sử dụng.</p><p>Tiêu chuẩn mô tả khái niệm, hành vi và các dịch vụ truyền thông. Nó không định nghĩa giao thức; ánh xạ SECS-II nằm trong tiêu chuẩn con E41.1.</p>"
+      }
+    },
+    {
+      "id": "e41-scope",
+      "title": {
+        "en": "2. Scope: a cluster tool, with a reliable link assumed",
+        "vi": "2. Phạm vi: cluster tool, giả định liên kết tin cậy"
+      },
+      "body": {
+        "en": "<p>The current scope is interactive exception handling <b>within a cluster tool</b>. The concepts could extend to other multi-resource equipment, but the standard admits it is not yet flexible enough for full factory command of all equipment types.</p><p>The services assume a <b>reliable connection</b> already exists between the user and the provider. Setting up, keeping and releasing the connection, and handling failures, are outside the standard.</p>",
+        "vi": "<p>Phạm vi hiện tại là xử lý ngoại lệ tương tác <b>trong một cluster tool</b>. Khái niệm có thể mở rộng cho thiết bị đa tài nguyên khác, nhưng tiêu chuẩn thừa nhận chưa đủ linh hoạt để nhà máy điều khiển đầy đủ mọi loại thiết bị.</p><p>Các dịch vụ giả định đã có một <b>kết nối tin cậy</b> giữa người dùng và nhà cung cấp dịch vụ. Thiết lập, duy trì, giải phóng kết nối và xử lý lỗi truyền thông nằm ngoài tiêu chuẩn.</p>"
+      }
+    },
+    {
+      "id": "e41-roles",
+      "title": {
+        "en": "3. Roles and vocabulary",
+        "vi": "3. Vai trò và thuật ngữ"
+      },
+      "body": {
+        "en": "<p>Two roles matter. The <b>exception agent</b> is the service provider: it owns the exception conditions and reports them. The <b>decision authority</b> is the service user: it is notified and chooses what to do. It may be a supervisory controller working with an operator, who makes the final choice.</p><p>Key terms: <b>exception condition</b> (a monitored condition with a unique name per agent); <b>alarm</b> (an abnormal situation that may endanger people, equipment or material, with no decision-authority involvement); <b>error condition</b> (not an alarm, may offer recovery actions); <b>posting</b> (reporting while the condition is SET); <b>clearing</b> (reporting that it is CLEARED); and <b>recovery action</b> (an operation aimed at resolving the situation).</p>",
+        "vi": "<p>Hai vai trò quan trọng. <b>Exception agent</b> là bên cung cấp dịch vụ: nó sở hữu các exception condition và báo cáo chúng. <b>Decision authority</b> là bên sử dụng dịch vụ: nó được thông báo và chọn việc cần làm. Đó có thể là bộ điều khiển giám sát làm việc với người vận hành, người đưa ra lựa chọn cuối.</p><p>Thuật ngữ chính: <b>exception condition</b> (điều kiện được giám sát, có tên duy nhất trong mỗi agent); <b>alarm</b> (bất thường có thể gây nguy hiểm cho người, thiết bị hoặc vật liệu, không có sự tham gia của decision authority); <b>error condition</b> (không phải alarm, có thể đưa ra hành động khôi phục); <b>posting</b> (báo cáo khi điều kiện ở SET); <b>clearing</b> (báo cáo điều kiện đã CLEARED); và <b>recovery action</b> (thao tác nhằm giải quyết bất thường).</p>"
+      }
+    },
+    {
+      "id": "e41-condition",
+      "title": {
+        "en": "4. The exception condition is a persistent object",
+        "vi": "4. Exception condition là một đối tượng bền vững"
+      },
+      "body": {
+        "en": "<p>An exception condition is <b>persistent</b>: it exists whether or not the abnormal situation is present, and its attributes can be queried at any time. Its <b>state</b> tells the story. It becomes <b>SET</b> when the abnormal situation is detected and <b>CLEARED</b> when it is no longer apparent or relevant.</p><p>Reporting is controlled by the <b>enabled</b> attribute, which is on by default. Disabling reporting does not disable the condition itself; it only stops the messages. If the condition becomes enabled while it is SET, it is posted at once.</p>",
+        "vi": "<p>Exception condition là <b>bền vững</b>: nó tồn tại dù bất thường có đang xảy ra hay không, và các thuộc tính của nó có thể truy vấn bất kỳ lúc nào. <b>Trạng thái</b> của nó cho biết câu chuyện: chuyển sang <b>SET</b> khi phát hiện bất thường và sang <b>CLEARED</b> khi bất thường không còn rõ ràng hoặc không còn liên quan.</p><p>Việc báo cáo được điều khiển bởi thuộc tính <b>enabled</b>, mặc định bật. Tắt báo cáo không tắt chính điều kiện; nó chỉ ngừng các thông điệp. Nếu điều kiện được bật khi đang SET, nó được posting ngay.</p>"
+      }
+    },
+    {
+      "id": "e41-alarm-error",
+      "title": {
+        "en": "5. Alarm or error condition: the key difference",
+        "vi": "5. Alarm hay error condition: khác biệt chính"
+      },
+      "body": {
+        "en": "<p>An <b>alarm</b> is reported so people know, but the decision authority cannot act on it through E41; alarms carry <b>no recovery list</b>. An <b>error condition</b> carries a list of <b>recovery actions</b> that are valid right now. The decision authority picks one, and the agent performs it. The standard's list of recovery is therefore available only for error conditions.</p>",
+        "vi": "<p><b>Alarm</b> được báo để con người biết, nhưng decision authority không thể xử lý nó qua E41; alarm <b>không có danh sách khôi phục</b>. <b>Error condition</b> mang danh sách <b>hành động khôi phục</b> đang hợp lệ tại thời điểm đó. Decision authority chọn một, và agent thực hiện. Vì vậy danh sách khôi phục chỉ có với error condition.</p>"
+      }
+    },
+    {
+      "id": "e41-posting",
+      "title": {
+        "en": "6. Posting and clearing",
+        "vi": "6. Posting và clearing"
+      },
+      "body": {
+        "en": "<p>When the state becomes SET, the agent sends <b>everything</b> the decision authority needs: identifier, type, message, time and the valid recovery list. It re-posts whenever the message or the recovery list changes while the condition stays SET. When the state goes to CLEARED, the <b>agent</b> sends the clear, not the decision authority. An operator's acknowledgment of the post does not affect the agent. Changes while the condition is CLEARED are not reported.</p>",
+        "vi": "<p>Khi trạng thái chuyển sang SET, agent gửi <b>mọi thứ</b> decision authority cần: định danh, loại, thông điệp, thời gian và danh sách khôi phục hợp lệ. Nó posting lại mỗi khi thông điệp hoặc danh sách khôi phục thay đổi trong khi điều kiện vẫn SET. Khi trạng thái chuyển sang CLEARED, <b>agent</b> gửi clear, không phải decision authority. Việc người vận hành xác nhận thông báo không ảnh hưởng tới agent. Thay đổi khi điều kiện CLEARED không được báo.</p>"
+      }
+    },
+    {
+      "id": "e41-recovery",
+      "title": {
+        "en": "7. Recovery actions: rules",
+        "vi": "7. Hành động khôi phục: các quy tắc"
+      },
+      "body": {
+        "en": "<p>A recovery action can be requested only when the error condition is <b>SET</b>, and only if it is still in the valid list. At most <b>one</b> recovery action may run on a condition at a time, and the decision authority may abort it at any moment. A recovery action does <b>not</b> clear the condition by itself: it works on the situation, and the change to CLEARED comes when the situation is gone. The recovery may keep running after CLEARED until its activity finishes. The agent may reject any request that would conflict with other activity, to protect the system.</p>",
+        "vi": "<p>Hành động khôi phục chỉ được yêu cầu khi error condition ở <b>SET</b>, và chỉ khi nó còn nằm trong danh sách hợp lệ. Tại một thời điểm chỉ có <b>một</b> hành động khôi phục chạy trên một điều kiện, và decision authority có thể abort bất cứ lúc nào. Hành động khôi phục <b>không</b> tự xóa điều kiện: nó tác động lên bất thường, và chuyển sang CLEARED khi bất thường đã hết. Khôi phục có thể tiếp tục sau CLEARED cho đến khi hoạt động kết thúc. Agent có thể từ chối yêu cầu xung đột với hoạt động khác để bảo vệ hệ thống.</p>"
+      }
+    },
+    {
+      "id": "e41-messages",
+      "title": {
+        "en": "8. Message flow: reporting and recovery",
+        "vi": "8. Luồng thông điệp: báo cáo và khôi phục"
+      },
+      "body": {
+        "en": "<p>Reporting uses two messages (Figure 1): <b>EX Post</b> when a situation is detected and whenever its information changes, and <b>EX Cleared</b> when it is resolved. Recovery adds four (Figure 2): <b>EX Recover</b> (the decision authority asks for one listed action), <b>EX Recover Acknowledge</b> (the agent accepts, or rejects with reasons such as unknown action, action invalid, busy, or unable to perform), <b>EX Recovery Complete</b> (the operation ended, normally or not), and <b>EX Recovery Abort</b> (stop the recovery now). Recovery Complete does not mean the situation is resolved; only EX Cleared says that.</p>",
+        "vi": "<p>Báo cáo dùng hai thông điệp (Hình 1): <b>EX Post</b> khi phát hiện bất thường và mỗi khi thông tin thay đổi, và <b>EX Cleared</b> khi đã giải quyết. Khôi phục thêm bốn thông điệp (Hình 2): <b>EX Recover</b> (decision authority yêu cầu một hành động trong danh sách), <b>EX Recover Acknowledge</b> (agent chấp nhận, hoặc từ chối kèm lý do như hành động không rõ, không còn hợp lệ, đang bận, hoặc không thể thực hiện), <b>EX Recovery Complete</b> (thao tác kết thúc, bình thường hoặc không), và <b>EX Recovery Abort</b> (dừng khôi phục ngay). Recovery Complete không có nghĩa bất thường đã giải quyết; chỉ EX Cleared mới nói điều đó.</p>"
+      }
+    },
+    {
+      "id": "e41-statemodel",
+      "title": {
+        "en": "9. The state model: two concurrent parts",
+        "vi": "9. Mô hình trạng thái: hai phần đồng thời"
+      },
+      "body": {
+        "en": "<p>The condition's state, EXSTATE, has two parts that run at the same time. <b>Reporting</b> moves between CLEARED and SET, and inside SET between NOT POSTED and POSTED. <b>Recovery</b> moves between NOTRECOVERING, RECOVERING and ABORTING-RECOVERY. Each change to CLEARED or SET should also raise a collection event. Figure 3 draws the model, and Table 1 lists the 14 transitions.</p><p>Because the model covers every case, the message flows can be worked out from it for situations the figures do not show.</p>",
+        "vi": "<p>Trạng thái của điều kiện, EXSTATE, có hai phần chạy đồng thời. <b>Reporting</b> chuyển giữa CLEARED và SET, và bên trong SET giữa NOT POSTED và POSTED. <b>Recovery</b> chuyển giữa NOTRECOVERING, RECOVERING và ABORTING-RECOVERY. Mỗi lần chuyển sang CLEARED hoặc SET cũng nên phát một collection event. Hình 3 vẽ mô hình, còn Bảng 1 liệt kê 14 chuyển trạng thái.</p><p>Vì mô hình bao phủ mọi trường hợp, có thể suy ra các luồng thông điệp từ nó cho những tình huống mà hình không thể hiện.</p>"
+      }
+    },
+    {
+      "id": "e41-object",
+      "title": {
+        "en": "10. The Exception Condition object",
+        "vi": "10. Đối tượng Exception Condition"
+      },
+      "body": {
+        "en": "<p>The standard defines one object, the Exception Condition. Its key attributes are <b>EXID</b> (unique per agent), <b>EXType</b> (Alarm or Error), <b>EXMessage</b>, <b>EXEnabled</b> (the only writable attribute, read and write), <b>EXStateList</b> (all concurrent sub-states), and the optional <b>EXRecActList</b> (recovery actions, not used for alarms) and <b>EXRecoveryAction</b>. The table below gives each attribute's requirement and access.</p>",
+        "vi": "<p>Tiêu chuẩn định nghĩa một đối tượng, Exception Condition. Các thuộc tính chính là <b>EXID</b> (duy nhất trong mỗi agent), <b>EXType</b> (Alarm hoặc Error), <b>EXMessage</b>, <b>EXEnabled</b> (thuộc tính ghi duy nhất, đọc và ghi được), <b>EXStateList</b> (mọi trạng thái con đồng thời), và <b>EXRecActList</b> tùy chọn (hành động khôi phục, không dùng cho alarm) cùng <b>EXRecoveryAction</b>. Bảng dưới ghi yêu cầu và quyền truy cập của từng thuộc tính.</p>"
+      }
+    },
+    {
+      "id": "e41-services",
+      "title": {
+        "en": "11. Services and parameters",
+        "vi": "11. Dịch vụ và tham số"
+      },
+      "body": {
+        "en": "<p>Five messages carry the behavior. <b>EXPost</b>, <b>EXCleared</b> and <b>EXRecoveryComplete</b> are <b>notifications</b> (N): the agent sends them and expects no answer. <b>EXRecover</b> and <b>EXRecoveryAbort</b> are <b>requests</b> (R): the decision authority sends them and expects a specific response. Parameters are listed in a dictionary, and each service has a table showing which parameters are mandatory (M) or conditional (C) on request and confirmation. Error codes explain a rejection: improper or missing parameters, action currently invalid, busy with another recovery, unable to perform, or no active recovery to abort.</p>",
+        "vi": "<p>Năm thông điệp mang hành vi. <b>EXPost</b>, <b>EXCleared</b> và <b>EXRecoveryComplete</b> là <b>thông báo</b> (N): agent gửi và không mong đợi trả lời. <b>EXRecover</b> và <b>EXRecoveryAbort</b> là <b>yêu cầu</b> (R): decision authority gửi và mong đợi phản hồi cụ thể. Tham số được liệt kê trong từ điển; mỗi dịch vụ có bảng cho biết tham số bắt buộc (M) hoặc có điều kiện (C). Mã lỗi giải thích lý do từ chối: tham số sai hoặc thiếu, hành động không còn hợp lệ, đang bận với khôi phục khác, không thể thực hiện, hoặc không có khôi phục đang chạy để abort.</p>"
+      }
+    },
+    {
+      "id": "e41-fundamentals",
+      "title": {
+        "en": "12. Fundamental requirements and optional features",
+        "vi": "12. Yêu cầu cơ bản và tính năng tùy chọn"
+      },
+      "body": {
+        "en": "<p>Compliance has two levels. <b>Exception reporting</b> (level one) requires the agent to set and clear conditions correctly, post them when enabled, allow enable and disable, keep the Table 2 attributes, and reject unsupported requests. <b>Interactive exception handling</b> (level two) adds the recovery services: offer the valid list, run a requested action if still valid, report completion, support abort at all times, and reject incomplete or invalid requests. Optional features are several concurrent recovery actions and changing the message or recovery list during recovery.</p>",
+        "vi": "<p>Tuân thủ có hai mức. <b>Báo cáo ngoại lệ</b> (mức một) yêu cầu agent đặt và xóa điều kiện đúng, posting khi được bật, cho phép bật và tắt, giữ các thuộc tính Bảng 2, và từ chối yêu cầu không hỗ trợ. <b>Xử lý ngoại lệ tương tác</b> (mức hai) thêm dịch vụ khôi phục: đưa ra danh sách hợp lệ, chạy hành động được yêu cầu nếu còn hợp lệ, báo hoàn tất, hỗ trợ abort mọi lúc, và từ chối yêu cầu thiếu hoặc sai. Tính năng tùy chọn gồm nhiều hành động khôi phục đồng thời và thay đổi thông điệp hoặc danh sách khôi phục trong lúc khôi phục.</p>"
+      }
+    }
+  ],
+  "stateModels": [
+    {
+      "id": "exstate",
+      "name": {
+        "en": "Exception condition state model (Figure 3; Table 1)",
+        "vi": "Mô hình trạng thái exception condition (Hình 3; Bảng 1)"
+      },
+      "desc": {
+        "en": "Reporting and Recovery run concurrently inside EXSTATE.",
+        "vi": "Reporting và Recovery chạy đồng thời bên trong EXSTATE."
+      },
+      "flow": [
+        "CLEARED or SET",
+        "SET: NOT POSTED → POSTED",
+        "NOTRECOVERING → RECOVERING → NOTRECOVERING"
+      ],
+      "states": [
+        {
+          "id": "EXSTATE",
+          "name": {
+            "en": "EXSTATE (container)",
+            "vi": "EXSTATE (vùng chứa)"
+          },
+          "desc": {
+            "en": "Exists from creation until the object is removed. Has two concurrent parts: Reporting and Recovery.",
+            "vi": "Tồn tại từ khi được tạo đến khi bị xóa. Có hai phần đồng thời: Reporting và Recovery."
+          }
+        },
+        {
+          "id": "CLEARED",
+          "name": {
+            "en": "CLEARED",
+            "vi": "CLEARED"
+          },
+          "desc": {
+            "en": "The abnormal situation is not apparent or not relevant.",
+            "vi": "Bất thường không còn rõ ràng hoặc không còn liên quan."
+          }
+        },
+        {
+          "id": "SET",
+          "name": {
+            "en": "SET",
+            "vi": "SET"
+          },
+          "desc": {
+            "en": "The abnormal situation is apparent and relevant. Has sub-states NOT POSTED and POSTED.",
+            "vi": "Bất thường rõ ràng và có liên quan. Có các trạng thái con NOT POSTED và POSTED."
+          }
+        },
+        {
+          "id": "NOT POSTED",
+          "name": {
+            "en": "NOT POSTED",
+            "vi": "NOT POSTED"
+          },
+          "desc": {
+            "en": "The latest information has not been reported yet. This is the default on entering SET, or when reporting is disabled.",
+            "vi": "Thông tin mới nhất chưa được báo cáo. Đây là mặc định khi vào SET, hoặc khi báo cáo bị tắt."
+          }
+        },
+        {
+          "id": "POSTED",
+          "name": {
+            "en": "POSTED",
+            "vi": "POSTED"
+          },
+          "desc": {
+            "en": "The latest information has been reported to the decision authority.",
+            "vi": "Thông tin mới nhất đã được báo cho decision authority."
+          }
+        },
+        {
+          "id": "NOTRECOVERING",
+          "name": {
+            "en": "NOTRECOVERING",
+            "vi": "NOTRECOVERING"
+          },
+          "desc": {
+            "en": "No recovery action is in progress. Default when the condition is created.",
+            "vi": "Không có hành động khôi phục nào đang chạy. Mặc định khi điều kiện được tạo."
+          }
+        },
+        {
+          "id": "RECOVERING",
+          "name": {
+            "en": "RECOVERING",
+            "vi": "RECOVERING"
+          },
+          "desc": {
+            "en": "A recovery action is running until it completes.",
+            "vi": "Một hành động khôi phục đang chạy cho đến khi hoàn tất."
+          }
+        },
+        {
+          "id": "ABORTING-RECOVERY",
+          "name": {
+            "en": "ABORTING-RECOVERY",
+            "vi": "ABORTING-RECOVERY"
+          },
+          "desc": {
+            "en": "The abort procedure is stopping the recovery action; the agent must reach a safe condition.",
+            "vi": "Thủ tục abort đang dừng hành động khôi phục; agent phải đưa thiết bị về trạng thái an toàn."
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "n": 1,
+          "from": {
+            "en": "not EXSTATE",
+            "vi": "not EXSTATE"
+          },
+          "trigger": {
+            "en": "The exception agent creates the exception condition.",
+            "vi": "Exception agent tạo exception condition."
+          },
+          "to": {
+            "en": "EXSTATE",
+            "vi": "EXSTATE"
+          },
+          "action": {
+            "en": "None",
+            "vi": "Không có"
+          }
+        },
+        {
+          "n": 2,
+          "from": {
+            "en": "not EXSTATE",
+            "vi": "not EXSTATE"
+          },
+          "trigger": {
+            "en": "Initial creation; abnormal situation not apparent or irrelevant.",
+            "vi": "Tạo ban đầu; bất thường không rõ ràng hoặc không liên quan."
+          },
+          "to": {
+            "en": "CLEARED",
+            "vi": "CLEARED"
+          },
+          "action": {
+            "en": "None",
+            "vi": "Không có"
+          }
+        },
+        {
+          "n": 3,
+          "from": {
+            "en": "not EXSTATE",
+            "vi": "not EXSTATE"
+          },
+          "trigger": {
+            "en": "Initial creation; abnormal situation apparent and relevant.",
+            "vi": "Tạo ban đầu; bất thường rõ ràng và có liên quan."
+          },
+          "to": {
+            "en": "SET",
+            "vi": "SET"
+          },
+          "action": {
+            "en": "None",
+            "vi": "Không có"
+          }
+        },
+        {
+          "n": 4,
+          "from": {
+            "en": "CLEARED",
+            "vi": "CLEARED"
+          },
+          "trigger": {
+            "en": "The abnormal situation is detected.",
+            "vi": "Phát hiện bất thường."
+          },
+          "to": {
+            "en": "SET",
+            "vi": "SET"
+          },
+          "action": {
+            "en": "None",
+            "vi": "Không có"
+          }
+        },
+        {
+          "n": 5,
+          "from": {
+            "en": "not SET",
+            "vi": "not SET"
+          },
+          "trigger": {
+            "en": "Default entry into SET.",
+            "vi": "Vào mặc định trạng thái SET."
+          },
+          "to": {
+            "en": "NOT POSTED",
+            "vi": "NOT POSTED"
+          },
+          "action": {
+            "en": "None",
+            "vi": "Không có"
+          }
+        },
+        {
+          "n": 6,
+          "from": {
+            "en": "NOT POSTED",
+            "vi": "NOT POSTED"
+          },
+          "trigger": {
+            "en": "Reporting enabled.",
+            "vi": "Bật báo cáo."
+          },
+          "to": {
+            "en": "POSTED",
+            "vi": "POSTED"
+          },
+          "action": {
+            "en": "Send EX Post.",
+            "vi": "Gửi EX Post."
+          }
+        },
+        {
+          "n": 7,
+          "from": {
+            "en": "POSTED",
+            "vi": "POSTED"
+          },
+          "trigger": {
+            "en": "Change in the list of possible recovery actions.",
+            "vi": "Danh sách hành động khôi phục thay đổi."
+          },
+          "to": {
+            "en": "POSTED",
+            "vi": "POSTED"
+          },
+          "action": {
+            "en": "Send EX Post.",
+            "vi": "Gửi EX Post."
+          }
+        },
+        {
+          "n": 8,
+          "from": {
+            "en": "SET",
+            "vi": "SET"
+          },
+          "trigger": {
+            "en": "The abnormal situation is no longer apparent or relevant.",
+            "vi": "Bất thường không còn rõ ràng hoặc không còn liên quan."
+          },
+          "to": {
+            "en": "CLEARED",
+            "vi": "CLEARED"
+          },
+          "action": {
+            "en": "Send EX Cleared.",
+            "vi": "Gửi EX Cleared."
+          }
+        },
+        {
+          "n": 9,
+          "from": {
+            "en": "POSTED",
+            "vi": "POSTED"
+          },
+          "trigger": {
+            "en": "Reporting disabled.",
+            "vi": "Tắt báo cáo."
+          },
+          "to": {
+            "en": "NOT POSTED",
+            "vi": "NOT POSTED"
+          },
+          "action": {
+            "en": "None",
+            "vi": "Không có"
+          }
+        },
+        {
+          "n": 10,
+          "from": {
+            "en": "not EXSTATE",
+            "vi": "not EXSTATE"
+          },
+          "trigger": {
+            "en": "Default entry into recovery at creation.",
+            "vi": "Vào mặc định phần khôi phục khi tạo."
+          },
+          "to": {
+            "en": "NOTRECOVERING",
+            "vi": "NOTRECOVERING"
+          },
+          "action": {
+            "en": "None",
+            "vi": "Không có"
+          }
+        },
+        {
+          "n": 11,
+          "from": {
+            "en": "NOTRECOVERING",
+            "vi": "NOTRECOVERING"
+          },
+          "trigger": {
+            "en": "EX Recover received while SET, and accepted.",
+            "vi": "Nhận EX Recover khi ở SET và được chấp nhận."
+          },
+          "to": {
+            "en": "RECOVERING",
+            "vi": "RECOVERING"
+          },
+          "action": {
+            "en": "Start the recovery action and run it to completion.",
+            "vi": "Bắt đầu hành động khôi phục và chạy đến khi xong."
+          }
+        },
+        {
+          "n": 12,
+          "from": {
+            "en": "RECOVERING",
+            "vi": "RECOVERING"
+          },
+          "trigger": {
+            "en": "Recovery action completed.",
+            "vi": "Hành động khôi phục đã xong."
+          },
+          "to": {
+            "en": "NOTRECOVERING",
+            "vi": "NOTRECOVERING"
+          },
+          "action": {
+            "en": "Send EX Recovery Complete.",
+            "vi": "Gửi EX Recovery Complete."
+          }
+        },
+        {
+          "n": 13,
+          "from": {
+            "en": "RECOVERING",
+            "vi": "RECOVERING"
+          },
+          "trigger": {
+            "en": "EX Recovery Abort received.",
+            "vi": "Nhận EX Recovery Abort."
+          },
+          "to": {
+            "en": "ABORTING-RECOVERY",
+            "vi": "ABORTING-RECOVERY"
+          },
+          "action": {
+            "en": "Run the abort procedure.",
+            "vi": "Chạy thủ tục abort."
+          }
+        },
+        {
+          "n": 14,
+          "from": {
+            "en": "ABORTING-RECOVERY",
+            "vi": "ABORTING-RECOVERY"
+          },
+          "trigger": {
+            "en": "Abort procedure complete.",
+            "vi": "Thủ tục abort đã xong."
+          },
+          "to": {
+            "en": "NOTRECOVERING",
+            "vi": "NOTRECOVERING"
+          },
+          "action": {
+            "en": "Send EX Recovery Complete.",
+            "vi": "Gửi EX Recovery Complete."
+          }
+        }
+      ]
+    }
+  ],
+  "tables": [
+    {
+      "tab": "exm",
+      "title": {
+        "en": "Core vocabulary",
+        "vi": "Thuật ngữ cốt lõi"
+      },
+      "head": [
+        {
+          "en": "Term",
+          "vi": "Thuật ngữ"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Exception agent",
+            "vi": "Exception agent"
+          },
+          {
+            "en": "Service provider; owns and reports conditions",
+            "vi": "Nhà cung cấp dịch vụ; sở hữu và báo cáo điều kiện"
+          }
+        ],
+        [
+          {
+            "en": "Decision authority",
+            "vi": "Decision authority"
+          },
+          {
+            "en": "Service user; decides the response",
+            "vi": "Người dùng dịch vụ; quyết định phản ứng"
+          }
+        ],
+        [
+          {
+            "en": "Alarm",
+            "vi": "Alarm"
+          },
+          {
+            "en": "Can endanger people, equipment or material; no recovery",
+            "vi": "Có thể gây nguy hiểm cho người, thiết bị, vật liệu; không khôi phục"
+          }
+        ],
+        [
+          {
+            "en": "Error condition",
+            "vi": "Error condition"
+          },
+          {
+            "en": "Not an alarm; offers recovery actions",
+            "vi": "Không phải alarm; đưa ra hành động khôi phục"
+          }
+        ],
+        [
+          {
+            "en": "Posting",
+            "vi": "Posting"
+          },
+          {
+            "en": "Reporting while SET",
+            "vi": "Báo cáo khi SET"
+          }
+        ],
+        [
+          {
+            "en": "Clearing",
+            "vi": "Clearing"
+          },
+          {
+            "en": "Reporting the change to CLEARED",
+            "vi": "Báo cáo chuyển sang CLEARED"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "xobj",
+      "title": {
+        "en": "Exception Condition attributes (Table 2)",
+        "vi": "Thuộc tính Exception Condition (Bảng 2)"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "Required",
+          "vi": "Bắt buộc"
+        },
+        {
+          "en": "Access",
+          "vi": "Truy cập"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "ObjType",
+            "vi": "ObjType"
+          },
+          {
+            "en": "Y",
+            "vi": "Có"
+          },
+          {
+            "en": "RO",
+            "vi": "RO"
+          },
+          {
+            "en": "Text 'EXCEPTION'",
+            "vi": "Văn bản 'EXCEPTION'"
+          }
+        ],
+        [
+          {
+            "en": "ObjID",
+            "vi": "ObjID"
+          },
+          {
+            "en": "Y",
+            "vi": "Có"
+          },
+          {
+            "en": "RO",
+            "vi": "RO"
+          },
+          {
+            "en": "Unique within the agent",
+            "vi": "Duy nhất trong agent"
+          }
+        ],
+        [
+          {
+            "en": "EXType",
+            "vi": "EXType"
+          },
+          {
+            "en": "Y",
+            "vi": "Có"
+          },
+          {
+            "en": "RO",
+            "vi": "RO"
+          },
+          {
+            "en": "Alarm or Error",
+            "vi": "Alarm hoặc Error"
+          }
+        ],
+        [
+          {
+            "en": "EXMessage",
+            "vi": "EXMessage"
+          },
+          {
+            "en": "Y",
+            "vi": "Có"
+          },
+          {
+            "en": "RO",
+            "vi": "RO"
+          },
+          {
+            "en": "Describes the abnormal situation",
+            "vi": "Mô tả bất thường"
+          }
+        ],
+        [
+          {
+            "en": "EXEnabled",
+            "vi": "EXEnabled"
+          },
+          {
+            "en": "Y",
+            "vi": "Có"
+          },
+          {
+            "en": "RW",
+            "vi": "RW"
+          },
+          {
+            "en": "TRUE enables reporting; FALSE disables it",
+            "vi": "TRUE bật báo cáo; FALSE tắt"
+          }
+        ],
+        [
+          {
+            "en": "EXRecActList",
+            "vi": "EXRecActList"
+          },
+          {
+            "en": "N",
+            "vi": "Không"
+          },
+          {
+            "en": "RO",
+            "vi": "RO"
+          },
+          {
+            "en": "List of valid recovery actions",
+            "vi": "Danh sách hành động khôi phục hợp lệ"
+          }
+        ],
+        [
+          {
+            "en": "EXStateList",
+            "vi": "EXStateList"
+          },
+          {
+            "en": "Y",
+            "vi": "Có"
+          },
+          {
+            "en": "RO",
+            "vi": "RO"
+          },
+          {
+            "en": "All concurrent sub-states",
+            "vi": "Mọi trạng thái con đồng thời"
+          }
+        ],
+        [
+          {
+            "en": "EXRecoveryAction",
+            "vi": "EXRecoveryAction"
+          },
+          {
+            "en": "N",
+            "vi": "Không"
+          },
+          {
+            "en": "RO",
+            "vi": "RO"
+          },
+          {
+            "en": "A recovery action that may be requested",
+            "vi": "Một hành động khôi phục có thể yêu cầu"
+          }
+        ],
+        [
+          {
+            "en": "EXState",
+            "vi": "EXState"
+          },
+          {
+            "en": "Y",
+            "vi": "Có"
+          },
+          {
+            "en": "RO",
+            "vi": "RO"
+          },
+          {
+            "en": "One unique sub-state path (e.g. EXSTATE/SET/POSTED)",
+            "vi": "Một đường dẫn trạng thái con duy nhất (ví dụ EXSTATE/SET/POSTED)"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "xmsg",
+      "title": {
+        "en": "Service list (Table 3)",
+        "vi": "Danh sách dịch vụ (Bảng 3)"
+      },
+      "head": [
+        {
+          "en": "Message",
+          "vi": "Thông điệp"
+        },
+        {
+          "en": "Type",
+          "vi": "Loại"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "EXPost",
+            "vi": "EXPost"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          },
+          {
+            "en": "Abnormal situation detected or changed while it exists",
+            "vi": "Bất thường được phát hiện hoặc thay đổi khi còn tồn tại"
+          }
+        ],
+        [
+          {
+            "en": "EXCleared",
+            "vi": "EXCleared"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          },
+          {
+            "en": "Abnormal situation no longer apparent or relevant",
+            "vi": "Bất thường không còn rõ ràng hoặc liên quan"
+          }
+        ],
+        [
+          {
+            "en": "EXRecover",
+            "vi": "EXRecover"
+          },
+          {
+            "en": "R",
+            "vi": "R"
+          },
+          {
+            "en": "Decision authority asks for one recovery action",
+            "vi": "Decision authority yêu cầu một hành động khôi phục"
+          }
+        ],
+        [
+          {
+            "en": "EXRecoveryComplete",
+            "vi": "EXRecoveryComplete"
+          },
+          {
+            "en": "N",
+            "vi": "N"
+          },
+          {
+            "en": "Recovery action has ended, normally or not",
+            "vi": "Hành động khôi phục đã kết thúc, bình thường hay không"
+          }
+        ],
+        [
+          {
+            "en": "EXRecoveryAbort",
+            "vi": "EXRecoveryAbort"
+          },
+          {
+            "en": "R",
+            "vi": "R"
+          },
+          {
+            "en": "Decision authority asks to stop a recovery at once",
+            "vi": "Decision authority yêu cầu dừng khôi phục ngay"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "xmsg",
+      "title": {
+        "en": "Error codes by service (Table 4)",
+        "vi": "Mã lỗi theo dịch vụ (Bảng 4)"
+      },
+      "head": [
+        {
+          "en": "Service",
+          "vi": "Dịch vụ"
+        },
+        {
+          "en": "Error codes",
+          "vi": "Mã lỗi"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "EXRecover",
+            "vi": "EXRecover"
+          },
+          {
+            "en": "Improper parameters; insufficient parameters; recovery invalid; busy with another recovery; unable to perform",
+            "vi": "Tham số sai; thiếu tham số; khôi phục không hợp lệ; đang bận khôi phục khác; không thể thực hiện"
+          }
+        ],
+        [
+          {
+            "en": "EXRecoveryAbort",
+            "vi": "EXRecoveryAbort"
+          },
+          {
+            "en": "Improper parameters; insufficient parameters; no active recovery action",
+            "vi": "Tham số sai; thiếu tham số; không có hành động khôi phục đang chạy"
+          }
+        ],
+        [
+          {
+            "en": "EXRecoveryComplete",
+            "vi": "EXRecoveryComplete"
+          },
+          {
+            "en": "Failed recovery aborted",
+            "vi": "Khôi phục thất bại đã bị hủy"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "xdetail",
+      "title": {
+        "en": "Parameters per service (Tables 5–9)",
+        "vi": "Tham số theo dịch vụ (Bảng 5–9)"
+      },
+      "head": [
+        {
+          "en": "Service",
+          "vi": "Dịch vụ"
+        },
+        {
+          "en": "Request / notify parameters",
+          "vi": "Tham số yêu cầu / thông báo"
+        },
+        {
+          "en": "Response parameters",
+          "vi": "Tham số phản hồi"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "EXPost",
+            "vi": "EXPost"
+          },
+          {
+            "en": "Timestamp, EXID, EXType, EXMessage, (list of) EXRecovery (C, not for alarms)",
+            "vi": "Timestamp, EXID, EXType, EXMessage, (danh sách) EXRecovery (C, không dùng cho alarm)"
+          },
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          {
+            "en": "EXCleared",
+            "vi": "EXCleared"
+          },
+          {
+            "en": "Timestamp, EXID, EXType, EXMessage",
+            "vi": "Timestamp, EXID, EXType, EXMessage"
+          },
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          {
+            "en": "EXRecover",
+            "vi": "EXRecover"
+          },
+          {
+            "en": "EXID, EXRecovery",
+            "vi": "EXID, EXRecovery"
+          },
+          {
+            "en": "EXRecoveryStatus (accept or reject, with reasons)",
+            "vi": "EXRecoveryStatus (chấp nhận hoặc từ chối, kèm lý do)"
+          }
+        ],
+        [
+          {
+            "en": "EXRecoveryComplete",
+            "vi": "EXRecoveryComplete"
+          },
+          {
+            "en": "Timestamp, EXID, EXRecoveryStatus",
+            "vi": "Timestamp, EXID, EXRecoveryStatus"
+          },
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          {
+            "en": "EXRecoveryAbort",
+            "vi": "EXRecoveryAbort"
+          },
+          {
+            "en": "EXID",
+            "vi": "EXID"
+          },
+          {
+            "en": "EXRecoveryStatus",
+            "vi": "EXRecoveryStatus"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "xfund",
+      "title": {
+        "en": "Compliance levels",
+        "vi": "Các mức tuân thủ"
+      },
+      "head": [
+        {
+          "en": "Level",
+          "vi": "Mức"
+        },
+        {
+          "en": "Must support",
+          "vi": "Bắt buộc hỗ trợ"
+        },
+        {
+          "en": "Optional",
+          "vi": "Tùy chọn"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "1 · Exception reporting",
+            "vi": "1 · Exception reporting"
+          },
+          {
+            "en": "Set and clear conditions; post if enabled; enable and disable; keep Table 2 attributes; reject unsupported requests",
+            "vi": "Đặt và xóa điều kiện; posting nếu được bật; bật và tắt; giữ thuộc tính Bảng 2; từ chối yêu cầu không hỗ trợ"
+          },
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          {
+            "en": "2 · Interactive handling",
+            "vi": "2 · Interactive handling"
+          },
+          {
+            "en": "All of level 1, plus valid list on post, run valid recovery, report completion, abort at all times, reject invalid requests",
+            "vi": "Toàn bộ mức 1, thêm danh sách hợp lệ khi post, chạy khôi phục hợp lệ, báo hoàn tất, abort mọi lúc, từ chối yêu cầu không hợp lệ"
+          },
+          {
+            "en": "Several concurrent recoveries; updating the message and list during recovery",
+            "vi": "Nhiều khôi phục đồng thời; cập nhật thông điệp và danh sách trong khi khôi phục"
+          }
+        ]
+      ]
+    }
+  ],
+  "capabilities": [],
+  "quiz": [
+    {
+      "q": {
+        "en": "Which side sends EX Post?",
+        "vi": "Bên nào gửi EX Post?"
+      },
+      "options": {
+        "en": [
+          "The exception agent (service provider)",
+          "The decision authority",
+          "The operator",
+          "Both, at the same time"
+        ],
+        "vi": [
+          "Exception agent (nhà cung cấp dịch vụ)",
+          "Decision authority",
+          "Người vận hành",
+          "Cả hai cùng lúc"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "The agent detects the abnormal situation and posts it; the decision authority is the receiver.",
+        "vi": "Agent phát hiện bất thường và posting; decision authority là bên nhận."
+      }
+    },
+    {
+      "q": {
+        "en": "Can a recovery action be requested when the condition is CLEARED?",
+        "vi": "Có thể yêu cầu hành động khôi phục khi điều kiện CLEARED không?"
+      },
+      "options": {
+        "en": [
+          "No; it is rejected when the error condition is CLEARED",
+          "Yes, always",
+          "Only if the operator approves",
+          "Yes, but only for alarms"
+        ],
+        "vi": [
+          "Không; bị từ chối khi error condition ở CLEARED",
+          "Có, luôn luôn",
+          "Chỉ khi người vận hành đồng ý",
+          "Có, nhưng chỉ với alarm"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Recovery is accepted only while the error condition is SET, and it is rejected once CLEARED.",
+        "vi": "Khôi phục chỉ được chấp nhận khi error condition ở SET, và bị từ chối khi đã CLEARED."
+      }
+    },
+    {
+      "q": {
+        "en": "Who changes the state to CLEARED?",
+        "vi": "Ai chuyển trạng thái sang CLEARED?"
+      },
+      "options": {
+        "en": [
+          "The exception agent, not the decision authority",
+          "The decision authority after acknowledgment",
+          "The operator with a button",
+          "The recovery action itself"
+        ],
+        "vi": [
+          "Exception agent, không phải decision authority",
+          "Decision authority sau khi xác nhận",
+          "Người vận hành bằng nút bấm",
+          "Chính hành động khôi phục"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Clearing is reported by the agent; an acknowledgment at the decision authority is not relevant to the agent.",
+        "vi": "Clearing do agent báo cáo; xác nhận ở decision authority không liên quan tới agent."
+      }
+    },
+    {
+      "q": {
+        "en": "What is the default setting of EXEnabled?",
+        "vi": "Giá trị mặc định của EXEnabled là gì?"
+      },
+      "options": {
+        "en": [
+          "Enabled (TRUE)",
+          "Disabled (FALSE)",
+          "Undefined until set",
+          "Read-only and always FALSE"
+        ],
+        "vi": [
+          "Bật (TRUE)",
+          "Tắt (FALSE)",
+          "Chưa xác định cho tới khi đặt",
+          "Chỉ đọc và luôn FALSE"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Reporting is enabled by default; EXEnabled is the one writable attribute.",
+        "vi": "Báo cáo mặc định bật; EXEnabled là thuộc tính ghi được duy nhất."
+      }
+    },
+    {
+      "q": {
+        "en": "Why does an alarm have no recovery list?",
+        "vi": "Vì sao alarm không có danh sách khôi phục?"
+      },
+      "options": {
+        "en": [
+          "Alarms cannot be resolved through recovery actions",
+          "Alarms are always cleared at once",
+          "The list is kept in a separate system",
+          "The decision authority writes it"
+        ],
+        "vi": [
+          "Alarm không thể giải quyết bằng hành động khôi phục",
+          "Alarm luôn được clear ngay",
+          "Danh sách nằm trong hệ thống khác",
+          "Decision authority tự ghi"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "By definition, alarms cannot be resolved with recovery actions, so no list is supplied.",
+        "vi": "Theo định nghĩa, alarm không giải quyết được bằng hành động khôi phục nên không có danh sách."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "Exception agent",
+        "vi": "Exception agent"
+      },
+      "def": {
+        "en": "Service provider that owns exception conditions and reports them.",
+        "vi": "Nhà cung cấp dịch vụ sở hữu exception condition và báo cáo chúng."
+      }
+    },
+    {
+      "term": {
+        "en": "Decision authority",
+        "vi": "Decision authority"
+      },
+      "def": {
+        "en": "Service user that is notified and chooses the response.",
+        "vi": "Người sử dụng dịch vụ được thông báo và chọn phản ứng."
+      }
+    },
+    {
+      "term": {
+        "en": "Posting",
+        "vi": "Posting"
+      },
+      "def": {
+        "en": "Reporting a condition while it is SET, including re-posts when the recovery list changes.",
+        "vi": "Báo cáo điều kiện khi đang SET, gồm cả posting lại khi danh sách khôi phục thay đổi."
+      }
+    },
+    {
+      "term": {
+        "en": "EXID",
+        "vi": "EXID"
+      },
+      "def": {
+        "en": "The unique identifier of an exception condition within its agent.",
+        "vi": "Định danh duy nhất của exception condition trong agent."
+      }
+    },
+    {
+      "term": {
+        "en": "NOT POSTED",
+        "vi": "NOT POSTED"
+      },
+      "def": {
+        "en": "Default sub-state on entering SET: information not yet reported.",
+        "vi": "Trạng thái con mặc định khi vào SET: thông tin chưa được báo."
+      }
+    },
+    {
+      "term": {
+        "en": "ABORTING-RECOVERY",
+        "vi": "ABORTING-RECOVERY"
+      },
+      "def": {
+        "en": "The state while abort is stopping a recovery action safely.",
+        "vi": "Trạng thái khi abort đang dừng hành động khôi phục an toàn."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e41-e41-1",
+      "name": {
+        "en": "SEMI E41.1 (SECS-II mapping)",
+        "vi": "SEMI E41.1 (ánh xạ SECS-II)"
+      },
+      "desc": {
+        "en": "Maps these services to S5 streams and data items.",
+        "vi": "Ánh xạ các dịch vụ này sang stream S5 và data item."
+      }
+    },
+    {
+      "id": "related-e41-e5",
+      "name": {
+        "en": "SEMI E5 (SECS-II)",
+        "vi": "SEMI E5 (SECS-II)"
+      },
+      "desc": {
+        "en": "The message format the mapping uses.",
+        "vi": "Định dạng thông điệp mà ánh xạ dùng."
+      }
+    },
+    {
+      "id": "related-e41-e38",
+      "name": {
+        "en": "SEMI E38 (CTMC)",
+        "vi": "SEMI E38 (CTMC)"
+      },
+      "desc": {
+        "en": "Cluster tool module standard that uses exception management (its scope).",
+        "vi": "Tiêu chuẩn module cluster tool dùng quản lý ngoại lệ (phạm vi của E41)."
+      }
+    },
+    {
+      "id": "related-e41-e30",
+      "name": {
+        "en": "SEMI E30 (GEM)",
+        "vi": "SEMI E30 (GEM)"
+      },
+      "desc": {
+        "en": "GEM alarms are a subset of exception reporting; see the E38 application notes.",
+        "vi": "Alarm GEM là tập con của báo cáo ngoại lệ; xem ghi chú ứng dụng E38."
+      }
+    }
+  ]
+}

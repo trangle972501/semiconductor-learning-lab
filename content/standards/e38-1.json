@@ -1,0 +1,484 @@
+{
+  "_readme": "Nội dung SEMI E38.1 (môi trường truyền thông HSMS/SECS-II cho CTMC). Tiêu chuẩn đã được rút năm 2007. Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng. Hình 1 là hình vẽ lại từ Bảng 1, không phải hình gốc.",
+  "id": "e38-1",
+  "code": "E38.1",
+  "name": {
+    "en": "E38.1 · HSMS/SECS-II communications environment",
+    "vi": "E38.1 · Môi trường truyền thông HSMS/SECS-II"
+  },
+  "revision": {
+    "en": "E38.1-95 (Withdrawn 0307). Parent: E38.",
+    "vi": "E38.1-95 (Đã rút 0307). Chuẩn cha: E38."
+  },
+  "verifyNote": {
+    "en": "Withdrawn in 2007. Written as a learning summary in our own words. Check the current HSMS and SECS-II standards before implementing.",
+    "vi": "Đã rút năm 2007. Viết như bản tóm tắt để học, bằng lời riêng. Hãy kiểm tra tiêu chuẩn HSMS và SECS-II hiện hành trước khi triển khai."
+  },
+  "tabs": [
+    "overview",
+    "sessions",
+    "cfg",
+    "exvals",
+    "quiz"
+  ],
+  "overview": {
+    "en": "E38.1 tells you how CTMC messages travel: SECS-II content, HSMS sessions over TCP/IP, and Ethernet as the physical layer. It also sets how each service is reached by address, port and session ID.",
+    "vi": "E38.1 cho biết thông điệp CTMC đi như thế nào: nội dung SECS-II, session HSMS qua TCP/IP, và Ethernet làm lớp vật lý. Nó cũng quy định cách tới từng dịch vụ qua địa chỉ, cổng và session ID."
+  },
+  "analogy": {
+    "en": "If E38 is the list of phone calls a cluster must make, E38.1 is the phone system: the number to dial (IP), the line (port), and the extension (session ID) for each department.",
+    "vi": "Nếu E38 là danh sách các cuộc gọi mà cluster phải thực hiện, E38.1 là hệ thống điện thoại: số cần gọi (IP), đường dây (cổng) và số nội bộ (session ID) cho từng bộ phận."
+  },
+  "lessons": [
+    {
+      "id": "e381-status",
+      "title": {
+        "en": "1. Status and purpose",
+        "vi": "1. Trạng thái và mục đích"
+      },
+      "body": {
+        "en": "<p>E38.1 specifies the <b>communications environment</b> that carries the CTMC messages between modules of one cluster tool. It supplements E38 and was also <b>balloted and approved for withdrawal in 2007</b>. It is a supplement: E38 says what messages exist; E38.1 says how they are carried.</p>",
+        "vi": "<p>E38.1 quy định <b>môi trường truyền thông</b> mang thông điệp CTMC giữa các module của một cluster tool. Nó bổ sung cho E38 và cũng đã được <b>bỏ phiếu và phê duyệt rút năm 2007</b>. Đây là tài liệu bổ sung: E38 nói có những thông điệp nào; E38.1 nói chúng được mang đi bằng cách nào.</p>"
+      }
+    },
+    {
+      "id": "e381-stack",
+      "title": {
+        "en": "2. The communication stack: SECS-II, HSMS, TCP/IP, Ethernet",
+        "vi": "2. Ngăn xếp truyền thông: SECS-II, HSMS, TCP/IP, Ethernet"
+      },
+      "body": {
+        "en": "<p>Messages are written in <b>SECS-II</b> (E5), carried by <b>HSMS</b> (E37) using the <b>HSMS General Session</b> (E37.2), over <b>TCP/IP</b>, on <b>Ethernet</b> (IEEE 802.3). Every module must use these same layers on both sides of a link. The host role in SECS-II terms is the service user (the controlling entity), and the equipment role is the service provider (the module).</p><p>The standard requires an AUI connector on each module. Other connectors, such as thin coax, may be added but are not enough alone for compliance.</p>",
+        "vi": "<p>Thông điệp được viết bằng <b>SECS-II</b> (E5), mang bằng <b>HSMS</b> (E37) dùng <b>HSMS General Session</b> (E37.2), qua <b>TCP/IP</b>, trên <b>Ethernet</b> (IEEE 802.3). Mọi module phải dùng cùng các lớp này ở hai đầu của một liên kết. Theo thuật ngữ SECS-II, vai trò host là service user (bên điều khiển), còn vai trò thiết bị là service provider (module).</p><p>Tiêu chuẩn yêu cầu mỗi module có giao diện AUI. Các đầu nối khác, như cáp đồng mỏng, có thể thêm vào nhưng không đủ để tuân thủ nếu đứng một mình.</p>"
+      }
+    },
+    {
+      "id": "e381-sessions",
+      "title": {
+        "en": "3. Sessions and connection modes",
+        "vi": "3. Session và chế độ kết nối"
+      },
+      "body": {
+        "en": "<p>Each module needs one TCP/IP connection per logical module. Within a connection, every CTMC service has its own <b>session</b>. The rule is simple: the <b>client</b> connects in <b>Active</b> mode and starts the session with a Select message, and the <b>server</b> waits in <b>Passive</b> mode. Table 1 lists the required sessions: the cluster controller is client to every module; the cassette module and process modules are clients to the transport module for material movement; the controller alone uses processing and recipe services on process modules.</p><p>Figure 1 below draws those client-server relations.</p>",
+        "vi": "<p>Mỗi logical module cần một kết nối TCP/IP. Trong một kết nối, mỗi dịch vụ CTMC có một <b>session</b> riêng. Quy tắc đơn giản: <b>client</b> kết nối ở chế độ <b>Active</b> và mở session bằng thông điệp Select, còn <b>server</b> chờ ở chế độ <b>Passive</b>. Bảng 1 liệt kê các session bắt buộc: cluster controller là client của mọi module; cassette module và process module là client của transport module để di chuyển vật liệu; chỉ controller dùng dịch vụ processing và recipe trên process module.</p><p>Hình 1 bên dưới vẽ các quan hệ client–server này.</p>"
+      }
+    },
+    {
+      "id": "e381-ids",
+      "title": {
+        "en": "4. Addresses, ports and session IDs",
+        "vi": "4. Địa chỉ, cổng và session ID"
+      },
+      "body": {
+        "en": "<p>Three parameters must be set to reach one service: the <b>IP address</b> (unique on the network, belongs to the platform), the <b>port number</b> (unique on the platform, belongs to the TCP connection) and the <b>session ID</b> (unique within the connection, belongs to the CTMC service). Session ID 1 is always <b>object services</b>. IDs 2 to 63 are reserved for the future, and 65535 is reserved by HSMS. Ports below the reserved range must be chosen so that no other program uses them.</p>",
+        "vi": "<p>Ba tham số phải được đặt để tới một dịch vụ: <b>địa chỉ IP</b> (duy nhất trên mạng, thuộc về nền tảng), <b>số cổng</b> (duy nhất trên nền tảng, thuộc kết nối TCP) và <b>session ID</b> (duy nhất trong kết nối, thuộc dịch vụ CTMC). Session ID 1 luôn là <b>object services</b>. ID từ 2 đến 63 dành cho tương lai, và 65535 do HSMS giữ. Cổng phải chọn ngoài dải dành riêng và không trùng với chương trình khác.</p>"
+      }
+    },
+    {
+      "id": "e381-example",
+      "title": {
+        "en": "5. Worked example: a four-module cluster",
+        "vi": "5. Ví dụ minh họa: cluster bốn module"
+      },
+      "body": {
+        "en": "<p>The appendix sets up one example: a cluster controller, two process modules (PM1, an existing module, and PM2) and a combined transport and cassette module. The controller takes an unused address, each module keeps or receives its own address, and each module gets its own port. PM1 keeps its existing session IDs (for example 100 for processing and 103 for exceptions), while PM2 and the others start from ID 64, which is the first available value. The example shows that session IDs are arbitrary, but they must be documented for each service.</p>",
+        "vi": "<p>Phụ lục đưa ra một ví dụ: một cluster controller, hai process module (PM1 là module có sẵn, và PM2) và một module kết hợp transport và cassette. Controller nhận một địa chỉ chưa dùng, mỗi module giữ hoặc nhận địa chỉ riêng và có cổng riêng. PM1 giữ các session ID có sẵn (ví dụ 100 cho processing và 103 cho exception), còn PM2 và các module khác bắt đầu từ ID 64, là giá trị có sẵn đầu tiên. Ví dụ cho thấy session ID là tùy ý, nhưng phải ghi lại tài liệu cho từng dịch vụ.</p>"
+      }
+    }
+  ],
+  "stateModels": [],
+  "tables": [
+    {
+      "tab": "sessions",
+      "title": {
+        "en": "Required sessions (Table 1)",
+        "vi": "Các session bắt buộc (Bảng 1)"
+      },
+      "head": [
+        {
+          "en": "Client",
+          "vi": "Client"
+        },
+        {
+          "en": "Server",
+          "vi": "Server"
+        },
+        {
+          "en": "Services",
+          "vi": "Dịch vụ"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Cluster controller",
+            "vi": "Cluster controller"
+          },
+          {
+            "en": "Transport module",
+            "vi": "Transport module"
+          },
+          {
+            "en": "Object, material movement, exception, event reporting",
+            "vi": "Object, material movement, exception, event reporting"
+          }
+        ],
+        [
+          {
+            "en": "Cluster controller",
+            "vi": "Cluster controller"
+          },
+          {
+            "en": "Cassette module",
+            "vi": "Cassette module"
+          },
+          {
+            "en": "Object, material movement, exception, event reporting",
+            "vi": "Object, material movement, exception, event reporting"
+          }
+        ],
+        [
+          {
+            "en": "Cluster controller",
+            "vi": "Cluster controller"
+          },
+          {
+            "en": "Process module",
+            "vi": "Process module"
+          },
+          {
+            "en": "Object, processing, recipe, material movement, exception, event reporting",
+            "vi": "Object, processing, recipe, material movement, exception, event reporting"
+          }
+        ],
+        [
+          {
+            "en": "Cassette module",
+            "vi": "Cassette module"
+          },
+          {
+            "en": "Transport module",
+            "vi": "Transport module"
+          },
+          {
+            "en": "Object, material movement",
+            "vi": "Object, material movement"
+          }
+        ],
+        [
+          {
+            "en": "Process module",
+            "vi": "Process module"
+          },
+          {
+            "en": "Transport module",
+            "vi": "Transport module"
+          },
+          {
+            "en": "Object, material movement",
+            "vi": "Object, material movement"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "cfg",
+      "title": {
+        "en": "Configuration parameters (Table 2)",
+        "vi": "Tham số cấu hình (Bảng 2)"
+      },
+      "head": [
+        {
+          "en": "Parameter",
+          "vi": "Tham số"
+        },
+        {
+          "en": "Defines",
+          "vi": "Xác định"
+        },
+        {
+          "en": "Unique within",
+          "vi": "Duy nhất trong"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "IP address",
+            "vi": "IP address"
+          },
+          {
+            "en": "Platform",
+            "vi": "Nền tảng"
+          },
+          {
+            "en": "Network",
+            "vi": "Mạng"
+          }
+        ],
+        [
+          {
+            "en": "Port number",
+            "vi": "Port number"
+          },
+          {
+            "en": "TCP/IP connection",
+            "vi": "Kết nối TCP/IP"
+          },
+          {
+            "en": "Platform",
+            "vi": "Nền tảng"
+          }
+        ],
+        [
+          {
+            "en": "Session ID",
+            "vi": "Session ID"
+          },
+          {
+            "en": "CTMC service",
+            "vi": "Dịch vụ CTMC"
+          },
+          {
+            "en": "TCP/IP connection",
+            "vi": "Kết nối TCP/IP"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "exvals",
+      "title": {
+        "en": "Worked example values",
+        "vi": "Giá trị của ví dụ minh họa"
+      },
+      "head": [
+        {
+          "en": "Module",
+          "vi": "Module"
+        },
+        {
+          "en": "IP address",
+          "vi": "Địa chỉ IP"
+        },
+        {
+          "en": "Port / session IDs",
+          "vi": "Cổng / session ID"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Cluster controller",
+            "vi": "Cluster controller"
+          },
+          {
+            "en": "192.25.63.205",
+            "vi": "192.25.63.205"
+          },
+          {
+            "en": "Client; initiates all connections",
+            "vi": "Client; khởi tạo mọi kết nối"
+          }
+        ],
+        [
+          {
+            "en": "TM and CM (combined)",
+            "vi": "TM and CM (combined)"
+          },
+          {
+            "en": "192.25.63.206",
+            "vi": "192.25.63.206"
+          },
+          {
+            "en": "Port 2000 (TM), 5000 (CM); IDs 1, 64–66",
+            "vi": "Cổng 2000 (TM), 5000 (CM); ID 1, 64–66"
+          }
+        ],
+        [
+          {
+            "en": "PM1 (existing)",
+            "vi": "PM1 (existing)"
+          },
+          {
+            "en": "192.25.63.122",
+            "vi": "192.25.63.122"
+          },
+          {
+            "en": "Port 8000; IDs 1, 100–104",
+            "vi": "Cổng 8000; ID 1, 100–104"
+          }
+        ],
+        [
+          {
+            "en": "PM2",
+            "vi": "PM2"
+          },
+          {
+            "en": "192.25.63.207",
+            "vi": "192.25.63.207"
+          },
+          {
+            "en": "Port 8001; IDs 1, 64–68",
+            "vi": "Cổng 8001; ID 1, 64–68"
+          }
+        ]
+      ]
+    }
+  ],
+  "capabilities": [],
+  "quiz": [
+    {
+      "q": {
+        "en": "Which session ID is always used for object services?",
+        "vi": "Session ID nào luôn dùng cho object services?"
+      },
+      "options": {
+        "en": [
+          "1",
+          "0",
+          "64",
+          "65535"
+        ],
+        "vi": [
+          "1",
+          "0",
+          "64",
+          "65535"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Object services always use session ID 1; ID 0 is reserved and 65535 is reserved by HSMS.",
+        "vi": "Object services luôn dùng session ID 1; ID 0 dành riêng và 65535 do HSMS giữ."
+      }
+    },
+    {
+      "q": {
+        "en": "Which side connects in Active mode?",
+        "vi": "Phía nào kết nối ở chế độ Active?"
+      },
+      "options": {
+        "en": [
+          "The client",
+          "The server",
+          "Both sides always",
+          "Neither; Passive only"
+        ],
+        "vi": [
+          "Client",
+          "Server",
+          "Cả hai luôn luôn",
+          "Không bên nào; chỉ Passive"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "The client connects in Active mode and sends Select; the server is passive.",
+        "vi": "Client kết nối ở chế độ Active và gửi Select; server ở chế độ passive."
+      }
+    },
+    {
+      "q": {
+        "en": "What must every module provide for physical connection?",
+        "vi": "Mỗi module phải cung cấp gì để kết nối vật lý?"
+      },
+      "options": {
+        "en": [
+          "An AUI connector on Ethernet",
+          "A serial RS-232 port only",
+          "A wireless radio",
+          "Nothing; the cable is optional"
+        ],
+        "vi": [
+          "Giao diện AUI trên Ethernet",
+          "Chỉ cổng nối tiếp RS-232",
+          "Radio không dây",
+          "Không cần gì; cáp là tùy chọn"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Section 7 requires an AUI connector; other connectors may be added.",
+        "vi": "Mục 7 yêu cầu giao diện AUI; đầu nối khác có thể thêm vào."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "HSMS",
+        "vi": "HSMS"
+      },
+      "def": {
+        "en": "High-Speed SECS Message Services: carries SECS-II messages over TCP/IP.",
+        "vi": "High-Speed SECS Message Services: mang thông điệp SECS-II qua TCP/IP."
+      }
+    },
+    {
+      "term": {
+        "en": "Session ID",
+        "vi": "Session ID"
+      },
+      "def": {
+        "en": "Selects one CTMC service within a connection; object services use ID 1.",
+        "vi": "Chọn một dịch vụ CTMC trong kết nối; object services dùng ID 1."
+      }
+    },
+    {
+      "term": {
+        "en": "Active / Passive",
+        "vi": "Active / Passive"
+      },
+      "def": {
+        "en": "Client connects Active; server listens Passive.",
+        "vi": "Client kết nối Active; server lắng nghe Passive."
+      }
+    },
+    {
+      "term": {
+        "en": "Linktest",
+        "vi": "Linktest"
+      },
+      "def": {
+        "en": "Keep-alive check; a timeout counts as a communication failure.",
+        "vi": "Kiểm tra duy trì kết nối; hết thời gian chờ được tính là lỗi truyền thông."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e381-e38",
+      "name": {
+        "en": "SEMI E38 (CTMC)",
+        "vi": "SEMI E38 (CTMC)"
+      },
+      "desc": {
+        "en": "The services this environment carries.",
+        "vi": "Các dịch vụ mà môi trường này mang đi."
+      }
+    },
+    {
+      "id": "related-e381-e37",
+      "name": {
+        "en": "SEMI E37 (HSMS)",
+        "vi": "SEMI E37 (HSMS)"
+      },
+      "desc": {
+        "en": "The message transport this standard requires.",
+        "vi": "Lớp truyền thông điệp mà tiêu chuẩn này yêu cầu."
+      }
+    },
+    {
+      "id": "related-e381-e5",
+      "name": {
+        "en": "SEMI E5 (SECS-II)",
+        "vi": "SEMI E5 (SECS-II)"
+      },
+      "desc": {
+        "en": "The message content format used by the CTMC services.",
+        "vi": "Định dạng nội dung thông điệp dùng cho dịch vụ CTMC."
+      }
+    }
+  ]
+}

@@ -1,0 +1,712 @@
+{
+  "_readme": "Nội dung SEMI E36.1 (Tag Library và metadata cho E36). Mọi trường văn bản có dạng {\"en\": ..., \"vi\": ...}. Đây là bản TÓM TẮT GIẢI THÍCH để học, viết lại bằng lời riêng. Tiêu chuẩn đang Inactive (vẫn có hiệu lực sử dụng). Hình 1 và Hình 2 là hình vẽ lại dạng tóm tắt, không phải hình gốc.",
+  "id": "e36-1",
+  "code": "E36.1",
+  "name": {
+    "en": "E36.1 · Tag Library and metadata",
+    "vi": "E36.1 · Tag Library và metadata"
+  },
+  "revision": {
+    "en": "E36.1-0704 (Inactive status; still valid for use). Parent: E36.",
+    "vi": "E36.1-0704 (trạng thái Inactive; vẫn có hiệu lực sử dụng). Chuẩn cha: E36."
+  },
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. Check SEMI E36.1 before implementing.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Hãy kiểm tra SEMI E36.1 trước khi triển khai."
+  },
+  "tabs": [
+    "overview",
+    "tags",
+    "example",
+    "schema",
+    "quiz"
+  ],
+  "overview": {
+    "en": "E36.1 supplies the vocabulary E36 uses: the tags (Manual, Recipe, Procedure, Component and so on), the metadata that describes each tag, and the two compliance levels (identity, then type and metadata).",
+    "vi": "E36.1 cung cấp từ vựng mà E36 dùng: các thẻ (Manual, Recipe, Procedure, Component, v.v.), metadata mô tả từng thẻ, và hai mức tuân thủ (nhận dạng, rồi kiểu và metadata)."
+  },
+  "analogy": {
+    "en": "E36 is the grammar of the document. E36.1 is the dictionary: it lists each word (tag), the fields it must carry (metadata), and the allowed values for those fields.",
+    "vi": "E36 là ngữ pháp của tài liệu. E36.1 là từ điển: nó liệt kê từng từ (thẻ), các trường bắt buộc phải có (metadata), và giá trị được phép của các trường đó."
+  },
+  "lessons": [
+    {
+      "id": "e361-purpose",
+      "title": {
+        "en": "1. Purpose and status",
+        "vi": "1. Mục đích và trạng thái"
+      },
+      "body": {
+        "en": "<p>E36.1 is the <b>consolidated Tag Library</b> needed to implement E36. It defines the metadata and tags that make documents identifiable and manageable. Like E36, it is <b>Inactive</b> but still valid for use.</p>",
+        "vi": "<p>E36.1 là <b>Tag Library hợp nhất</b> cần để triển khai E36. Nó định nghĩa metadata và thẻ giúp tài liệu có thể nhận diện và quản lý. Giống E36, tiêu chuẩn ở trạng thái <b>Inactive</b> nhưng vẫn có hiệu lực sử dụng.</p>"
+      }
+    },
+    {
+      "id": "e361-levels",
+      "title": {
+        "en": "2. Two levels of compliance",
+        "vi": "2. Hai mức tuân thủ"
+      },
+      "body": {
+        "en": "<p>Compliance has two layers, and the second needs the first:</p><ul><li><b>Level 1 · Identity</b>: each item gets a globally unique identifier. <i>ItemID</i> groups all versions of one item into an equivalence class; <i>EditionID</i> names one specific version inside that class.</li><li><b>Level 2 · Type and metadata</b>: the item uses a standard tag name and carries a small set of standard metadata, so its meaning can be interpreted correctly.</li></ul><p>Layering makes the standard easy to adopt step by step. Level 2 metadata depends on the identity layer.</p>",
+        "vi": "<p>Tuân thủ có hai lớp, và lớp thứ hai cần lớp thứ nhất:</p><ul><li><b>Mức 1 · Nhận dạng</b>: mỗi mục có một định danh duy nhất toàn cục. <i>ItemID</i> gom mọi phiên bản của một mục vào một lớp tương đương; <i>EditionID</i> đặt tên cho một phiên bản cụ thể trong lớp đó.</li><li><b>Mức 2 · Kiểu và metadata</b>: mục dùng tên thẻ chuẩn và mang một tập nhỏ metadata chuẩn, để ý nghĩa được diễn giải đúng.</li></ul><p>Phân lớp giúp áp dụng tiêu chuẩn từng bước. Metadata mức 2 phụ thuộc vào lớp nhận dạng.</p>"
+      }
+    },
+    {
+      "id": "e361-metadata",
+      "title": {
+        "en": "3. Metadata foundations: RDF, Dublin Core and e36base",
+        "vi": "3. Nền tảng metadata: RDF, Dublin Core và e36base"
+      },
+      "body": {
+        "en": "<p>Metadata uses three namespaces: <b>DC</b> (Dublin Core: title, publisher, subject, description, format, source, language, rights), <b>RDF</b> (the type relationship), and <b>e36base</b> (E36-specific items).</p><p>In e36base: <b>ReleaseDate</b> is mandatory and marks when the content becomes valid; <b>ExpirationDate</b> marks when it becomes invalid; <b>VersionString</b> is a human-readable version name.</p><p>Because metadata is separate from content, it can live in a relational database while the content stays in its native XML. The design favours externalizing structure to keep the model simple.</p>",
+        "vi": "<p>Metadata dùng ba namespace: <b>DC</b> (Dublin Core: tiêu đề, nhà xuất bản, chủ đề, mô tả, định dạng, nguồn, ngôn ngữ, quyền), <b>RDF</b> (quan hệ kiểu), và <b>e36base</b> (các mục riêng của E36).</p><p>Trong e36base: <b>ReleaseDate</b> là bắt buộc và đánh dấu thời điểm nội dung có hiệu lực; <b>ExpirationDate</b> đánh dấu thời điểm hết hiệu lực; <b>VersionString</b> là tên phiên bản đọc được.</p><p>Vì metadata tách khỏi nội dung, nó có thể nằm trong cơ sở dữ liệu quan hệ trong khi nội dung giữ ở XML gốc. Thiết kế ưu tiên đưa cấu trúc ra ngoài để giữ mô hình đơn giản.</p>"
+      }
+    },
+    {
+      "id": "e361-identifiers",
+      "title": {
+        "en": "4. Why identifiers matter",
+        "vi": "4. Vì sao định danh quan trọng"
+      },
+      "body": {
+        "en": "<p>An identifier that is independent of the content makes many tasks possible: <b>versioning</b>, <b>security</b>, <b>lookup</b>, <b>distributed metadata</b> and <b>efficient distribution</b>. The standard recommends GUID-based URIs, though any scheme that guarantees global uniqueness is acceptable.</p>",
+        "vi": "<p>Một định danh độc lập với nội dung giúp thực hiện nhiều việc: <b>quản lý phiên bản</b>, <b>bảo mật</b>, <b>tra cứu</b>, <b>metadata phân tán</b> và <b>phân phối hiệu quả</b>. Tiêu chuẩn khuyến nghị URI dạng GUID, nhưng mọi cơ chế đảm bảo duy nhất toàn cục đều được chấp nhận.</p>"
+      }
+    },
+    {
+      "id": "e361-manual",
+      "title": {
+        "en": "5. Manual and Configuration",
+        "vi": "5. Manual và Configuration"
+      },
+      "body": {
+        "en": "<p><b>Manual</b> defines a document in a manual set. Its manual type is one of eight: operations, installation, maintenance, maintenance schedule, parts list, troubleshooting, release notes, and training.</p><p><b>Configuration</b> describes one unique piece of equipment. Its <b>WaferSize</b> is mandatory and must be 200 mm, 300 mm or Other. Other fields are mainframe, technology area (nine values from lithography to assembly/test), free-text process, and supplier equipment identifier.</p>",
+        "vi": "<p><b>Manual</b> định nghĩa một tài liệu trong bộ sổ tay. Loại sổ tay là một trong tám: vận hành, lắp đặt, bảo trì, lịch bảo trì, danh mục phụ tùng, xử lý sự cố, ghi chú phát hành, và đào tạo.</p><p><b>Configuration</b> mô tả một thiết bị duy nhất. <b>WaferSize</b> là bắt buộc và phải là 200 mm, 300 mm hoặc Other. Các trường khác là mainframe, khu vực công nghệ (chín giá trị từ quang khắc đến lắp ráp/kiểm thử), quy trình dạng văn bản tự do, và mã thiết bị do nhà cung cấp đặt.</p>"
+      }
+    },
+    {
+      "id": "e361-recipe",
+      "title": {
+        "en": "6. Recipe and Procedure",
+        "vi": "6. Recipe và Procedure"
+      },
+      "body": {
+        "en": "<p><b>Recipe</b> is a set of instructions for process, test or qualification on specific equipment. Its <b>RecipeType</b> is Process (process wafers), Test (validate an adjustment or function), or Qualification (check parameters within range limits).</p><p><b>Procedure</b> describes a sequence of operations, usually done by operations or service staff. Its content is interpreted as steps. <b>ProcedureType</b> has six values: Maintenance, Installation, Operation, ToolRemoval, Safety and Usage. For periodic procedures, <b>ScheduleType</b> is Wafer Based, CalendarTimeBased or ProcessTimeBased, and <b>ScheduleUnits</b> is the matching count: wafers, elapsed days, or elapsed process hours.</p>",
+        "vi": "<p><b>Recipe</b> là bộ hướng dẫn cho quy trình, kiểm thử hoặc đánh giá trên thiết bị cụ thể. <b>RecipeType</b> là Process (xử lý wafer), Test (kiểm tra điều chỉnh hoặc chức năng), hoặc Qualification (kiểm tra thông số trong giới hạn).</p><p><b>Procedure</b> mô tả chuỗi thao tác, thường do nhân viên vận hành hoặc dịch vụ thực hiện. Nội dung được diễn giải như các bước. <b>ProcedureType</b> có sáu giá trị: Maintenance, Installation, Operation, ToolRemoval, Safety và Usage. Với quy trình định kỳ, <b>ScheduleType</b> là Wafer Based, CalendarTimeBased hoặc ProcessTimeBased, và <b>ScheduleUnits</b> là số đếm tương ứng: số wafer, số ngày, hoặc số giờ xử lý.</p>"
+      }
+    },
+    {
+      "id": "e361-component",
+      "title": {
+        "en": "7. Component, Narrative, ErrorCode, Media, SafetyItem",
+        "vi": "7. Component, Narrative, ErrorCode, Media, SafetyItem"
+      },
+      "body": {
+        "en": "<p><b>Component</b> is a physical or logical part of equipment, with supplier part number, OEM part number, part name and OEM name.</p><p><b>Narrative</b> holds free content (text and graphics). <b>ErrorCode</b> holds equipment error text plus a supplier error number.</p><p><b>Media</b> links a file with a caption and a category. There are eleven categories, including electrical and plumbing schematics, mechanical drawing, facility layout, equipment template, part locator, flow and process charts, diagram, screen capture and photograph.</p><p><b>SafetyItem</b> carries safety information that refers to recognised safety standards such as SEMI S13.</p>",
+        "vi": "<p><b>Component</b> là một bộ phận vật lý hoặc logic của thiết bị, với mã phụ tùng của nhà cung cấp, mã OEM, tên bộ phận và tên OEM.</p><p><b>Narrative</b> chứa nội dung tự do (văn bản và hình). <b>ErrorCode</b> chứa mô tả lỗi của thiết bị cùng số lỗi do nhà cung cấp đặt.</p><p><b>Media</b> liên kết một tệp với chú thích và danh mục. Có mười một danh mục, gồm sơ đồ điện và sơ đồ đường ống, bản vẽ cơ khí, bố trí cơ sở, mẫu thiết bị, bảng định vị phụ tùng, lưu đồ và biểu đồ quy trình, sơ đồ, ảnh chụp màn hình và ảnh.</p><p><b>SafetyItem</b> chứa thông tin an toàn, tham chiếu các tiêu chuẩn đã được công nhận như SEMI S13.</p>"
+      }
+    },
+    {
+      "id": "e361-company",
+      "title": {
+        "en": "8. Company and Publisher",
+        "vi": "8. Company và Publisher"
+      },
+      "body": {
+        "en": "<p><b>Company</b> describes the legal entity that makes the equipment. Its <b>CompanyName</b> and <b>CompanyURL</b> are both mandatory.</p><p><b>Publisher</b> names the business unit that owns the content, with <b>BusinessUnit</b> (a supplier-defined name plus the company) and <b>BusinessUnitURL</b>.</p>",
+        "vi": "<p><b>Company</b> mô tả pháp nhân sản xuất thiết bị. <b>CompanyName</b> và <b>CompanyURL</b> đều bắt buộc.</p><p><b>Publisher</b> nêu đơn vị kinh doanh sở hữu nội dung, với <b>BusinessUnit</b> (tên do nhà cung cấp đặt cộng với tên công ty) và <b>BusinessUnitURL</b>.</p>"
+      }
+    },
+    {
+      "id": "e361-example",
+      "title": {
+        "en": "9. Example: identity and metadata graph",
+        "vi": "9. Ví dụ: đồ thị nhận dạng và metadata"
+      },
+      "body": {
+        "en": "<p>The standard shows a small RDF example and the resulting graph. Five records are described: two <b>Components</b> (both titled Cables, with different part numbers and OEMs), one <b>Procedure</b> (an operation procedure), one <b>Recipe</b> (a process recipe) and one <b>SafetyItem</b>. Each record has an identifier, a release date, and a title, plus its own key field.</p><p>Read the graph as triples: subject, predicate, object. The subject is the record, the arrows are the relationships, and a box at the end is a literal value while an oval is another resource. Figure 2 below redraws this graph in simplified form.</p>",
+        "vi": "<p>Tiêu chuẩn đưa ra một ví dụ RDF nhỏ và đồ thị tương ứng. Năm bản ghi được mô tả: hai <b>Component</b> (đều có tiêu đề Cables, khác mã phụ tùng và OEM), một <b>Procedure</b> (quy trình vận hành), một <b>Recipe</b> (công thức xử lý) và một <b>SafetyItem</b>. Mỗi bản ghi có định danh, ngày phát hành và tiêu đề, cộng với một trường khóa riêng.</p><p>Đọc đồ thị theo bộ ba: chủ thể, vị từ, đối tượng. Chủ thể là bản ghi, mũi tên là quan hệ, hộp ở đầu mũi tên là giá trị chữ, còn hình bầu dục là tài nguyên khác. Hình 2 bên dưới vẽ lại đồ thị này ở dạng đơn giản.</p>"
+      }
+    },
+    {
+      "id": "e361-schema",
+      "title": {
+        "en": "10. Schema: the E36Item class hierarchy",
+        "vi": "10. Schema: cây lớp E36Item"
+      },
+      "body": {
+        "en": "<p>The schema describes every tag as a subclass of one root, <b>E36Item</b>. The eleven tag classes (Manual, Configuration, Recipe, Procedure, Component, Narrative, ErrorCode, Media, SafetyItem, Company, Publisher) each inherit the identity and metadata of E36Item. Each property then belongs to one class: for example <i>waferSize</i> belongs to Configuration, and <i>mediaUrl</i> belongs to Media.</p><p>Figure 1 below shows this hierarchy. Note that the schema text lists the Configuration class twice; this is a repetition in the source, and the meaning does not change.</p>",
+        "vi": "<p>Schema mô tả mọi thẻ như một lớp con của một gốc, <b>E36Item</b>. Mười một lớp thẻ (Manual, Configuration, Recipe, Procedure, Component, Narrative, ErrorCode, Media, SafetyItem, Company, Publisher) đều kế thừa nhận dạng và metadata của E36Item. Mỗi thuộc tính thuộc về một lớp: ví dụ <i>waferSize</i> thuộc Configuration, còn <i>mediaUrl</i> thuộc Media.</p><p>Hình 1 bên dưới thể hiện cây này. Lưu ý phần schema trong văn bản liệt kê lớp Configuration hai lần; đây là sự lặp lại trong nguồn, không làm đổi ý nghĩa.</p>"
+      }
+    }
+  ],
+  "stateModels": [],
+  "tables": [
+    {
+      "tab": "tags",
+      "title": {
+        "en": "Consolidated Tag Library: elements",
+        "vi": "Tag Library hợp nhất: các element"
+      },
+      "head": [
+        {
+          "en": "Element",
+          "vi": "Element"
+        },
+        {
+          "en": "Purpose",
+          "vi": "Mục đích"
+        },
+        {
+          "en": "Mandatory metadata",
+          "vi": "Metadata bắt buộc"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Manual",
+            "vi": "Manual"
+          },
+          {
+            "en": "A document in a manual set",
+            "vi": "Một tài liệu trong bộ sổ tay"
+          },
+          {
+            "en": "Manual type (optional)",
+            "vi": "Loại sổ tay (tùy chọn)"
+          }
+        ],
+        [
+          {
+            "en": "Configuration",
+            "vi": "Configuration"
+          },
+          {
+            "en": "One unique piece of equipment",
+            "vi": "Một thiết bị duy nhất"
+          },
+          {
+            "en": "WaferSize",
+            "vi": "WaferSize"
+          }
+        ],
+        [
+          {
+            "en": "Recipe",
+            "vi": "Recipe"
+          },
+          {
+            "en": "Process, test or qualification set-up",
+            "vi": "Thiết lập quy trình, kiểm thử hoặc đánh giá"
+          },
+          {
+            "en": "RecipeType (optional)",
+            "vi": "RecipeType (tùy chọn)"
+          }
+        ],
+        [
+          {
+            "en": "Procedure",
+            "vi": "Procedure"
+          },
+          {
+            "en": "A sequence of operations",
+            "vi": "Một chuỗi thao tác"
+          },
+          {
+            "en": "ProcedureType (optional)",
+            "vi": "ProcedureType (tùy chọn)"
+          }
+        ],
+        [
+          {
+            "en": "Component",
+            "vi": "Component"
+          },
+          {
+            "en": "A physical or logical part",
+            "vi": "Một bộ phận vật lý hoặc logic"
+          },
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          {
+            "en": "Narrative",
+            "vi": "Narrative"
+          },
+          {
+            "en": "Free text and graphics",
+            "vi": "Văn bản và hình tự do"
+          },
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          {
+            "en": "ErrorCode",
+            "vi": "ErrorCode"
+          },
+          {
+            "en": "Equipment error description",
+            "vi": "Mô tả lỗi thiết bị"
+          },
+          {
+            "en": "ErrorNumber (optional)",
+            "vi": "ErrorNumber (tùy chọn)"
+          }
+        ],
+        [
+          {
+            "en": "Media",
+            "vi": "Media"
+          },
+          {
+            "en": "A linked file with caption",
+            "vi": "Một tệp liên kết kèm chú thích"
+          },
+          {
+            "en": "MediaURL, Caption (optional)",
+            "vi": "MediaURL, Caption (tùy chọn)"
+          }
+        ],
+        [
+          {
+            "en": "SafetyItem",
+            "vi": "SafetyItem"
+          },
+          {
+            "en": "Safety information",
+            "vi": "Thông tin an toàn"
+          },
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ],
+        [
+          {
+            "en": "Company",
+            "vi": "Company"
+          },
+          {
+            "en": "Legal entity that makes the equipment",
+            "vi": "Pháp nhân sản xuất thiết bị"
+          },
+          {
+            "en": "CompanyName, CompanyURL",
+            "vi": "CompanyName, CompanyURL"
+          }
+        ],
+        [
+          {
+            "en": "Publisher",
+            "vi": "Publisher"
+          },
+          {
+            "en": "Business unit that owns the content",
+            "vi": "Đơn vị kinh doanh sở hữu nội dung"
+          },
+          {
+            "en": "None",
+            "vi": "Không có"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "tags",
+      "title": {
+        "en": "Allowed values for key metadata",
+        "vi": "Giá trị cho metadata chính"
+      },
+      "head": [
+        {
+          "en": "Metadata",
+          "vi": "Metadata"
+        },
+        {
+          "en": "Allowed values",
+          "vi": "Giá trị cho phép"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "ManualType",
+            "vi": "ManualType"
+          },
+          {
+            "en": "Operations, Installation, Maintenance, MaintenanceSchedule, PartsList, Troubleshooting, ReleaseNotes, Training",
+            "vi": "Operations, Installation, Maintenance, MaintenanceSchedule, PartsList, Troubleshooting, ReleaseNotes, Training"
+          }
+        ],
+        [
+          {
+            "en": "RecipeType",
+            "vi": "RecipeType"
+          },
+          {
+            "en": "Process, Test, Qualification",
+            "vi": "Process, Test, Qualification"
+          }
+        ],
+        [
+          {
+            "en": "ProcedureType",
+            "vi": "ProcedureType"
+          },
+          {
+            "en": "Maintenance, Installation, Operation, ToolRemoval, Safety, Usage",
+            "vi": "Maintenance, Installation, Operation, ToolRemoval, Safety, Usage"
+          }
+        ],
+        [
+          {
+            "en": "ScheduleType",
+            "vi": "ScheduleType"
+          },
+          {
+            "en": "Wafer Based, CalendarTimeBased, ProcessTimeBased",
+            "vi": "Wafer Based, CalendarTimeBased, ProcessTimeBased"
+          }
+        ],
+        [
+          {
+            "en": "WaferSize",
+            "vi": "WaferSize"
+          },
+          {
+            "en": "200 mm, 300 mm, Other",
+            "vi": "200 mm, 300 mm, Other"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "tags",
+      "title": {
+        "en": "Media categories",
+        "vi": "Danh mục Media"
+      },
+      "head": [
+        {
+          "en": "Category",
+          "vi": "Danh mục"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "ElectricalSchematic",
+            "vi": "ElectricalSchematic"
+          },
+          {
+            "en": "Electrical application or theory",
+            "vi": "Ứng dụng hoặc lý thuyết điện"
+          }
+        ],
+        [
+          {
+            "en": "MechanicalDrawing",
+            "vi": "MechanicalDrawing"
+          },
+          {
+            "en": "Mechanical structure of parts or assembly",
+            "vi": "Cấu trúc cơ khí của bộ phận hoặc cụm"
+          }
+        ],
+        [
+          {
+            "en": "PlumbingSchematic",
+            "vi": "PlumbingSchematic"
+          },
+          {
+            "en": "Gas, pneumatic, vacuum or hydraulic layout",
+            "vi": "Bố trí khí, khí nén, chân không hoặc thủy lực"
+          }
+        ],
+        [
+          {
+            "en": "FacilityLayout",
+            "vi": "FacilityLayout"
+          },
+          {
+            "en": "Space, electrical, plumbing and environment needs",
+            "vi": "Nhu cầu không gian, điện, đường ống, môi trường"
+          }
+        ],
+        [
+          {
+            "en": "EquipmentTemplate",
+            "vi": "EquipmentTemplate"
+          },
+          {
+            "en": "Pre-cut guide for footprint",
+            "vi": "Mẫu cắt sẵn để xác định diện tích đặt"
+          }
+        ],
+        [
+          {
+            "en": "PartLocator",
+            "vi": "PartLocator"
+          },
+          {
+            "en": "Location and number of a part in the assembly",
+            "vi": "Vị trí và số hiệu của bộ phận trong cụm"
+          }
+        ],
+        [
+          {
+            "en": "FlowChart",
+            "vi": "FlowChart"
+          },
+          {
+            "en": "Instructional steps for operation or repair",
+            "vi": "Các bước hướng dẫn vận hành hoặc sửa chữa"
+          }
+        ],
+        [
+          {
+            "en": "ProcessChart",
+            "vi": "ProcessChart"
+          },
+          {
+            "en": "Characterisation data for the process",
+            "vi": "Dữ liệu đặc trưng của quy trình"
+          }
+        ],
+        [
+          {
+            "en": "Diagram",
+            "vi": "Diagram"
+          },
+          {
+            "en": "Block and engineering diagrams",
+            "vi": "Sơ đồ khối và sơ đồ kỹ thuật"
+          }
+        ],
+        [
+          {
+            "en": "ScreenCapture",
+            "vi": "ScreenCapture"
+          },
+          {
+            "en": "A saved copy of a displayed screen",
+            "vi": "Bản lưu của màn hình đang hiển thị"
+          }
+        ],
+        [
+          {
+            "en": "Photograph",
+            "vi": "Photograph"
+          },
+          {
+            "en": "Image captured photographically",
+            "vi": "Ảnh chụp"
+          }
+        ]
+      ]
+    }
+  ],
+  "capabilities": [],
+  "quiz": [
+    {
+      "q": {
+        "en": "Which level depends on the other?",
+        "vi": "Mức nào phụ thuộc vào mức còn lại?"
+      },
+      "options": {
+        "en": [
+          "Level 2 metadata depends on the Level 1 identity layer",
+          "Level 1 depends on Level 2 type data",
+          "Neither depends on the other",
+          "Both depend on the Tag Library only"
+        ],
+        "vi": [
+          "Metadata mức 2 phụ thuộc vào lớp nhận dạng mức 1",
+          "Mức 1 phụ thuộc vào dữ liệu kiểu mức 2",
+          "Không mức nào phụ thuộc mức nào",
+          "Cả hai chỉ phụ thuộc vào Tag Library"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Section 6.1.1: the metadata depends on the identity layer.",
+        "vi": "Mục 6.1.1: metadata phụ thuộc vào lớp nhận dạng."
+      }
+    },
+    {
+      "q": {
+        "en": "Which WaferSize values are allowed?",
+        "vi": "Những giá trị WaferSize nào được phép?"
+      },
+      "options": {
+        "en": [
+          "200 mm, 300 mm or Other",
+          "150 mm or 200 mm only",
+          "Any number the supplier chooses",
+          "450 mm only"
+        ],
+        "vi": [
+          "200 mm, 300 mm hoặc Other",
+          "Chỉ 150 mm hoặc 200 mm",
+          "Bất kỳ số nào nhà cung cấp chọn",
+          "Chỉ 450 mm"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "WaferSize is mandatory and takes 200 mm, 300 mm or Other.",
+        "vi": "WaferSize là bắt buộc và nhận 200 mm, 300 mm hoặc Other."
+      }
+    },
+    {
+      "q": {
+        "en": "For a wafer-based procedure, what does ScheduleUnits count?",
+        "vi": "Với quy trình theo wafer, ScheduleUnits đếm gì?"
+      },
+      "options": {
+        "en": [
+          "The number of wafers",
+          "The number of elapsed days",
+          "The number of process hours",
+          "The number of safety items"
+        ],
+        "vi": [
+          "Số lượng wafer",
+          "Số ngày đã trôi qua",
+          "Số giờ xử lý",
+          "Số mục an toàn"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "When ScheduleType is Wafer Based, ScheduleUnits is the number of wafers.",
+        "vi": "Khi ScheduleType là Wafer Based, ScheduleUnits là số wafer."
+      }
+    },
+    {
+      "q": {
+        "en": "Which two Company fields are mandatory?",
+        "vi": "Hai trường Company nào là bắt buộc?"
+      },
+      "options": {
+        "en": [
+          "CompanyName and CompanyURL",
+          "CompanyName and BusinessUnit",
+          "CompanyURL and ReleaseDate",
+          "BusinessUnitURL and ExpirationDate"
+        ],
+        "vi": [
+          "CompanyName và CompanyURL",
+          "CompanyName và BusinessUnit",
+          "CompanyURL và ReleaseDate",
+          "BusinessUnitURL và ExpirationDate"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "Both CompanyName and CompanyURL are mandatory.",
+        "vi": "Cả CompanyName và CompanyURL đều bắt buộc."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "ItemID",
+        "vi": "ItemID"
+      },
+      "def": {
+        "en": "Globally unique identifier that groups versions of one item.",
+        "vi": "Định danh duy nhất toàn cục, gom các phiên bản của một mục."
+      }
+    },
+    {
+      "term": {
+        "en": "EditionID",
+        "vi": "EditionID"
+      },
+      "def": {
+        "en": "Identifies one specific version inside an ItemID class.",
+        "vi": "Xác định một phiên bản cụ thể trong lớp ItemID."
+      }
+    },
+    {
+      "term": {
+        "en": "ReleaseDate",
+        "vi": "ReleaseDate"
+      },
+      "def": {
+        "en": "Mandatory date when the content becomes valid.",
+        "vi": "Ngày bắt buộc khi nội dung bắt đầu có hiệu lực."
+      }
+    },
+    {
+      "term": {
+        "en": "E36Item",
+        "vi": "E36Item"
+      },
+      "def": {
+        "en": "Root class from which all E36 tags are derived.",
+        "vi": "Lớp gốc mà mọi thẻ E36 kế thừa."
+      }
+    },
+    {
+      "term": {
+        "en": "RDF triple",
+        "vi": "Bộ ba RDF"
+      },
+      "def": {
+        "en": "Subject, predicate and object: one fact in the metadata graph.",
+        "vi": "Chủ thể, vị từ và đối tượng: một sự kiện trong đồ thị metadata."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e361-e36",
+      "name": {
+        "en": "SEMI E36 (base)",
+        "vi": "SEMI E36 (cơ sở)"
+      },
+      "desc": {
+        "en": "The base markup standard this Tag Library implements.",
+        "vi": "Tiêu chuẩn markup cơ sở mà Tag Library này triển khai."
+      }
+    },
+    {
+      "id": "related-e361-dc",
+      "name": {
+        "en": "Dublin Core (DCMI)",
+        "vi": "Dublin Core (DCMI)"
+      },
+      "desc": {
+        "en": "The metadata vocabulary used for the DC namespace.",
+        "vi": "Bộ từ vựng metadata dùng cho namespace DC."
+      }
+    },
+    {
+      "id": "related-e361-rdf",
+      "name": {
+        "en": "RDF (W3C)",
+        "vi": "RDF (W3C)"
+      },
+      "desc": {
+        "en": "The metadata model used for Level 2 type and metadata.",
+        "vi": "Mô hình metadata dùng cho kiểu và metadata mức 2."
+      }
+    }
+  ]
+}

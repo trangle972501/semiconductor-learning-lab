@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AOI equipment architecture (interactive)</title>
+<style>
+:root { --bg:#ffffff; --fg:#1f2937; --mut:#6b7280; --line:#d1d5db; --panel:#f9fafb; --note:#fef3c7; --noteb:#d97706; }
+@media (prefers-color-scheme: dark) { :root { --bg:#1f2024; --fg:#e5e7eb; --mut:#9ca3af; --line:#4b5563; --panel:#2a2b30; --note:#3f3720; --noteb:#b45309; } }
+* { box-sizing: border-box; }
+body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); font-size:14px; }
+header { padding:14px 18px 6px; }
+h1 { font-size:18px; font-weight:500; margin:0 0 4px; }
+.sub { color:var(--mut); font-size:13px; margin:0; }
+.layout { display:grid; grid-template-columns: minmax(0,1fr) 320px; gap:16px; padding:12px 18px 24px; align-items:start; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+.card { border:1px solid var(--line); border-radius:12px; background:var(--bg); }
+.legend { display:flex; flex-wrap:wrap; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line); }
+.chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:4px 10px; background:none; color:var(--fg); font:inherit; font-size:12px; cursor:pointer; }
+.chip[aria-pressed="false"] { opacity:.4; }
+.chip i { display:inline-block; width:18px; height:0; border-top:3px solid; }
+.chip i.dash { border-top-style:dashed; }
+svg { width:100%; height:auto; display:block; }
+.fr { fill:none; stroke:var(--line); stroke-width:1; stroke-dasharray:6 4; }
+.frl { fill:var(--mut); font-size:12px; }
+.nd { cursor:pointer; stroke-width:1; }
+.nd:hover rect, .nd:focus rect { stroke-width:2; }
+.nd text { pointer-events:none; }
+.t { fill:var(--fg); font-size:13px; font-weight:500; }
+.s { fill:var(--mut); font-size:11px; }
+.k-ext rect { fill:var(--panel); stroke:var(--mut); }
+.k-ctrl rect { fill:#e6f1fb; stroke:#378add; }
+.k-motion rect { fill:#eaf3de; stroke:#639922; }
+.k-optic rect { fill:#eeedfe; stroke:#7f77dd; }
+.k-light rect { fill:#faeeda; stroke:#ba7517; }
+.k-cam rect { fill:#e1f5ee; stroke:#1d9e75; }
+.k-efem rect { fill:#faece7; stroke:#d85a30; }
+@media (prefers-color-scheme: dark) { .k-ctrl rect{fill:#0c2d4a} .k-motion rect{fill:#1e3311} .k-optic rect{fill:#26224a} .k-light rect{fill:#3d2a0a} .k-cam rect{fill:#0d3a2c} .k-efem rect{fill:#4a1f10} }
+.hit { stroke:transparent; stroke-width:14; fill:none; cursor:pointer; }
+.ed { fill:none; stroke-width:1.6; pointer-events:none; }
+.ed.dash { stroke-dasharray:6 4; }
+.elab { font-size:11px; fill:var(--fg); paint-order:stroke; stroke:var(--bg); stroke-width:4px; stroke-linejoin:round; pointer-events:none; }
+.off { display:none; }
+.faded { opacity:.18; }
+.sel rect { stroke-width:2.5; }
+aside h2 { font-size:15px; font-weight:500; margin:0 0 6px; }
+aside h3 { font-size:13px; font-weight:500; margin:14px 0 6px; color:var(--mut); }
+aside p { margin:0 0 6px; line-height:1.5; }
+.note { background:var(--note); border-left:3px solid var(--noteb); padding:8px 10px; border-radius:6px; margin:6px 0; line-height:1.5; }
+.conn { font-size:13px; line-height:1.5; margin:0 0 4px; cursor:pointer; color:var(--fg); background:none; border:0; padding:2px 0; text-align:left; font:inherit; display:block; }
+.conn:hover { text-decoration:underline; }
+.hint { color:var(--mut); font-size:13px; padding:12px; }
+ol.notes { padding-left:18px; margin:0; font-size:13px; line-height:1.5; }
+ol.notes li { margin-bottom:6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>AOI equipment architecture</h1>
+  <p class="sub">Click a block or a connection for details. Use the chips to show or hide connection types.</p>
+</header>
+<div class="layout">
+  <section class="card" aria-label="Architecture diagram">
+    <div class="legend" id="legend"></div>
+    <div style="padding:6px">
+      <svg id="dia" viewBox="0 0 1200 960" role="img" aria-labelledby="dia-t dia-d">
+        <title id="dia-t">AOI equipment architecture</title>
+        <desc id="dia-d">Blocks for the EAP host, KLARF and defect files, cabinet with master and slave PCs and traffic light, chamber with stage, review and scanning modules, and EFEM. Lines show TCP/IP, API call, serial, I/O, Modbus, file and planned SECS/GEM links.</desc>
+        <defs id="defs"></defs>
+        <g id="frames"></g>
+        <g id="edges"></g>
+        <g id="nodes"></g>
+      </svg>
+    </div>
+  </section>
+  <aside class="card" style="padding:14px 16px" id="panel" aria-live="polite">
+    <p class="hint" id="hint">Select a block or a connection in the diagram.</p>
+  </aside>
+</div>
+<div style="padding:0 18px 24px">
+  <section class="card" style="padding:14px 16px">
+    <h2 style="font-size:15px;font-weight:500;margin:0 0 8px">All notes from the diagram</h2>
+    <ol class="notes" id="allnotes"></ol>
+  </section>
+</div>
+
+<script>
+const TYPES = {
+  tcp:    { name: "TCP/IP",      color: "#378ADD", bidir: true },
+  api:    { name: "API call",    color: "#1D9E75", bidir: true },
+  serial: { name: "Serial",      color: "#BA7517", bidir: true },
+  io:     { name: "I/O",         color: "#7F77DD", bidir: true },
+  modbus: { name: "Modbus",      color: "#D85A30", bidir: true },
+  file:   { name: "File / path", color: "#6B7280", bidir: false, dash: true },
+  future: { name: "Planned (SECS/GEM)", color: "#E24B4A", bidir: true, dash: true }
+};
+
+const FRAMES = [
+  { id: "f-equip",  x: 20,  y: 140, w: 1160, h: 790, label: "AOI equipment" },
+  { id: "f-cab",    x: 40,  y: 165, w: 1120, h: 260, label: "Cabinet" },
+  { id: "f-ctrl",   x: 60,  y: 190, w: 740,  h: 220, label: "Control application" },
+  { id: "f-master", x: 75,  y: 215, w: 190,  h: 170, label: "Master PC" },
+  { id: "f-s1",     x: 830, y: 190, w: 150,  h: 100, label: "Slave PC 1" },
+  { id: "f-s2",     x: 830, y: 305, w: 150,  h: 100, label: "Slave PC 2" },
+  { id: "f-chamber",x: 40,  y: 450, w: 1120, h: 300, label: "Chamber" },
+  { id: "f-review", x: 260, y: 470, w: 400,  h: 270, label: "Review module" },
+  { id: "f-scan",   x: 690, y: 470, w: 460,  h: 270, label: "Scanning module" },
+  { id: "f-opt1",   x: 705, y: 495, w: 215,  h: 235, label: "Optical imaging system 1" },
+  { id: "f-opt2",   x: 935, y: 495, w: 205,  h: 235, label: "Optical imaging system 2" },
+  { id: "f-efem",   x: 40,  y: 770, w: 1120, h: 150, label: "EFEM" }
+];
+
+const NODES = [
+  { id: "eap", x: 60, y: 40, w: 170, h: 50, t: "EAP host", k: "ext",
+    d: "Host system above the equipment. Not connected yet: SECS/GEM is not implemented.",
+    n: ["SECS/GEM not existing yet"] },
+  { id: "klarf", x: 300, y: 40, w: 120, h: 56, t: "KLARF files", k: "ext",
+    d: "Defect result files written by the equipment.",
+    n: ["Maybe via the FTP. LOT_END report via SECS/GEM will share the path"] },
+  { id: "defects", x: 470, y: 40, w: 140, h: 60, t: "Defect images", s: "downsized", k: "ext",
+    d: "Defect images, downsized, kept for review.",
+    n: ["Currently not have diagnostics results"] },
+  { id: "traffic", x: 1000, y: 190, w: 140, h: 60, t: "Traffic light", k: "ext",
+    d: "Status light on the cabinet, driven by the window app through I/O.",
+    n: ["I/O also controls the vacuum pump (2 bits input, 2 bits output) and the power on/off of light source 1 and 2. Only 1 signal controls both light sources at the same time."] },
+  { id: "mysql", x: 90, y: 255, w: 160, h: 55, t: "MySQL", k: "ctrl",
+    d: "Database on the master PC.",
+    n: ["What is stored in the MySQL database next to recipes?"] },
+  { id: "calib", x: 290, y: 230, w: 150, h: 55, t: "Calibration files", s: "saved as XML", k: "ctrl",
+    d: "Calibration data saved as XML files, read by the window app." },
+  { id: "window", x: 290, y: 300, w: 450, h: 85, t: "Window app", s: "main operator application", k: "ctrl",
+    d: "Main application on the master PC. Connects to the slave PCs, the stage, the review and scanning modules, the traffic light and the host.",
+    n: ["In the code there are 2 light models (CN & OPT)"] },
+  { id: "console1", x: 845, y: 228, w: 120, h: 48, t: "Console app", k: "ctrl",
+    d: "Console application on slave PC 1, linked to the scanning module." },
+  { id: "console2", x: 845, y: 343, w: 120, h: 48, t: "Console app", k: "ctrl",
+    d: "Console application on slave PC 2." },
+  { id: "stage", x: 60, y: 490, w: 170, h: 220, t: "Stage / wafer table", k: "motion",
+    d: "Moves the wafer for inspection. Receives API calls and serial commands." },
+  { id: "cam3", x: 285, y: 500, w: 350, h: 34, t: "Camera 3 (HIK)", k: "cam",
+    d: "Camera used in the review module.",
+    n: ["In the code there are 2 camera models (Euresys & HIK). MyCamera is a wrapper for the HIK C++ API"] },
+  { id: "focus3", x: 285, y: 544, w: 350, h: 34, t: "Focus 3 (passive)", k: "optic",
+    d: "Passive focus of the review optical system." },
+  { id: "piezo", x: 285, y: 588, w: 350, h: 34, t: "Piezo motor", k: "motion",
+    d: "Fine-focus piezo motor, linked over serial." },
+  { id: "bf3", x: 285, y: 632, w: 350, h: 34, t: "BF light source 3 (OPT)", k: "light",
+    d: "Brightfield light source of the review module, linked over TCP." },
+  { id: "grab1", x: 720, y: 524, w: 185, h: 40, t: "Image grabber 1", s: "Euresys", k: "cam",
+    d: "Image grabber for scanning optical system 1." },
+  { id: "focus1", x: 720, y: 574, w: 185, h: 36, t: "Focus 1", k: "optic",
+    d: "Focus of scanning optical system 1." },
+  { id: "df1", x: 720, y: 620, w: 85, h: 50, t: "DF light 1", s: "CN", k: "light",
+    d: "Darkfield light source 1 (CN model)." },
+  { id: "bf1", x: 815, y: 620, w: 90, h: 50, t: "BF light 1", s: "CN", k: "light",
+    d: "Brightfield light source 1 (CN model)." },
+  { id: "grab2", x: 950, y: 524, w: 175, h: 40, t: "Image grabber 2", s: "Euresys", k: "cam",
+    d: "Image grabber for scanning optical system 2." },
+  { id: "focus2", x: 950, y: 574, w: 175, h: 36, t: "Focus 2", k: "optic",
+    d: "Focus of scanning optical system 2." },
+  { id: "df2", x: 950, y: 620, w: 85, h: 50, t: "DF light 2", s: "CN", k: "light",
+    d: "Darkfield light source 2 (CN model)." },
+  { id: "bf2", x: 1045, y: 620, w: 85, h: 50, t: "BF light 2", s: "CN", k: "light",
+    d: "Brightfield light source 2 (CN model)." },
+  { id: "aligner", x: 110, y: 800, w: 330, h: 50, t: "Aligner", s: "OCR reader later", k: "efem",
+    d: "Aligner in the EFEM.",
+    n: ["OCR reader will be added to the equipment at a later stage, to the aligner"] },
+  { id: "robot", x: 560, y: 800, w: 330, h: 50, t: "Robot with 2 arms", k: "efem",
+    d: "Two-arm wafer robot in the EFEM." },
+  { id: "lp1", x: 110, y: 870, w: 330, h: 40, t: "Load port 1", k: "efem",
+    d: "Load port 1 in the EFEM." },
+  { id: "lp2", x: 560, y: 870, w: 330, h: 40, t: "Load port 2", k: "efem",
+    d: "Load port 2 in the EFEM." },
+  { id: "efem", x: 40, y: 770, w: 1120, h: 150, t: "", k: "frame", hidden: true,
+    d: "Equipment front-end module. Its provider uses a custom text-based message format.",
+    n: ["EFEM provider custom text based message format"] }
+];
+
+const EDGES = [
+  { a: "eap", b: "window", type: "future", label: "SECS/GEM (not yet)" },
+  { a: "window", b: "klarf", type: "file", label: "shared path" },
+  { a: "window", b: "defects", type: "file", label: "file" },
+  { a: "window", b: "traffic", type: "io", label: "I/O" },
+  { a: "window", b: "console1", type: "tcp", label: "TCP/IP" },
+  { a: "window", b: "console2", type: "api", label: "API call" },
+  { a: "console1", b: "f-scan", type: "tcp", label: "TCP" },
+  { a: "window", b: "stage", type: "api", label: "API call" },
+  { a: "window", b: "f-review", type: "api", label: "API call" },
+  { a: "f-scan", b: "window", type: "modbus", label: "Modbus" },
+  { a: "stage", b: "f-review", type: "serial", label: "Serial" },
+  { a: "window", b: "bf3", type: "tcp", label: "TCP" },
+  { a: "mysql", b: "f-efem", type: "tcp", label: "TCP/IP" }
+];
+
+const R = {};
+NODES.forEach(n => R[n.id] = n);
+FRAMES.forEach(f => R[f.id] = f);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const hidden = new Set();
+
+function drawDefs() {
+  let s = "";
+  for (const [k, t] of Object.entries(TYPES)) {
+    s += `<marker id="m-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${t.color}"/></marker>`;
+  }
+  document.getElementById("defs").innerHTML = s;
+}
+
+function drawLegend() {
+  document.getElementById("legend").innerHTML = Object.entries(TYPES).map(([k, t]) =>
+    `<button class="chip" aria-pressed="true" data-type="${k}"><i class="${t.dash ? "dash" : ""}" style="border-top-color:${t.color}"></i>${esc(t.name)}</button>`).join("");
+  document.getElementById("legend").onclick = e => {
+    const b = e.target.closest("[data-type]");
+    if (!b) return;
+    const k = b.dataset.type;
+    hidden.has(k) ? hidden.delete(k) : hidden.add(k);
+    b.setAttribute("aria-pressed", hidden.has(k) ? "false" : "true");
+    drawEdges();
+  };
+}
+
+function drawFrames() {
+  document.getElementById("frames").innerHTML = FRAMES.map(f =>
+    `<rect class="fr" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="10"/>` +
+    `<text class="frl" x="${f.x + 12}" y="${f.y + 16}">${esc(f.label)}</text>`).join("");
+}
+
+function nodeSVG(n) {
+  if (n.hidden) return "";
+  const lines = `<text class="t" x="${n.x + n.w / 2}" y="${n.y + (n.s ? n.h / 2 - 3 : n.h / 2 + 4)}" text-anchor="middle">${esc(n.t)}</text>` +
+    (n.s ? `<text class="s" x="${n.x + n.w / 2}" y="${n.y + n.h / 2 + 13}" text-anchor="middle">${esc(n.s)}</text>` : "");
+  return `<g class="nd k-${n.k}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.t + (n.s ? " " + n.s : ""))}">` +
+    `<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${lines}</g>`;
+}
+
+function drawNodes() {
+  document.getElementById("nodes").innerHTML = NODES.map(nodeSVG).join("");
+}
+
+function clip(r, tx, ty) {
+  const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+  const dx = tx - cx, dy = ty - cy;
+  if (!dx && !dy) return [cx, cy];
+  const sx = dx ? (r.w / 2) / Math.abs(dx) : Infinity;
+  const sy = dy ? (r.h / 2) / Math.abs(dy) : Infinity;
+  const t = Math.min(sx, sy);
+  return [cx + dx * t, cy + dy * t];
+}
+
+function drawEdges() {
+  const ctr = r => [r.x + r.w / 2, r.y + r.h / 2];
+  document.getElementById("edges").innerHTML = EDGES.map((e, i) => {
+    const A = R[e.a], B = R[e.b], T = TYPES[e.type];
+    const [ax, ay] = ctr(A), [bx, by] = ctr(B);
+    const [x1, y1] = clip(A, bx, by), [x2, y2] = clip(B, ax, ay);
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    const off = hidden.has(e.type) ? " off" : "";
+    const cls = (T.dash ? " dash" : "");
+    return `<g class="ge${off}" data-e="${i}" data-type="${e.type}">` +
+      `<line class="hit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>` +
+      `<line class="ed${cls}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${T.color}" marker-end="url(#m-${e.type})"${T.bidir ? ` marker-start="url(#m-${e.type})"` : ""}/>` +
+      `<text class="elab" x="${mx}" y="${my - 5}" text-anchor="middle">${esc(e.label)}</text></g>`;
+  }).join("");
+}
+
+function setHighlight(nodeId, edgeIdx) {
+  document.querySelectorAll(".nd").forEach(g => g.classList.remove("sel", "faded"));
+  document.querySelectorAll(".ge").forEach(g => g.classList.remove("faded"));
+  if (nodeId) {
+    document.querySelector(`.nd[data-id="${nodeId}"]`)?.classList.add("sel");
+    document.querySelectorAll(".ge").forEach(g => {
+      const e = EDGES[+g.dataset.e];
+      if (e.a !== nodeId && e.b !== nodeId) g.classList.add("faded");
+    });
+  }
+  if (edgeIdx != null) {
+    const e = EDGES[edgeIdx];
+    document.querySelectorAll(".ge").forEach(g => { if (+g.dataset.e !== edgeIdx) g.classList.add("faded"); });
+    document.querySelectorAll(".nd").forEach(g => {
+      if (g.dataset.id === e.a || g.dataset.id === e.b) g.classList.add("sel");
+      else g.classList.add("faded");
+    });
+  }
+}
+
+function nameOf(id) {
+  const r = R[id];
+  if (!r) return id;
+  return r.t || r.label || id;
+}
+
+function showNode(id) {
+  const n = R[id];
+  setHighlight(id, null);
+  const conns = EDGES.map((e, i) => ({ e, i })).filter(x => x.e.a === id || x.e.b === id);
+  document.getElementById("panel").innerHTML =
+    `<h2>${esc(n.t || n.label || "")}${n.s ? ` <span class="s">· ${esc(n.s)}</span>` : ""}</h2>` +
+    `<p>${esc(n.d || "")}</p>` +
+    (n.n && n.n.length ? `<h3>Notes</h3>` + n.n.map(t => `<div class="note">${esc(t)}</div>`).join("") : "") +
+    `<h3>Connections (${conns.length})</h3>` +
+    (conns.length ? conns.map(x => {
+      const other = x.e.a === id ? x.e.b : x.e.a;
+      return `<button class="conn" data-edge="${x.i}">${esc(TYPES[x.e.type].name)} · ${esc(x.e.label)} → ${esc(nameOf(other))}</button>`;
+    }).join("") : `<p class="s">No connections drawn.</p>`);
+}
+
+function showEdge(i) {
+  const e = EDGES[i];
+  setHighlight(null, i);
+  const T = TYPES[e.type];
+  document.getElementById("panel").innerHTML =
+    `<h2>${esc(e.label)}</h2>` +
+    `<p>${esc(T.name)} link between <strong>${esc(nameOf(e.a))}</strong> and <strong>${esc(nameOf(e.b))}</strong>.</p>` +
+    (e.type === "future" ? `<div class="note">Not implemented yet. The diagram marks it as planned.</div>` : "") +
+    `<p class="s">Select one of the blocks to see its notes.</p>`;
+}
+
+document.getElementById("dia").addEventListener("click", e => {
+  const g = e.target.closest(".nd, .ge");
+  if (!g) return;
+  if (g.classList.contains("nd")) showNode(g.dataset.id);
+  else showEdge(+g.dataset.e);
+});
+document.getElementById("dia").addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const g = e.target.closest(".nd");
+  if (g) { e.preventDefault(); showNode(g.dataset.id); }
+});
+document.getElementById("panel").addEventListener("click", e => {
+  const b = e.target.closest("[data-edge]");
+  if (b) showEdge(+b.dataset.edge);
+});
+
+document.getElementById("allnotes").innerHTML = NODES.filter(n => n.n).flatMap(n => n.n.map(t =>
+  `<li><strong>${esc(n.t || "Notes")}:</strong> ${esc(t)}</li>`)).join("");
+
+drawDefs(); drawLegend(); drawFrames(); drawNodes(); drawEdges();
+</script>
+</body>
+</html>

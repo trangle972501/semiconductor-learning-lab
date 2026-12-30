@@ -144,6 +144,11 @@
         }).join("")}
       </div>
 
+      <span class="eyebrow">${lang === "vi" ? "Sơ đồ tương tác" : "Interactive diagram"}</span>
+      <div class="card" style="padding:0;overflow:hidden;margin-bottom:28px">
+        <iframe src="aoi/diagram.html" title="${lang === "vi" ? "Kiến trúc thiết bị AOI (tương tác)" : "AOI equipment architecture (interactive)"}" loading="lazy" style="display:block;width:100%;height:1000px;border:0"></iframe>
+      </div>
+
       <span class="eyebrow">${U("progress")}</span>
       <div class="dash">
         <div class="card">

@@ -11,7 +11,15 @@
     "en": "Written as a learning summary, in our own words. Check the SEMI E30 document (and E5 for message formats) before relying on any detail in a real project.",
     "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Hãy kiểm tra tài liệu SEMI E30 (và E5 cho định dạng message) trước khi dùng bất kỳ chi tiết nào trong dự án thật."
   },
-  "tabs": ["overview", "communications", "control", "processing", "capabilities", "messages", "quiz"],
+  "tabs": [
+    "overview",
+    "communications",
+    "control",
+    "processing",
+    "capabilities",
+    "messages",
+    "quiz"
+  ],
   "overview": {
     "en": "GEM is a standard way for semiconductor equipment to talk to a factory host over SECS-II. It defines how equipment behaves on the link: when it can talk, who is in control, what state it is in, which events it reports, how alarms are sent, and which remote commands it accepts. Because every tool behaves the same way, one host program can manage tools from many suppliers.",
     "vi": "GEM là cách chuẩn để thiết bị bán dẫn giao tiếp với hệ thống host của nhà máy qua SECS-II. Tiêu chuẩn quy định thiết bị hoạt động thế nào trên đường truyền: khi nào được nói chuyện, ai đang điều khiển, đang ở trạng thái nào, báo cáo sự kiện nào, gửi cảnh báo ra sao và nhận lệnh từ xa nào. Vì mọi thiết bị cùng cách hoạt động, một chương trình host có thể quản lý thiết bị của nhiều hãng."
@@ -23,7 +31,10 @@
   "lessons": [
     {
       "id": "e30-why",
-      "title": { "en": "1. Why GEM exists", "vi": "1. Vì sao cần GEM" },
+      "title": {
+        "en": "1. Why GEM exists",
+        "vi": "1. Vì sao cần GEM"
+      },
       "body": {
         "en": "<p>A factory may have tools from many suppliers. Without a common model, each tool would need a special host program, which is slow and expensive.</p><ul><li><b>For device makers:</b> one consistent interface across all tools, so automation grows faster.</li><li><b>For equipment suppliers:</b> build one SECS-II interface that fits most customers.</li></ul><p>GEM is a <b>behavior model</b>, not a list of commands only. It tells you what the equipment should do when a message arrives.</p>",
         "vi": "<p>Một nhà máy có thể dùng thiết bị của nhiều hãng. Nếu không có mô hình chung, mỗi thiết bị cần một chương trình host riêng, chậm và tốn kém.</p><ul><li><b>Với nhà máy:</b> một giao diện nhất quán cho mọi thiết bị, nên tự động hóa mở rộng nhanh hơn.</li><li><b>Với hãng thiết bị:</b> chỉ cần xây một giao diện SECS-II phù hợp đa số khách hàng.</li></ul><p>GEM là một <b>mô hình hành vi</b>, không chỉ là danh sách lệnh. Nó cho biết thiết bị phải làm gì khi nhận một message.</p>"
@@ -31,7 +42,10 @@
     },
     {
       "id": "e30-layers",
-      "title": { "en": "2. Where GEM sits: SECS-II and the link", "vi": "2. GEM nằm ở đâu: SECS-II và đường truyền" },
+      "title": {
+        "en": "2. Where GEM sits: SECS-II and the link",
+        "vi": "2. GEM nằm ở đâu: SECS-II và đường truyền"
+      },
       "body": {
         "en": "<p>Three layers work together:</p><ol><li><b>Transport</b> (how bytes travel): SECS-I (E4) over serial, or HSMS (E37) over TCP/IP.</li><li><b>SECS-II</b> (E5): the format of each message, called a <b>Stream</b> and <b>Function</b>, for example S1F13.</li><li><b>GEM</b> (E30): which messages to send, when, and what the equipment must do in reply.</li></ol><p>GEM does not care which transport is used. It only defines the behavior above it.</p>",
         "vi": "<p>Ba tầng cùng làm việc:</p><ol><li><b>Truyền tải</b> (byte đi qua đâu): SECS-I (E4) qua cổng nối tiếp, hoặc HSMS (E37) qua TCP/IP.</li><li><b>SECS-II</b> (E5): định dạng từng message, gọi là <b>Stream</b> và <b>Function</b>, ví dụ S1F13.</li><li><b>GEM</b> (E30): gửi message nào, khi nào, và thiết bị phải làm gì khi trả lời.</li></ol><p>GEM không quan tâm dùng phương thức truyền nào. Nó chỉ định nghĩa hành vi ở tầng trên.</p>"
@@ -39,7 +53,10 @@
     },
     {
       "id": "e30-message-names",
-      "title": { "en": "3. Reading message names (SxFy)", "vi": "3. Cách đọc tên message (SxFy)" },
+      "title": {
+        "en": "3. Reading message names (SxFy)",
+        "vi": "3. Cách đọc tên message (SxFy)"
+      },
       "body": {
         "en": "<p>Every SECS-II message is named <b>SxFy</b>: <b>x</b> is the Stream (the group), <b>y</b> is the Function (the specific message). An odd Function is usually a request (primary), and the next even number is its reply.</p><ul><li><b>S1F13</b> Establish Communications Request, answered by <b>S1F14</b>.</li><li><b>S1F17</b> Request ON-LINE, answered by <b>S1F18</b>.</li><li><b>S6F11</b> Event Report Send, answered by <b>S6F12</b>.</li></ul><p>The 'Stream' tells you the topic: 1 = status, 2 = control, 5 = alarms, 6 = data, 7 = recipes, 9 = errors.</p>",
         "vi": "<p>Mỗi message SECS-II có tên <b>SxFy</b>: <b>x</b> là Stream (nhóm), <b>y</b> là Function (message cụ thể). Số lẻ thường là yêu cầu (primary), số chẵn kế tiếp là phản hồi.</p><ul><li><b>S1F13</b> yêu cầu thiết lập liên lạc, được trả lời bằng <b>S1F14</b>.</li><li><b>S1F17</b> yêu cầu ON-LINE, được trả lời bằng <b>S1F18</b>.</li><li><b>S6F11</b> gửi báo cáo sự kiện, được trả lời bằng <b>S6F12</b>.</li></ul><p>Stream cho biết chủ đề: 1 = trạng thái, 2 = điều khiển và chẩn đoán, 5 = cảnh báo, 6 = dữ liệu, 7 = công thức (process program), 9 = lỗi hệ thống.</p>"
@@ -47,31 +64,43 @@
     },
     {
       "id": "e30-comm",
-      "title": { "en": "4. Communications: DISABLED, ENABLED, COMMUNICATING", "vi": "4. Liên lạc: DISABLED, ENABLED, COMMUNICATING" },
+      "title": {
+        "en": "4. Communications: connecting and reconnecting",
+        "vi": "4. Liên lạc: kết nối và nối lại"
+      },
       "body": {
-        "en": "<p>Before anything else, the link must be formally established. The state model has two main states:</p><ul><li><b>DISABLED:</b> no SECS-II traffic at all. The operator turns it off.</li><li><b>ENABLED:</b> traffic is allowed, but starts as <b>NOT COMMUNICATING</b> until a successful S1F13/S1F14 exchange moves it to <b>COMMUNICATING</b>.</li></ul><p>While NOT COMMUNICATING, the equipment sends only S1F13 (and S9Fx errors) and waits, retrying after the <b>EstablishCommunicationsTimeout</b> delay. This is how the host and equipment discover that they can talk again after an outage.</p>",
-        "vi": "<p>Trước hết, đường liên lạc phải được thiết lập chính thức. Mô hình trạng thái có hai trạng thái chính:</p><ul><li><b>DISABLED:</b> không có lưu lượng SECS-II nào. Vận hành viên tắt liên lạc.</li><li><b>ENABLED:</b> được phép liên lạc, nhưng bắt đầu ở <b>NOT COMMUNICATING</b> cho đến khi một trao đổi S1F13/S1F14 thành công chuyển sang <b>COMMUNICATING</b>.</li></ul><p>Khi NOT COMMUNICATING, thiết bị chỉ gửi S1F13 (và các lỗi S9Fx) rồi chờ, thử lại sau khoảng <b>EstablishCommunicationsTimeout</b>. Nhờ vậy host và thiết bị biết khi nào đã nối lại được sau mất kết nối.</p>"
+        "en": "<p>The communications model answers one question: <b>can messages flow between host and equipment?</b> It is a <b>logical</b> link, set up by a formal S1F13/S1F14 handshake.</p>\n<ul>\n<li><b>DISABLED</b>: no SECS-II traffic. The operator can switch to ENABLED at any time.</li>\n<li><b>ENABLED</b> has two substates: <b>NOT COMMUNICATING</b> (link not up) and <b>COMMUNICATING</b> (link up).</li>\n<li>Inside NOT COMMUNICATING there are two connect paths. The <b>host-initiated</b> path waits in <i>WAIT CR FROM HOST</i> for S1F13. The <b>equipment-initiated</b> path sends S1F13, waits in <i>WAIT CRA</i> for S1F14 (COMMACK = 0), and if that fails goes to <i>WAIT DELAY</i>, then retries after <i>EstablishCommunicationsTimeout</i>.</li>\n</ul>\n<p>Key rule: any message that is not S1F13 received during WAIT DELAY is discarded, and this is the chance to re-try the handshake early. A loss of communication (transition 14) dequeues the send queue; the dequeued messages may be placed in the spool.</p>\n<p>Figure 4 below shows the superstates and substates with the same numbering as the standard's Table 1.</p>",
+        "vi": "<p>Mô hình liên lạc trả lời một câu hỏi: <b>có thể truyền message giữa host và thiết bị hay không?</b> Đây là đường liên lạc <b>logic</b>, được thiết lập bằng cái bắt tay chính thức S1F13/S1F14.</p>\n<ul>\n<li><b>DISABLED</b>: không có lưu lượng SECS-II. Vận hành viên có thể chuyển sang ENABLED bất cứ lúc nào.</li>\n<li><b>ENABLED</b> có hai trạng thái con: <b>NOT COMMUNICATING</b> (đường liên lạc chưa lên) và <b>COMMUNICATING</b> (đã lên).</li>\n<li>Trong NOT COMMUNICATING có hai nhánh kết nối. Nhánh <b>host khởi tạo</b> chờ S1F13 trong <i>WAIT CR FROM HOST</i>. Nhánh <b>thiết bị khởi tạo</b> gửi S1F13, chờ S1F14 (COMMACK = 0) trong <i>WAIT CRA</i>, nếu thất bại thì sang <i>WAIT DELAY</i> rồi thử lại sau <i>EstablishCommunicationsTimeout</i>.</li>\n</ul>\n<p>Quy tắc quan trọng: trong WAIT DELAY, mọi message khác S1F13 đều bị bỏ, và đó là cơ hội thử lại bắt tay sớm. Khi mất liên lạc (bước 14), hàng đợi gửi bị lấy ra; các message này có thể được ghi vào spool.</p>\n<p>Hình 4 bên dưới thể hiện các trạng thái cha và con, với cùng số bước như Bảng 1 của tiêu chuẩn.</p>"
       }
     },
     {
       "id": "e30-control",
-      "title": { "en": "5. Control: OFF-LINE, ON-LINE, LOCAL, REMOTE", "vi": "5. Điều khiển: OFF-LINE, ON-LINE, LOCAL, REMOTE" },
+      "title": {
+        "en": "5. Control: who is in charge",
+        "vi": "5. Điều khiển: ai đang nắm quyền"
+      },
       "body": {
-        "en": "<p>Communication and control are separate. Control answers: <i>who is allowed to make the equipment act?</i></p><ul><li><b>OFF-LINE:</b> the operator runs the tool. The host can only do basic things. Sub-states: EQUIPMENT OFF-LINE, ATTEMPT ON-LINE, HOST OFF-LINE.</li><li><b>ON-LINE/LOCAL:</b> the host is connected and can read data, but the operator still controls the tool. The host cannot start processing or move material.</li><li><b>ON-LINE/REMOTE:</b> the host can run the full process cycle automatically. The operator can still stop, abort, or pause (safety rules always apply).</li></ul><p>To go ON-LINE, the operator asks, then the host must agree (S1F17 accepted with S1F18). If the host refuses, the tool waits in HOST OFF-LINE.</p>",
-        "vi": "<p>Liên lạc và điều khiển là hai phần tách biệt. Điều khiển trả lời câu hỏi: <i>ai được phép bắt thiết bị làm việc?</i></p><ul><li><b>OFF-LINE:</b> vận hành viên điều khiển thiết bị. Host chỉ làm được những việc cơ bản. Gồm các trạng thái con: EQUIPMENT OFF-LINE, ATTEMPT ON-LINE, HOST OFF-LINE.</li><li><b>ON-LINE/LOCAL:</b> host đã kết nối và đọc được dữ liệu, nhưng vận hành viên vẫn điều khiển. Host không được bắt đầu xử lý hay chuyển vật liệu.</li><li><b>ON-LINE/REMOTE:</b> host có thể chạy toàn bộ chu trình xử lý tự động. Vận hành viên vẫn có thể dừng, hủy hoặc tạm dừng (quy tắc an toàn luôn được áp dụng).</li></ul><p>Để lên ON-LINE, vận hành viên yêu cầu, rồi host phải đồng ý (S1F17 được chấp nhận bằng S1F18). Nếu host từ chối, thiết bị chờ ở HOST OFF-LINE.</p>"
+        "en": "<p>The CONTROL model sets the <b>level of cooperation</b> between host and operator. It does not change communications, and communications does not change control; the only link is that host commands are not useful while communication is down.</p>\n<ul>\n<li><b>OFF-LINE</b> (three substates): <i>EQUIPMENT OFF-LINE</i> (operator's default), <i>ATTEMPT ON-LINE</i> (equipment sends S1F1 and waits for S1F2), and <i>HOST OFF-LINE</i> (operator wants ON-LINE, host has not agreed yet).</li>\n<li><b>ON-LINE</b> (two substates): <i>LOCAL</i> (operator controls; host reads data and cannot start processing) and <i>REMOTE</i> (host can run the full process cycle).</li>\n</ul>\n<p>In OFF-LINE the equipment answers only S1F13 and S1F17 and sends SxF0 to other primary messages. In LOCAL the host may not cause movement, start processing or change constants that affect the process. In REMOTE the host has full access, but the factory may still restrict some operator actions; <b>Emergency Stop</b> is always available to the operator.</p>\n<p>Each change of state produces a collection event (for example <i>Equipment OFF-LINE</i>, <i>Control State REMOTE</i>, <i>Control State LOCAL</i>), so the host can follow the state.</p>",
+        "vi": "<p>Mô hình CONTROL đặt <b>mức độ phối hợp</b> giữa host và vận hành viên. Nó không thay đổi liên lạc, và liên lạc cũng không thay đổi điều khiển; điểm nối duy nhất là lệnh của host không có tác dụng khi đường liên lạc bị đứt.</p>\n<ul>\n<li><b>OFF-LINE</b> (ba trạng thái con): <i>EQUIPMENT OFF-LINE</i> (mặc định của vận hành viên), <i>ATTEMPT ON-LINE</i> (thiết bị gửi S1F1 và chờ S1F2), và <i>HOST OFF-LINE</i> (vận hành viên muốn ON-LINE nhưng host chưa đồng ý).</li>\n<li><b>ON-LINE</b> (hai trạng thái con): <i>LOCAL</i> (vận hành viên điều khiển; host đọc dữ liệu nhưng không được bắt đầu xử lý) và <i>REMOTE</i> (host chạy được toàn bộ chu trình xử lý).</li>\n</ul>\n<p>Ở OFF-LINE, thiết bị chỉ trả lời S1F13 và S1F17 và gửi SxF0 cho các message primary khác. Ở LOCAL, host không được gây chuyển động, bắt đầu xử lý hay đổi hằng số ảnh hưởng đến quá trình. Ở REMOTE, host có quyền đầy đủ, nhưng nhà máy vẫn có thể hạn chế một số thao tác của vận hành viên; <b>Emergency Stop</b> luôn sẵn có cho vận hành viên.</p>\n<p>Mỗi lần đổi trạng thái sinh ra một collection event (ví dụ <i>Equipment OFF-LINE</i>, <i>Control State REMOTE</i>, <i>Control State LOCAL</i>), để host theo dõi được trạng thái.</p>"
       }
     },
     {
       "id": "e30-processing",
-      "title": { "en": "6. Processing states: IDLE → SETUP → READY → EXECUTING", "vi": "6. Trạng thái xử lý: IDLE → SETUP → READY → EXECUTING" },
+      "title": {
+        "en": "6. Processing states: what the tool is doing",
+        "vi": "6. Trạng thái xử lý: thiết bị đang làm gì"
+      },
       "body": {
-        "en": "<p>The processing state model describes what the tool is doing with material. A typical run: <b>IDLE</b> (waiting) → <b>SETUP</b> (check material, ports and parameters) → <b>READY</b> (waiting for START) → <b>EXECUTING</b> (running automatically) → back to <b>IDLE</b>.</p><ul><li><b>PAUSE</b> suspends processing at a safe point. <b>RESUME</b> continues from the same point.</li><li><b>STOP</b> finishes the current cycle safely and returns to IDLE. <b>ABORT</b> halts immediately, so material may be only partly processed.</li></ul><p>Every change of processing state is a collection event, so the host can follow the tool's progress.</p>",
-        "vi": "<p>Mô hình trạng thái xử lý mô tả thiết bị đang làm gì với vật liệu. Một lần chạy điển hình: <b>IDLE</b> (chờ) → <b>SETUP</b> (kiểm tra vật liệu, port và thông số) → <b>READY</b> (chờ lệnh START) → <b>EXECUTING</b> (chạy tự động) → quay về <b>IDLE</b>.</p><ul><li><b>PAUSE</b> tạm dừng xử lý ở điểm an toàn. <b>RESUME</b> tiếp tục từ đúng điểm đó.</li><li><b>STOP</b> hoàn tất chu kỳ hiện tại một cách an toàn rồi về IDLE. <b>ABORT</b> dừng ngay, nên vật liệu có thể chỉ được xử lý một phần.</li></ul><p>Mỗi lần đổi trạng thái xử lý đều là một collection event, để host theo dõi được tiến trình của thiết bị.</p>"
+        "en": "<p>The processing model describes the <b>work</b> the equipment performs. The standard gives an example (Figure 6); your equipment may use other states, but each transition must generate a collection event and the equipment must publish <b>ProcessState</b> and <b>PreviousProcessState</b>.</p>\n<ul>\n<li><b>IDLE</b>: waiting for instructions. Entered after initialization.</li>\n<li><b>PROCESSING ACTIVE</b> is the parent of everything that involves a process program. Inside it, <b>PROCESS</b> holds <i>SETUP → READY → EXECUTING</i> and <b>PAUSE</b> is a separate branch.</li>\n<li><b>STOP</b> and <b>ABORT</b> from PROCESSING ACTIVE both return to IDLE. STOP leaves material processed or partly processed in a safe way; ABORT stops immediately and the material may not be fully processed.</li>\n<li><b>PAUSE</b> is reached from PROCESS (by the equipment or a PAUSE command). RESUME returns to the PROCESS substate that was active before the pause.</li>\n</ul>\n<p>Table 3 of the standard lists each transition with its trigger and action (10 transitions). Figure 6 below draws them.</p>",
+        "vi": "<p>Mô hình xử lý mô tả <b>công việc</b> mà thiết bị thực hiện. Tiêu chuẩn đưa ra một ví dụ (Hình 6); thiết bị của bạn có thể dùng trạng thái khác, nhưng mỗi chuyển trạng thái phải sinh ra một collection event và thiết bị phải công bố <b>ProcessState</b> và <b>PreviousProcessState</b>.</p>\n<ul>\n<li><b>IDLE</b>: chờ chỉ thị. Vào sau khi khởi tạo.</li>\n<li><b>PROCESSING ACTIVE</b> là trạng thái cha của mọi thứ liên quan đến process program. Bên trong, <b>PROCESS</b> chứa <i>SETUP → READY → EXECUTING</i>, còn <b>PAUSE</b> là một nhánh riêng.</li>\n<li><b>STOP</b> và <b>ABORT</b> từ PROCESSING ACTIVE đều về IDLE. STOP để vật liệu đã xử lý hoặc xử lý dở theo cách an toàn; ABORT dừng ngay và vật liệu có thể chưa xử lý xong.</li>\n<li><b>PAUSE</b> đến từ PROCESS (do thiết bị hoặc lệnh PAUSE). RESUME quay lại đúng trạng thái con của PROCESS đang chạy trước khi tạm dừng.</li>\n</ul>\n<p>Bảng 3 của tiêu chuẩn liệt kê từng chuyển trạng thái với điều kiện và hành động (10 chuyển). Hình 6 bên dưới vẽ lại chúng.</p>"
       }
     },
     {
       "id": "e30-events",
-      "title": { "en": "7. Events, reports and collection events", "vi": "7. Sự kiện, báo cáo và collection event" },
+      "title": {
+        "en": "7. Events, reports and collection events",
+        "vi": "7. Sự kiện, báo cáo và collection event"
+      },
       "body": {
         "en": "<p>The equipment does not wait to be asked. It sends data when something significant happens. This is the idea of <b>event notification</b>:</p><ul><li><b>Collection event (CE):</b> an event the host cares about, such as a state change or the end of a step. Each has an ID called <b>CEID</b>.</li><li><b>Report:</b> a set of variables linked to a collection event. The host defines reports (S2F33) and links them to events (S2F35).</li><li><b>Event Report Send (S6F11):</b> the equipment sends the event with its report data, and the host replies with S6F12.</li></ul><p>The host can switch individual events on or off (S2F37), so it receives only what it needs.</p>",
         "vi": "<p>Thiết bị không chờ được hỏi mới trả lời. Khi có điều quan trọng xảy ra, nó tự gửi dữ liệu. Đây là ý tưởng của <b>thông báo sự kiện</b>:</p><ul><li><b>Collection event (CE):</b> sự kiện mà host quan tâm, ví dụ đổi trạng thái hoặc kết thúc một bước. Mỗi CE có mã gọi là <b>CEID</b>.</li><li><b>Report:</b> một nhóm biến gắn với một collection event. Host định nghĩa report (S2F33) và gắn chúng vào sự kiện (S2F35).</li><li><b>Gửi báo cáo sự kiện (S6F11):</b> thiết bị gửi sự kiện kèm dữ liệu report, host trả lời bằng S6F12.</li></ul><p>Host có thể bật hoặc tắt từng sự kiện (S2F37), nên chỉ nhận những gì cần thiết.</p>"
@@ -79,7 +108,10 @@
     },
     {
       "id": "e30-alarms",
-      "title": { "en": "8. Alarms: set and cleared", "vi": "8. Cảnh báo: được bật và được xóa" },
+      "title": {
+        "en": "8. Alarms: set and cleared",
+        "vi": "8. Cảnh báo: được bật và được xóa"
+      },
       "body": {
         "en": "<p>An <b>alarm</b> is an abnormal situation that could endanger people, equipment or material. It is not the same as a process limit drifting slightly. Each alarm has an ID (ALID) and text (ALTX), and it is either <b>SET</b> or <b>CLEARED</b>.</p><ul><li><b>S5F1</b> Alarm Report Send: the equipment reports a set or cleared alarm.</li><li><b>S5F3</b> Enable/Disable Alarm: the host chooses which alarms to receive.</li><li><b>AlarmsSet</b> and <b>AlarmsEnabled</b> are status variables the host can read at any time.</li></ul><p>While an alarm is set, related equipment activity should be blocked.</p>",
         "vi": "<p><b>Cảnh báo</b> là tình huống bất thường có thể gây nguy hiểm cho người, thiết bị hoặc vật liệu. Nó khác với việc một thông số xử lý trôi nhẹ khỏi giới hạn. Mỗi cảnh báo có mã (ALID) và mô tả (ALTX), và luôn ở trạng thái <b>SET</b> (đang bật) hoặc <b>CLEARED</b> (đã xóa).</p><ul><li><b>S5F1</b> gửi báo cáo cảnh báo: thiết bị báo một cảnh báo đã bật hoặc đã xóa.</li><li><b>S5F3</b> bật/tắt cảnh báo: host chọn cảnh báo nào muốn nhận.</li><li><b>AlarmsSet</b> và <b>AlarmsEnabled</b> là biến trạng thái host có thể đọc bất cứ lúc nào.</li></ul><p>Khi một cảnh báo đang bật, các hoạt động liên quan của thiết bị phải bị chặn.</p>"
@@ -87,7 +119,10 @@
     },
     {
       "id": "e30-remote",
-      "title": { "en": "9. Remote commands: START, STOP, ABORT, PAUSE, RESUME", "vi": "9. Lệnh từ xa: START, STOP, ABORT, PAUSE, RESUME" },
+      "title": {
+        "en": "9. Remote commands: START, STOP, ABORT, PAUSE, RESUME",
+        "vi": "9. Lệnh từ xa: START, STOP, ABORT, PAUSE, RESUME"
+      },
       "body": {
         "en": "<p>The host can start or stop work through <b>remote commands</b> (S2F41, or the enhanced S2F49). The equipment treats a command as a <b>request to begin the action</b>, not a promise that it is finished. It can reply right away and report completion later with a collection event.</p><ul><li><b>START:</b> runs a selected process program (needs the READY state).</li><li><b>PP-SELECT:</b> chooses which process program is ready to run.</li><li><b>PAUSE / RESUME:</b> temporary hold and continue.</li><li><b>STOP:</b> finish safely. <b>ABORT:</b> stop now.</li></ul><p>Commands are only accepted in the right state and control mode. In LOCAL mode, most physical or process commands are blocked.</p>",
         "vi": "<p>Host có thể bắt đầu hoặc dừng công việc qua <b>lệnh từ xa</b> (S2F41, hoặc S2F49 mở rộng). Thiết bị hiểu lệnh là <b>yêu cầu bắt đầu hành động</b>, không phải hứa đã làm xong. Nó có thể trả lời ngay và báo hoàn tất sau bằng một collection event.</p><ul><li><b>START:</b> chạy chương trình xử lý đã chọn (cần ở trạng thái READY).</li><li><b>PP-SELECT:</b> chọn chương trình xử lý sẵn sàng chạy.</li><li><b>PAUSE / RESUME:</b> tạm giữ và tiếp tục.</li><li><b>STOP:</b> kết thúc an toàn. <b>ABORT:</b> dừng ngay.</li></ul><p>Lệnh chỉ được nhận khi thiết bị ở đúng trạng thái và chế độ điều khiển. Ở chế độ LOCAL, phần lớn lệnh tác động vật lý hoặc xử lý sẽ bị chặn.</p>"
@@ -95,7 +130,10 @@
     },
     {
       "id": "e30-variants",
-      "title": { "en": "10. Specific Equipment Models: E30.1 and E30.5", "vi": "10. Mô hình thiết bị cụ thể: E30.1 và E30.5" },
+      "title": {
+        "en": "10. Specific Equipment Models: E30.1 and E30.5",
+        "vi": "10. Mô hình thiết bị cụ thể: E30.1 và E30.5"
+      },
       "body": {
         "en": "<p>GEM is generic. A <b>Specific Equipment Model (SEM)</b> adds rules for one class of tool, on top of GEM:</p><ul><li><b>E30.1 (ISEM):</b> inspection and review tools that find and classify anomalies on wafers. It adds states such as ACQUIRE ANOMALY DATA, INSPECT, and CLASSIFY.</li><li><b>E30.5 (MSEM):</b> metrology tools that measure wafers. It adds states such as ALIGN and CHECKING, and defines job parameters for carrier and substrate IDs (for substrates up to 200 mm).</li></ul><p>When you read a tool's documentation, check which SEM it claims to follow, because its processing states may be different from the GEM example.</p>",
         "vi": "<p>GEM là mô hình chung. Một <b>Mô hình thiết bị cụ thể (SEM)</b> bổ sung quy tắc cho một loại thiết bị, nằm trên nền GEM:</p><ul><li><b>E30.1 (ISEM):</b> thiết bị kiểm tra và xem lại, tìm và phân loại khuyết tật trên wafer. Thêm các trạng thái như ACQUIRE ANOMALY DATA, INSPECT, CLASSIFY.</li><li><b>E30.5 (MSEM):</b> thiết bị đo lường wafer. Thêm các trạng thái như ALIGN, CHECKING, và định nghĩa thông số job cho mã hộp và mã đế (wafer tối đa 200 mm).</li></ul><p>Khi đọc tài liệu của một thiết bị, hãy xem nó tuân theo SEM nào, vì các trạng thái xử lý có thể khác với ví dụ GEM.</p>"
@@ -105,331 +143,1694 @@
   "stateModels": [
     {
       "id": "communications",
-      "name": { "en": "Communications state model", "vi": "Mô hình trạng thái liên lạc" },
-      "desc": { "en": "Whether the logical link between host and equipment exists. It is not about the cable; it is about a formal S1F13/S1F14 handshake.", "vi": "Cho biết đường liên lạc logic giữa host và thiết bị có tồn tại hay không. Không nói về dây cáp; mà là cái bắt tay S1F13/S1F14 chính thức." },
-      "flow": ["DISABLED", "ENABLED · NOT COMMUNICATING", "COMMUNICATING"],
+      "name": {
+        "en": "Communications state model (Figure 4)",
+        "vi": "Mô hình trạng thái liên lạc (Hình 4)"
+      },
+      "desc": {
+        "en": "Describes the logical link between host and equipment: whether SECS-II messages can flow. It is built around the formal S1F13/S1F14 handshake, not the cable.",
+        "vi": "Mô tả đường liên lạc logic giữa host và thiết bị: có cho phép message SECS-II đi qua hay không. Mô hình xoay quanh cái bắt tay chính thức S1F13/S1F14, không phải dây cáp."
+      },
+      "flow": [
+        "DISABLED",
+        "ENABLED · NOT COMMUNICATING",
+        "COMMUNICATING"
+      ],
       "states": [
-        { "id": "DISABLED", "name": { "en": "Disabled", "vi": "Tắt liên lạc" }, "desc": { "en": "No SECS-II traffic. Queued messages are dropped. The operator can turn it on again.", "vi": "Không có lưu lượng SECS-II. Các message đang xếp hàng bị bỏ. Vận hành viên có thể bật lại." } },
-        { "id": "NOT COMMUNICATING", "name": { "en": "Enabled, not communicating", "vi": "Bật nhưng chưa liên lạc" }, "desc": { "en": "Enabled, but the link is not yet established. Only S1F13 is sent, and the equipment retries periodically.", "vi": "Đã bật nhưng đường liên lạc chưa được thiết lập. Chỉ gửi S1F13 và thiết bị thử lại theo chu kỳ." } },
-        { "id": "WAIT CRA", "name": { "en": "Wait for S1F14", "vi": "Chờ S1F14" }, "desc": { "en": "The equipment sent S1F13 and waits for the acknowledgement.", "vi": "Thiết bị đã gửi S1F13 và chờ phản hồi xác nhận." } },
-        { "id": "WAIT DELAY", "name": { "en": "Wait before retry", "vi": "Chờ trước khi thử lại" }, "desc": { "en": "The last attempt failed. A timer counts down before the next S1F13.", "vi": "Lần thử trước thất bại. Bộ đếm chạy trước khi gửi S1F13 tiếp theo." } },
-        { "id": "WAIT CR FROM HOST", "name": { "en": "Wait for host S1F13", "vi": "Chờ S1F13 từ host" }, "desc": { "en": "The host opened the handshake. The equipment waits for its S1F13.", "vi": "Host mở cái bắt tay. Thiết bị chờ S1F13 từ host." } },
-        { "id": "COMMUNICATING", "name": { "en": "Communicating", "vi": "Đang liên lạc" }, "desc": { "en": "Normal operation. A communication failure sends the equipment back to NOT COMMUNICATING.", "vi": "Hoạt động bình thường. Khi lỗi truyền thông, thiết bị quay về NOT COMMUNICATING." } }
+        {
+          "id": "DISABLED",
+          "name": {
+            "en": "Disabled",
+            "vi": "Tắt liên lạc"
+          },
+          "desc": {
+            "en": "No SECS-II traffic at all. Operator can switch back to ENABLED at any time.",
+            "vi": "Không có lưu lượng SECS-II. Vận hành viên có thể chuyển lại sang ENABLED bất cứ lúc nào."
+          }
+        },
+        {
+          "id": "NOT COMMUNICATING",
+          "name": {
+            "en": "Enabled, not communicating",
+            "vi": "Bật nhưng chưa liên lạc"
+          },
+          "desc": {
+            "en": "Substate of ENABLED. The logical link is not yet established. Entry point for both connect paths.",
+            "vi": "Trạng thái con của ENABLED. Đường liên lạc logic chưa được thiết lập. Là điểm vào của hai nhánh kết nối."
+          }
+        },
+        {
+          "id": "HOST-INITIATED CONNECT",
+          "name": {
+            "en": "Host-initiated connect (WAIT CR FROM HOST)",
+            "vi": "Host chủ động kết nối (WAIT CR FROM HOST)"
+          },
+          "desc": {
+            "en": "Equipment waits for the host to send S1F13. Equipment does not start the attempt.",
+            "vi": "Thiết bị chờ host gửi S1F13. Thiết bị không tự bắt đầu nỗ lực kết nối."
+          }
+        },
+        {
+          "id": "EQUIPMENT-INITIATED CONNECT",
+          "name": {
+            "en": "Equipment-initiated connect (WAIT DELAY, WAIT CRA)",
+            "vi": "Thiết bị chủ động kết nối (WAIT DELAY, WAIT CRA)"
+          },
+          "desc": {
+            "en": "Equipment sends S1F13 itself, waits for S1F14, and retries after the CommDelay interval (EstablishCommunicationsTimeout) if it fails.",
+            "vi": "Thiết bị tự gửi S1F13, chờ S1F14, và thử lại sau khoảng CommDelay (EstablishCommunicationsTimeout) nếu thất bại."
+          }
+        },
+        {
+          "id": "COMMUNICATING",
+          "name": {
+            "en": "Communicating",
+            "vi": "Đang liên lạc"
+          },
+          "desc": {
+            "en": "The logical link is established. SECS-II messages flow normally.",
+            "vi": "Đường liên lạc logic đã được thiết lập. Message SECS-II lưu thông bình thường."
+          }
+        }
       ],
       "transitions": [
-        { "n": 1, "from": { "en": "Start up", "vi": "Khởi động" }, "trigger": { "en": "System initialization", "vi": "Khởi tạo hệ thống" }, "to": { "en": "DISABLED or ENABLED", "vi": "DISABLED hoặc ENABLED" }, "action": { "en": "Default is set by configuration", "vi": "Mặc định do cấu hình" } },
-        { "n": 2, "from": "DISABLED", "trigger": { "en": "Operator switches on", "vi": "Vận hành viên bật" }, "to": "ENABLED", "action": { "en": "Communication allowed", "vi": "Cho phép liên lạc" } },
-        { "n": 3, "from": "ENABLED", "trigger": { "en": "Operator switches off", "vi": "Vận hành viên tắt" }, "to": "DISABLED", "action": { "en": "All SECS-II traffic stops", "vi": "Mọi lưu lượng SECS-II dừng" } },
-        { "n": 4, "from": { "en": "Enter ENABLED", "vi": "Vào ENABLED" }, "trigger": { "en": "Any entry", "vi": "Mọi lần vào" }, "to": "NOT COMMUNICATING", "action": { "en": "Start trying to connect", "vi": "Bắt đầu thử kết nối" } },
-        { "n": 5, "from": "NOT COMMUNICATING", "trigger": { "en": "Start equipment-initiated connect", "vi": "Thiết bị bắt đầu kết nối" }, "to": "WAIT CRA", "action": { "en": "Send S1F13 now", "vi": "Gửi S1F13 ngay" } },
-        { "n": 6, "from": "WAIT CRA", "trigger": { "en": "Connection failure", "vi": "Kết nối thất bại" }, "to": "WAIT DELAY", "action": { "en": "Start retry timer, drop queued messages", "vi": "Bật bộ đếm thử lại, bỏ message đang xếp hàng" } },
-        { "n": 7, "from": "WAIT DELAY", "trigger": { "en": "Timer expires", "vi": "Bộ đếm hết" }, "to": "WAIT CRA", "action": { "en": "Send S1F13", "vi": "Gửi S1F13" } },
-        { "n": 8, "from": "WAIT CRA", "trigger": { "en": "S1F14 received with COMMACK = 0", "vi": "Nhận S1F14 với COMMACK = 0" }, "to": "COMMUNICATING", "action": { "en": "Link established", "vi": "Thiết lập liên lạc xong" } },
-        { "n": 9, "from": "COMMUNICATING", "trigger": { "en": "Communication failure", "vi": "Lỗi truyền thông" }, "to": "NOT COMMUNICATING", "action": { "en": "Drop queued messages, retry", "vi": "Bỏ message đang xếp hàng, thử lại" } },
-        { "n": 10, "from": "WAIT CR FROM HOST", "trigger": { "en": "S1F13 received from host", "vi": "Nhận S1F13 từ host" }, "to": "COMMUNICATING", "action": { "en": "Reply S1F14 with COMMACK = 0", "vi": "Trả lời S1F14 với COMMACK = 0" } }
+        {
+          "n": 1,
+          "from": {
+            "en": "(Entry to COMMUNICATIONS)",
+            "vi": "(Entry to COMMUNICATIONS)"
+          },
+          "trigger": {
+            "en": "System initialization.",
+            "vi": "Khởi tạo hệ thống."
+          },
+          "to": {
+            "en": "DISABLED or ENABLED (system default)",
+            "vi": "DISABLED or ENABLED (system default)"
+          },
+          "action": {
+            "en": "None. The system default is user-configurable (jumper or non-volatile variable).",
+            "vi": "Không có. Mặc định hệ thống do người dùng cấu hình (jumper hoặc biến không mất dữ liệu)."
+          }
+        },
+        {
+          "n": 2,
+          "from": {
+            "en": "DISABLED",
+            "vi": "DISABLED"
+          },
+          "trigger": {
+            "en": "Operator switches from DISABLED to ENABLED.",
+            "vi": "Vận hành viên chuyển từ DISABLED sang ENABLED."
+          },
+          "to": {
+            "en": "ENABLED",
+            "vi": "ENABLED"
+          },
+          "action": {
+            "en": "None. SECS-II communications are enabled.",
+            "vi": "Không có. SECS-II được bật."
+          }
+        },
+        {
+          "n": 3,
+          "from": {
+            "en": "ENABLED",
+            "vi": "ENABLED"
+          },
+          "trigger": {
+            "en": "Operator switches from ENABLED to DISABLED.",
+            "vi": "Vận hành viên chuyển từ ENABLED sang DISABLED."
+          },
+          "to": {
+            "en": "DISABLED",
+            "vi": "DISABLED"
+          },
+          "action": {
+            "en": "None. SECS-II communications are prohibited.",
+            "vi": "Không có. SECS-II bị cấm."
+          }
+        },
+        {
+          "n": 4,
+          "from": {
+            "en": "(Entry to ENABLED)",
+            "vi": "(Entry to ENABLED)"
+          },
+          "trigger": {
+            "en": "Any entry to ENABLED.",
+            "vi": "Bất kỳ lần vào ENABLED nào."
+          },
+          "to": {
+            "en": "NOT COMMUNICATING",
+            "vi": "NOT COMMUNICATING"
+          },
+          "action": {
+            "en": "None. Entry is from initialization or from the operator switch.",
+            "vi": "Không có. Vào từ khởi tạo hoặc từ công tắc vận hành."
+          }
+        },
+        {
+          "n": 5,
+          "from": {
+            "en": "(Entry to EQUIPMENT-INITIATED CONNECT)",
+            "vi": "(Entry to EQUIPMENT-INITIATED CONNECT)"
+          },
+          "trigger": {
+            "en": "Any entry to NOT COMMUNICATING.",
+            "vi": "Bất kỳ lần vào NOT COMMUNICATING nào."
+          },
+          "to": {
+            "en": "WAIT CRA",
+            "vi": "WAIT CRA"
+          },
+          "action": {
+            "en": "Initialize communications. Set CommDelay timer to 'expired'. Send S1F13.",
+            "vi": "Khởi tạo liên lạc. Đặt bộ đếm CommDelay ở trạng thái 'hết hạn'. Gửi S1F13."
+          }
+        },
+        {
+          "n": 6,
+          "from": {
+            "en": "WAIT CRA",
+            "vi": "WAIT CRA"
+          },
+          "trigger": {
+            "en": "Connection transaction failure (including protocol-level communication failure).",
+            "vi": "Giao dịch kết nối thất bại (kể cả lỗi truyền thông mức giao thức)."
+          },
+          "to": {
+            "en": "WAIT DELAY",
+            "vi": "WAIT DELAY"
+          },
+          "action": {
+            "en": "Start CommDelay timer. Dequeue all queued messages; spool them if appropriate, in the order generated. Wait for timer to expire.",
+            "vi": "Khởi động CommDelay. Lấy ra mọi message đang xếp hàng; ghi vào spool nếu phù hợp, giữ thứ tự tạo ra. Chờ bộ đếm hết hạn."
+          }
+        },
+        {
+          "n": 7,
+          "from": {
+            "en": "WAIT DELAY",
+            "vi": "WAIT DELAY"
+          },
+          "trigger": {
+            "en": "CommDelay timer expired.",
+            "vi": "Bộ đếm CommDelay hết hạn."
+          },
+          "to": {
+            "en": "WAIT CRA",
+            "vi": "WAIT CRA"
+          },
+          "action": {
+            "en": "Send S1F13. Wait for S1F14; may receive S1F13 from host.",
+            "vi": "Gửi S1F13. Chờ S1F14; có thể nhận S1F13 từ host."
+          }
+        },
+        {
+          "n": 8,
+          "from": {
+            "en": "WAIT DELAY",
+            "vi": "WAIT DELAY"
+          },
+          "trigger": {
+            "en": "Received a message other than S1F13.",
+            "vi": "Nhận được message khác S1F13."
+          },
+          "to": {
+            "en": "WAIT CRA",
+            "vi": "WAIT CRA"
+          },
+          "action": {
+            "en": "Discard the message (no reply). Set CommDelay to 'expired'. Send S1F13. This is a chance to establish communications.",
+            "vi": "Bỏ message (không trả lời). Đặt CommDelay về 'hết hạn'. Gửi S1F13. Đây là cơ hội thiết lập liên lạc."
+          }
+        },
+        {
+          "n": 9,
+          "from": {
+            "en": "WAIT CRA",
+            "vi": "WAIT CRA"
+          },
+          "trigger": {
+            "en": "Received expected S1F14 with COMMACK = 0.",
+            "vi": "Nhận S1F14 đúng dự kiến với COMMACK = 0."
+          },
+          "to": {
+            "en": "COMMUNICATING",
+            "vi": "COMMUNICATING"
+          },
+          "action": {
+            "en": "None. Communications are established.",
+            "vi": "Không có. Liên lạc đã được thiết lập."
+          }
+        },
+        {
+          "n": 10,
+          "from": {
+            "en": "(Entry to HOST-INITIATED CONNECT)",
+            "vi": "(Entry to HOST-INITIATED CONNECT)"
+          },
+          "trigger": {
+            "en": "Any entry to NOT COMMUNICATING, on the host-initiated path.",
+            "vi": "Bất kỳ lần vào NOT COMMUNICATING nào, theo nhánh host khởi tạo."
+          },
+          "to": {
+            "en": "WAIT CR FROM HOST",
+            "vi": "WAIT CR FROM HOST"
+          },
+          "action": {
+            "en": "None. Wait for S1F13 from host.",
+            "vi": "Không có. Chờ S1F13 từ host."
+          }
+        },
+        {
+          "n": 14,
+          "from": {
+            "en": "COMMUNICATING",
+            "vi": "COMMUNICATING"
+          },
+          "trigger": {
+            "en": "Communication failure (protocol-specific definition in SEMI E4 or E37).",
+            "vi": "Lỗi truyền thông (định nghĩa theo giao thức, xem E4 hoặc E37)."
+          },
+          "to": {
+            "en": "NOT COMMUNICATING",
+            "vi": "NOT COMMUNICATING"
+          },
+          "action": {
+            "en": "Dequeue all messages queued to send. Dequeued messages may be placed in the spool buffer as appropriate.",
+            "vi": "Lấy ra mọi message đang chờ gửi. Các message này có thể được ghi vào spool nếu phù hợp."
+          }
+        },
+        {
+          "n": 15,
+          "from": {
+            "en": "WAIT CR FROM HOST",
+            "vi": "WAIT CR FROM HOST"
+          },
+          "trigger": {
+            "en": "Received S1F13.",
+            "vi": "Nhận S1F13."
+          },
+          "to": {
+            "en": "COMMUNICATING",
+            "vi": "COMMUNICATING"
+          },
+          "action": {
+            "en": "Send S1F14 with COMMACK = 0. Communications are established.",
+            "vi": "Gửi S1F14 với COMMACK = 0. Liên lạc đã được thiết lập."
+          }
+        }
       ]
     },
     {
       "id": "control",
-      "name": { "en": "Control state model", "vi": "Mô hình trạng thái điều khiển" },
-      "desc": { "en": "Who controls the equipment: the operator at the tool, or the host through the link.", "vi": "Ai đang điều khiển thiết bị: vận hành viên tại máy, hay host qua đường truyền." },
-      "flow": ["EQUIPMENT OFF-LINE", "ATTEMPT ON-LINE", "HOST OFF-LINE", "ON-LINE · LOCAL / REMOTE"],
+      "name": {
+        "en": "CONTROL state model (Figure 5)",
+        "vi": "Mô hình trạng thái điều khiển (Hình 5)"
+      },
+      "desc": {
+        "en": "Defines how much the host may control the equipment. Three levels: REMOTE (most host control), LOCAL (host reads and limited control), OFF-LINE (almost no control). It is separate from the communications model: the two do not directly change each other.",
+        "vi": "Xác định mức độ host được điều khiển thiết bị. Ba mức: REMOTE (host điều khiển nhiều nhất), LOCAL (host đọc được và điều khiển hạn chế), OFF-LINE (gần như không điều khiển). Mô hình này tách biệt với mô hình liên lạc; hai bên không trực tiếp thay đổi nhau."
+      },
+      "flow": [
+        "OFF-LINE (Equipment / Attempt / Host)",
+        "ON-LINE (LOCAL ⇄ REMOTE)"
+      ],
       "states": [
-        { "id": "EQUIPMENT OFF-LINE", "name": { "en": "Equipment off-line", "vi": "Thiết bị offline" }, "desc": { "en": "The operator is in charge and has not asked to go ON-LINE. The host gets very little.", "vi": "Vận hành viên điều khiển và chưa yêu cầu lên ON-LINE. Host chỉ nhận được rất ít." } },
-        { "id": "ATTEMPT ON-LINE", "name": { "en": "Attempt ON-LINE", "vi": "Đang thử lên ON-LINE" }, "desc": { "en": "The operator asked to go ON-LINE. The equipment sends S1F1 and waits for the host to agree.", "vi": "Vận hành viên yêu cầu lên ON-LINE. Thiết bị gửi S1F1 và chờ host đồng ý." } },
-        { "id": "HOST OFF-LINE", "name": { "en": "Host off-line", "vi": "Host không cho ON-LINE" }, "desc": { "en": "The operator wants ON-LINE, but the host has not agreed. The host can still send S1F17 to request ON-LINE.", "vi": "Vận hành viên muốn ON-LINE nhưng host chưa đồng ý. Host vẫn có thể gửi S1F17 để yêu cầu lên ON-LINE." } },
-        { "id": "ON-LINE", "name": { "en": "On-line (LOCAL or REMOTE)", "vi": "On-line (LOCAL hoặc REMOTE)" }, "desc": { "en": "SECS-II messages are exchanged. LOCAL: the operator keeps control. REMOTE: the host can run the process cycle.", "vi": "Trao đổi message SECS-II. LOCAL: vận hành viên giữ quyền. REMOTE: host có thể chạy chu trình xử lý." } }
+        {
+          "id": "EQUIPMENT OFF-LINE",
+          "name": {
+            "en": "Equipment OFF-LINE",
+            "vi": "Thiết bị OFF-LINE"
+          },
+          "desc": {
+            "en": "Operator's OFF-LINE state. The equipment waits for an operator instruction to attempt ON-LINE. Only S1F13 and S1F17 are answered.",
+            "vi": "Trạng thái OFF-LINE do vận hành viên chọn. Thiết bị chờ lệnh của vận hành viên để thử ON-LINE. Chỉ trả lời S1F13 và S1F17."
+          }
+        },
+        {
+          "id": "ATTEMPT ON-LINE",
+          "name": {
+            "en": "Attempt ON-LINE",
+            "vi": "Đang thử ON-LINE"
+          },
+          "desc": {
+            "en": "Entered when the operator asks to go ON-LINE. The equipment sends S1F1 and waits for S1F2. Operator switches are ignored during this substate.",
+            "vi": "Vào khi vận hành viên yêu cầu lên ON-LINE. Thiết bị gửi S1F1 và chờ S1F2. Công tắc của vận hành viên bị bỏ qua trong trạng thái này."
+          }
+        },
+        {
+          "id": "HOST OFF-LINE",
+          "name": {
+            "en": "Host OFF-LINE",
+            "vi": "Host OFF-LINE"
+          },
+          "desc": {
+            "en": "The operator wants ON-LINE but the host has not agreed (failed attempt, or host asked for OFF-LINE). The host may request ON-LINE with S1F17.",
+            "vi": "Vận hành viên muốn ON-LINE nhưng host chưa đồng ý (thử thất bại, hoặc host yêu cầu OFF-LINE). Host có thể yêu cầu ON-LINE bằng S1F17."
+          }
+        },
+        {
+          "id": "LOCAL",
+          "name": {
+            "en": "ON-LINE / LOCAL",
+            "vi": "ON-LINE / LOCAL"
+          },
+          "desc": {
+            "en": "Operator runs the equipment from the console. Host may read data, but remote commands that move the equipment or start processing are prohibited.",
+            "vi": "Vận hành viên điều khiển thiết bị từ bảng điều khiển. Host được đọc dữ liệu, nhưng các lệnh từ xa làm chuyển động hoặc bắt đầu xử lý bị cấm."
+          }
+        },
+        {
+          "id": "REMOTE",
+          "name": {
+            "en": "ON-LINE / REMOTE",
+            "vi": "ON-LINE / REMOTE"
+          },
+          "desc": {
+            "en": "Host can run the equipment through the full process cycle in an automated way. The factory may still restrict some operator actions, and Emergency Stop is always available to the operator.",
+            "vi": "Host có thể chạy thiết bị qua toàn bộ chu trình xử lý theo cách tự động. Nhà máy vẫn có thể hạn chế một số thao tác của vận hành viên; Emergency Stop luôn sẵn có cho vận hành viên."
+          }
+        }
       ],
       "transitions": [
-        { "n": 1, "from": { "en": "Start up", "vi": "Khởi động" }, "trigger": { "en": "Initialization", "vi": "Khởi tạo" }, "to": { "en": "A configured default", "vi": "Mặc định đã cấu hình" }, "action": { "en": "Can default to ON-LINE or OFF-LINE", "vi": "Có thể mặc định ON-LINE hoặc OFF-LINE" } },
-        { "n": 2, "from": "EQUIPMENT OFF-LINE", "trigger": { "en": "Operator presses ON-LINE", "vi": "Vận hành viên nhấn ON-LINE" }, "to": "ATTEMPT ON-LINE", "action": { "en": "Send S1F1 to host", "vi": "Gửi S1F1 đến host" } },
-        { "n": 3, "from": "ATTEMPT ON-LINE", "trigger": { "en": "Host agrees", "vi": "Host đồng ý" }, "to": "ON-LINE", "action": { "en": "Enter the ON-LINE state", "vi": "Vào trạng thái ON-LINE" } },
-        { "n": 4, "from": "ATTEMPT ON-LINE", "trigger": { "en": "Host does not agree", "vi": "Host không đồng ý" }, "to": "HOST OFF-LINE", "action": { "en": "Wait for host S1F17", "vi": "Chờ S1F17 từ host" } },
-        { "n": 5, "from": "HOST OFF-LINE", "trigger": { "en": "Host sends S1F17", "vi": "Host gửi S1F17" }, "to": "ON-LINE", "action": { "en": "Reply S1F18 (accepted)", "vi": "Trả lời S1F18 (chấp nhận)" } },
-        { "n": 6, "from": "ON-LINE", "trigger": { "en": "Host requests OFF-LINE", "vi": "Host yêu cầu OFF-LINE" }, "to": "HOST OFF-LINE", "action": { "en": "Equipment goes off-line at host request", "vi": "Thiết bị offline theo yêu cầu host" } },
-        { "n": 7, "from": "ON-LINE", "trigger": { "en": "Operator switches LOCAL ↔ REMOTE", "vi": "Vận hành viên chuyển LOCAL ↔ REMOTE" }, "to": { "en": "The other ON-LINE substate", "vi": "Trạng thái con ON-LINE còn lại" }, "action": { "en": "Host command limits change", "vi": "Giới hạn lệnh của host thay đổi" } },
-        { "n": 8, "from": "ON-LINE", "trigger": { "en": "Operator switches OFF-LINE", "vi": "Vận hành viên chuyển OFF-LINE" }, "to": "EQUIPMENT OFF-LINE", "action": { "en": "Host loses control", "vi": "Host mất quyền điều khiển" } }
+        {
+          "n": 1,
+          "from": {
+            "en": "(Undefined)",
+            "vi": "(Undefined)"
+          },
+          "trigger": {
+            "en": "Entry into CONTROL (system initialization).",
+            "vi": "Vào CONTROL khi khởi tạo hệ thống."
+          },
+          "to": {
+            "en": "CONTROL substate set by configuration",
+            "vi": "CONTROL substate set by configuration"
+          },
+          "action": {
+            "en": "None. The equipment may be configured to default to ON-LINE or OFF-LINE.",
+            "vi": "Không có. Thiết bị có thể cấu hình để mặc định ON-LINE hoặc OFF-LINE."
+          }
+        },
+        {
+          "n": 2,
+          "from": {
+            "en": "(Undefined)",
+            "vi": "(Undefined)"
+          },
+          "trigger": {
+            "en": "Entry into OFF-LINE.",
+            "vi": "Vào trạng thái OFF-LINE."
+          },
+          "to": {
+            "en": "OFF-LINE substate (by configuration)",
+            "vi": "OFF-LINE substate (by configuration)"
+          },
+          "action": {
+            "en": "None. Can default to any OFF-LINE substate.",
+            "vi": "Không có. Có thể mặc định vào bất kỳ trạng thái con nào của OFF-LINE."
+          }
+        },
+        {
+          "n": 3,
+          "from": {
+            "en": "EQUIPMENT OFF-LINE",
+            "vi": "EQUIPMENT OFF-LINE"
+          },
+          "trigger": {
+            "en": "Operator actuates the ON-LINE switch.",
+            "vi": "Vận hành viên bật công tắc ON-LINE."
+          },
+          "to": {
+            "en": "ATTEMPT ON-LINE",
+            "vi": "ATTEMPT ON-LINE"
+          },
+          "action": {
+            "en": "None. S1F1 is sent whenever ATTEMPT ON-LINE is entered.",
+            "vi": "Không có. Mỗi lần vào ATTEMPT ON-LINE đều gửi S1F1."
+          }
+        },
+        {
+          "n": 4,
+          "from": {
+            "en": "ATTEMPT ON-LINE",
+            "vi": "ATTEMPT ON-LINE"
+          },
+          "trigger": {
+            "en": "S1F0 received (or communication failure, reply timeout).",
+            "vi": "Nhận S1F0 (hoặc lỗi truyền thông, hết thời gian chờ trả lời)."
+          },
+          "to": {
+            "en": "EQUIPMENT OFF-LINE or HOST OFF-LINE (by configuration)",
+            "vi": "EQUIPMENT OFF-LINE or HOST OFF-LINE (by configuration)"
+          },
+          "action": {
+            "en": "None. Failure is protocol-specific (E4 or E37).",
+            "vi": "Không có. Lỗi phụ thuộc giao thức (E4 hoặc E37)."
+          }
+        },
+        {
+          "n": 5,
+          "from": {
+            "en": "ATTEMPT ON-LINE",
+            "vi": "ATTEMPT ON-LINE"
+          },
+          "trigger": {
+            "en": "Expected S1F2 received from host.",
+            "vi": "Nhận S1F2 đúng dự kiến từ host."
+          },
+          "to": {
+            "en": "ON-LINE",
+            "vi": "ON-LINE"
+          },
+          "action": {
+            "en": "None. Host is notified of the ON-LINE transition at transition 7.",
+            "vi": "Không có. Host được báo về việc chuyển ON-LINE ở bước 7."
+          }
+        },
+        {
+          "n": 6,
+          "from": {
+            "en": "ON-LINE",
+            "vi": "ON-LINE"
+          },
+          "trigger": {
+            "en": "Operator actuates the OFF-LINE switch.",
+            "vi": "Vận hành viên bật công tắc OFF-LINE."
+          },
+          "to": {
+            "en": "EQUIPMENT OFF-LINE",
+            "vi": "EQUIPMENT OFF-LINE"
+          },
+          "action": {
+            "en": "'Equipment OFF-LINE' event occurs. Any open host transaction must be completed first (reply or SxF0).",
+            "vi": "Xảy ra sự kiện 'Equipment OFF-LINE'. Mọi giao dịch host đang mở phải được hoàn tất trước (trả lời hoặc SxF0)."
+          }
+        },
+        {
+          "n": 7,
+          "from": {
+            "en": "(Undefined)",
+            "vi": "(Undefined)"
+          },
+          "trigger": {
+            "en": "Entry to ON-LINE.",
+            "vi": "Vào ON-LINE."
+          },
+          "to": {
+            "en": "ON-LINE substate (LOCAL or REMOTE, by switch)",
+            "vi": "ON-LINE substate (LOCAL or REMOTE, by switch)"
+          },
+          "action": {
+            "en": "'Control State LOCAL' or 'Control State REMOTE' event occurs, matching the actual substate.",
+            "vi": "Xảy ra sự kiện 'Control State LOCAL' hoặc 'Control State REMOTE' tương ứng với trạng thái con thực tế."
+          }
+        },
+        {
+          "n": 8,
+          "from": {
+            "en": "LOCAL",
+            "vi": "LOCAL"
+          },
+          "trigger": {
+            "en": "Operator sets the front-panel switch to REMOTE.",
+            "vi": "Vận hành viên gạt công tắc trên bảng điều khiển sang REMOTE."
+          },
+          "to": {
+            "en": "REMOTE",
+            "vi": "REMOTE"
+          },
+          "action": {
+            "en": "'Control State REMOTE' event occurs.",
+            "vi": "Xảy ra sự kiện 'Control State REMOTE'."
+          }
+        },
+        {
+          "n": 9,
+          "from": {
+            "en": "REMOTE",
+            "vi": "REMOTE"
+          },
+          "trigger": {
+            "en": "Operator sets the front-panel switch to LOCAL.",
+            "vi": "Vận hành viên gạt công tắc sang LOCAL."
+          },
+          "to": {
+            "en": "LOCAL",
+            "vi": "LOCAL"
+          },
+          "action": {
+            "en": "'Control State LOCAL' event occurs.",
+            "vi": "Xảy ra sự kiện 'Control State LOCAL'."
+          }
+        },
+        {
+          "n": 10,
+          "from": {
+            "en": "ON-LINE",
+            "vi": "ON-LINE"
+          },
+          "trigger": {
+            "en": "Equipment accepts Request OFF-LINE (S1F15) from host.",
+            "vi": "Thiết bị chấp nhận yêu cầu OFF-LINE (S1F15) từ host."
+          },
+          "to": {
+            "en": "HOST OFF-LINE",
+            "vi": "HOST OFF-LINE"
+          },
+          "action": {
+            "en": "'Equipment OFF-LINE' event occurs.",
+            "vi": "Xảy ra sự kiện 'Equipment OFF-LINE'."
+          }
+        },
+        {
+          "n": 11,
+          "from": {
+            "en": "HOST OFF-LINE",
+            "vi": "HOST OFF-LINE"
+          },
+          "trigger": {
+            "en": "Equipment accepts Request ON-LINE (S1F17) from host.",
+            "vi": "Thiết bị chấp nhận yêu cầu ON-LINE (S1F17) từ host."
+          },
+          "to": {
+            "en": "ON-LINE",
+            "vi": "ON-LINE"
+          },
+          "action": {
+            "en": "None. Host is notified to move to ON-LINE at transition 7.",
+            "vi": "Không có. Host được báo chuyển sang ON-LINE ở bước 7."
+          }
+        },
+        {
+          "n": 12,
+          "from": {
+            "en": "HOST OFF-LINE",
+            "vi": "HOST OFF-LINE"
+          },
+          "trigger": {
+            "en": "Operator actuates the OFF-LINE switch.",
+            "vi": "Vận hành viên bật công tắc OFF-LINE."
+          },
+          "to": {
+            "en": "EQUIPMENT OFF-LINE",
+            "vi": "EQUIPMENT OFF-LINE"
+          },
+          "action": {
+            "en": "'Equipment OFF-LINE' event occurs.",
+            "vi": "Xảy ra sự kiện 'Equipment OFF-LINE'."
+          }
+        }
       ]
     },
     {
       "id": "processing",
-      "name": { "en": "Processing state model (GEM example)", "vi": "Mô hình trạng thái xử lý (ví dụ GEM)" },
-      "desc": { "en": "What the tool is doing with material. This is an example model; SEM standards (E30.1, E30.5) may add states.", "vi": "Thiết bị đang làm gì với vật liệu. Đây là mô hình ví dụ; các SEM (E30.1, E30.5) có thể thêm trạng thái." },
-      "flow": ["IDLE", "SETUP", "READY", "EXECUTING", "IDLE"],
+      "name": {
+        "en": "Processing state model (Figure 6)",
+        "vi": "Mô hình trạng thái xử lý (Hình 6)"
+      },
+      "desc": {
+        "en": "An example of how a tool's processing is documented. The shape depends on the equipment, but every processing transition should produce a collection event, and the equipment reports ProcessState and PreviousProcessState.",
+        "vi": "Một ví dụ về cách tài liệu hóa quá trình xử lý của thiết bị. Hình dạng phụ thuộc vào từng thiết bị, nhưng mọi chuyển trạng thái xử lý đều phải tạo ra collection event, và thiết bị báo cáo ProcessState và PreviousProcessState."
+      },
+      "flow": [
+        "INIT",
+        "IDLE",
+        "PROCESSING ACTIVE (SETUP → READY → EXECUTING; PAUSE)",
+        "IDLE"
+      ],
       "states": [
-        { "id": "IDLE", "name": { "en": "Idle", "vi": "Chờ" }, "desc": { "en": "Waiting for instructions.", "vi": "Đang chờ chỉ dẫn." } },
-        { "id": "SETUP", "name": { "en": "Setup", "vi": "Chuẩn bị" }, "desc": { "en": "Checking that material, ports and parameters are ready. If everything is already ready, it passes straight through.", "vi": "Kiểm tra vật liệu, port và thông số đã sẵn sàng chưa. Nếu mọi thứ đã sẵn sàng, đi thẳng qua trạng thái này." } },
-        { "id": "READY", "name": { "en": "Ready", "vi": "Sẵn sàng" }, "desc": { "en": "Setup done. Waiting for a START command.", "vi": "Chuẩn bị xong. Chờ lệnh START." } },
-        { "id": "EXECUTING", "name": { "en": "Executing", "vi": "Đang thực thi" }, "desc": { "en": "Running the process program automatically, without outside action.", "vi": "Đang chạy chương trình xử lý tự động, không cần tác động bên ngoài." } },
-        { "id": "PAUSE", "name": { "en": "Paused", "vi": "Tạm dừng" }, "desc": { "en": "Processing is suspended and waiting for a command (RESUME, STOP or ABORT).", "vi": "Xử lý bị tạm ngưng và chờ lệnh (RESUME, STOP hoặc ABORT)." } }
+        {
+          "id": "INIT",
+          "name": {
+            "en": "INIT (not a real processing state)",
+            "vi": "INIT (không phải trạng thái xử lý thật)"
+          },
+          "desc": {
+            "en": "Only shows that IDLE is entered after system initialization completes.",
+            "vi": "Chỉ cho thấy IDLE được vào sau khi khởi tạo hệ thống xong."
+          }
+        },
+        {
+          "id": "IDLE",
+          "name": {
+            "en": "IDLE",
+            "vi": "IDLE"
+          },
+          "desc": {
+            "en": "The equipment is awaiting instructions.",
+            "vi": "Thiết bị đang chờ chỉ thị."
+          }
+        },
+        {
+          "id": "PROCESSING ACTIVE",
+          "name": {
+            "en": "PROCESSING ACTIVE (parent)",
+            "vi": "PROCESSING ACTIVE (trạng thái cha)"
+          },
+          "desc": {
+            "en": "Parent of every substate where a process program context exists.",
+            "vi": "Trạng thái cha của mọi trạng thái con mà ở đó tồn tại ngữ cảnh chạy process program."
+          }
+        },
+        {
+          "id": "SETUP",
+          "name": {
+            "en": "SETUP",
+            "vi": "SETUP"
+          },
+          "desc": {
+            "en": "External conditions are satisfied: material present, I/O in the right state, temperature and pressure within limits. If already done, it falls through immediately.",
+            "vi": "Các điều kiện bên ngoài được đáp ứng: có vật liệu, I/O đúng trạng thái, nhiệt độ và áp suất trong giới hạn. Nếu đã xong thì chuyển tiếp ngay."
+          }
+        },
+        {
+          "id": "READY",
+          "name": {
+            "en": "READY",
+            "vi": "READY"
+          },
+          "desc": {
+            "en": "Ready for execution; waiting for a START command from the operator or host.",
+            "vi": "Sẵn sàng chạy; chờ lệnh START từ vận hành viên hoặc host."
+          }
+        },
+        {
+          "id": "EXECUTING",
+          "name": {
+            "en": "EXECUTING",
+            "vi": "EXECUTING"
+          },
+          "desc": {
+            "en": "Automatically executing the process program and can continue without intervention.",
+            "vi": "Tự động chạy process program và có thể tiếp tục mà không cần can thiệp."
+          }
+        },
+        {
+          "id": "PAUSE",
+          "name": {
+            "en": "PAUSE",
+            "vi": "PAUSE"
+          },
+          "desc": {
+            "en": "Processing is suspended and the equipment waits for a command (RESUME, STOP, ABORT).",
+            "vi": "Xử lý tạm dừng và thiết bị chờ lệnh (RESUME, STOP, ABORT)."
+          }
+        }
       ],
       "transitions": [
-        { "n": 1, "from": "INIT", "trigger": { "en": "Initialization complete", "vi": "Khởi tạo xong" }, "to": "IDLE", "action": { "en": "None", "vi": "Không" } },
-        { "n": 2, "from": "IDLE", "trigger": { "en": "Commit to set up", "vi": "Cam kết chuẩn bị" }, "to": "SETUP", "action": { "en": "None", "vi": "Không" } },
-        { "n": 3, "from": "SETUP", "trigger": { "en": "Setup complete", "vi": "Chuẩn bị xong" }, "to": "READY", "action": { "en": "Equipment-specific", "vi": "Tùy thiết bị" } },
-        { "n": 4, "from": "READY", "trigger": { "en": "START from host or operator", "vi": "START từ host hoặc vận hành viên" }, "to": "EXECUTING", "action": { "en": "Equipment-specific", "vi": "Tùy thiết bị" } },
-        { "n": 5, "from": "EXECUTING", "trigger": { "en": "Task completed", "vi": "Hoàn tất công việc" }, "to": "IDLE", "action": { "en": "None", "vi": "Không" } },
-        { "n": 6, "from": "PROCESS ACTIVE", "trigger": { "en": "STOP command", "vi": "Lệnh STOP" }, "to": "IDLE", "action": { "en": "Finish the cycle safely", "vi": "Hoàn tất chu kỳ một cách an toàn" } },
-        { "n": 7, "from": "PROCESS ACTIVE", "trigger": { "en": "ABORT command", "vi": "Lệnh ABORT" }, "to": "IDLE", "action": { "en": "Halt now; material may be partial", "vi": "Dừng ngay; vật liệu có thể xử lý dở" } },
-        { "n": 8, "from": "PROCESS", "trigger": { "en": "Equipment decides to pause (e.g., alarm)", "vi": "Thiết bị tự quyết định tạm dừng (ví dụ do cảnh báo)" }, "to": "PAUSE", "action": { "en": "Equipment-specific; operator help is usually needed", "vi": "Tùy thiết bị; thường cần vận hành viên hỗ trợ" } },
-        { "n": 9, "from": "PROCESS", "trigger": { "en": "PAUSE command", "vi": "Lệnh PAUSE" }, "to": "PAUSE", "action": { "en": "Equipment-specific", "vi": "Tùy thiết bị" } },
-        { "n": 10, "from": "PAUSE", "trigger": { "en": "RESUME command", "vi": "Lệnh RESUME" }, "to": { "en": "Previous PROCESS substate", "vi": "Trạng thái con PROCESS trước đó" }, "action": { "en": "Equipment-specific", "vi": "Tùy thiết bị" } }
+        {
+          "n": 1,
+          "from": {
+            "en": "INIT",
+            "vi": "INIT"
+          },
+          "trigger": {
+            "en": "Equipment initialization complete.",
+            "vi": "Khởi tạo thiết bị hoàn tất."
+          },
+          "to": {
+            "en": "IDLE",
+            "vi": "IDLE"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 2,
+          "from": {
+            "en": "IDLE",
+            "vi": "IDLE"
+          },
+          "trigger": {
+            "en": "Commit has been made to set up.",
+            "vi": "Đã cam kết chuẩn bị."
+          },
+          "to": {
+            "en": "SETUP",
+            "vi": "SETUP"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 3,
+          "from": {
+            "en": "SETUP",
+            "vi": "SETUP"
+          },
+          "trigger": {
+            "en": "All setup activity has completed; ready to receive START.",
+            "vi": "Mọi việc chuẩn bị đã xong; sẵn sàng nhận START."
+          },
+          "to": {
+            "en": "READY",
+            "vi": "READY"
+          },
+          "action": {
+            "en": "Equipment-specific.",
+            "vi": "Tùy thiết bị."
+          }
+        },
+        {
+          "n": 4,
+          "from": {
+            "en": "READY",
+            "vi": "READY"
+          },
+          "trigger": {
+            "en": "START command received from host or operator console.",
+            "vi": "Nhận lệnh START từ host hoặc bảng điều khiển."
+          },
+          "to": {
+            "en": "EXECUTING",
+            "vi": "EXECUTING"
+          },
+          "action": {
+            "en": "Equipment-specific.",
+            "vi": "Tùy thiết bị."
+          }
+        },
+        {
+          "n": 5,
+          "from": {
+            "en": "EXECUTING",
+            "vi": "EXECUTING"
+          },
+          "trigger": {
+            "en": "The processing task has been completed.",
+            "vi": "Tác vụ xử lý đã hoàn tất."
+          },
+          "to": {
+            "en": "IDLE",
+            "vi": "IDLE"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 6,
+          "from": {
+            "en": "PROCESSING ACTIVE",
+            "vi": "PROCESSING ACTIVE"
+          },
+          "trigger": {
+            "en": "STOP command received from host or operator console.",
+            "vi": "Nhận lệnh STOP từ host hoặc bảng điều khiển."
+          },
+          "to": {
+            "en": "IDLE",
+            "vi": "IDLE"
+          },
+          "action": {
+            "en": "None.",
+            "vi": "Không có."
+          }
+        },
+        {
+          "n": 7,
+          "from": {
+            "en": "PROCESSING ACTIVE",
+            "vi": "PROCESSING ACTIVE"
+          },
+          "trigger": {
+            "en": "ABORT command received from host or operator console.",
+            "vi": "Nhận lệnh ABORT từ host hoặc bảng điều khiển."
+          },
+          "to": {
+            "en": "IDLE",
+            "vi": "IDLE"
+          },
+          "action": {
+            "en": "Equipment-specific.",
+            "vi": "Tùy thiết bị."
+          }
+        },
+        {
+          "n": 8,
+          "from": {
+            "en": "PROCESS",
+            "vi": "PROCESS"
+          },
+          "trigger": {
+            "en": "Equipment decides to PAUSE (for example, because of an alarm).",
+            "vi": "Thiết bị quyết định PAUSE (ví dụ do alarm)."
+          },
+          "to": {
+            "en": "PAUSE",
+            "vi": "PAUSE"
+          },
+          "action": {
+            "en": "Equipment-specific. An operator assist is usually needed.",
+            "vi": "Tùy thiết bị. Thường cần vận hành viên hỗ trợ."
+          }
+        },
+        {
+          "n": 9,
+          "from": {
+            "en": "PROCESS",
+            "vi": "PROCESS"
+          },
+          "trigger": {
+            "en": "PAUSE command received from host or operator console.",
+            "vi": "Nhận lệnh PAUSE từ host hoặc bảng điều khiển."
+          },
+          "to": {
+            "en": "PAUSE",
+            "vi": "PAUSE"
+          },
+          "action": {
+            "en": "Equipment-specific.",
+            "vi": "Tùy thiết bị."
+          }
+        },
+        {
+          "n": 10,
+          "from": {
+            "en": "PAUSE",
+            "vi": "PAUSE"
+          },
+          "trigger": {
+            "en": "RESUME command received from host or operator console.",
+            "vi": "Nhận lệnh RESUME từ host hoặc bảng điều khiển."
+          },
+          "to": {
+            "en": "Previous PROCESS substate",
+            "vi": "Trạng thái PROCESS trước đó"
+          },
+          "action": {
+            "en": "Equipment-specific.",
+            "vi": "Tùy thiết bị."
+          }
+        }
       ]
     }
   ],
   "capabilities": [
     {
       "id": "establish",
-      "name": { "en": "Establish communications", "vi": "Thiết lập liên lạc" },
-      "purpose": { "en": "Formally start (or restart) the link after start-up or any outage, using S1F13 and S1F14.", "vi": "Thiết lập (hoặc nối lại) đường liên lạc chính thức sau khi khởi động hoặc mất kết nối, dùng S1F13 và S1F14." },
-      "messages": ["S1F13", "S1F14"]
+      "name": {
+        "en": "Establish communications",
+        "vi": "Thiết lập liên lạc"
+      },
+      "purpose": {
+        "en": "Formally start (or restart) the link after start-up or any outage, using S1F13 and S1F14.",
+        "vi": "Thiết lập (hoặc nối lại) đường liên lạc chính thức sau khi khởi động hoặc mất kết nối, dùng S1F13 và S1F14."
+      },
+      "messages": [
+        "S1F13",
+        "S1F14"
+      ]
     },
     {
       "id": "event",
-      "name": { "en": "Event notification", "vi": "Thông báo sự kiện" },
-      "purpose": { "en": "Tell the host about collection events when they happen, so the host does not have to poll.", "vi": "Báo cho host các collection event khi chúng xảy ra, để host khỏi phải hỏi liên tục." },
-      "messages": ["S6F11", "S6F12"]
+      "name": {
+        "en": "Event notification",
+        "vi": "Thông báo sự kiện"
+      },
+      "purpose": {
+        "en": "Tell the host about collection events when they happen, so the host does not have to poll.",
+        "vi": "Báo cho host các collection event khi chúng xảy ra, để host khỏi phải hỏi liên tục."
+      },
+      "messages": [
+        "S6F11",
+        "S6F12"
+      ]
     },
     {
       "id": "report",
-      "name": { "en": "Dynamic event report configuration", "vi": "Cấu hình report sự kiện động" },
-      "purpose": { "en": "The host defines which variables go in each report, links reports to events, and turns events on or off.", "vi": "Host định nghĩa biến nào nằm trong mỗi report, gắn report vào sự kiện, và bật/tắt sự kiện." },
-      "messages": ["S2F33", "S2F35", "S2F37"]
+      "name": {
+        "en": "Dynamic event report configuration",
+        "vi": "Cấu hình report sự kiện động"
+      },
+      "purpose": {
+        "en": "The host defines which variables go in each report, links reports to events, and turns events on or off.",
+        "vi": "Host định nghĩa biến nào nằm trong mỗi report, gắn report vào sự kiện, và bật/tắt sự kiện."
+      },
+      "messages": [
+        "S2F33",
+        "S2F35",
+        "S2F37"
+      ]
     },
     {
       "id": "variable",
-      "name": { "en": "Variable data collection", "vi": "Thu thập biến dữ liệu" },
-      "purpose": { "en": "Read data variables and status variables (SVID) on request, or as part of a report.", "vi": "Đọc biến dữ liệu và biến trạng thái (SVID) khi được yêu cầu, hoặc như một phần của report." },
-      "messages": ["S1F3", "S1F4", "S1F21", "S1F22"]
+      "name": {
+        "en": "Variable data collection",
+        "vi": "Thu thập biến dữ liệu"
+      },
+      "purpose": {
+        "en": "Read data variables and status variables (SVID) on request, or as part of a report.",
+        "vi": "Đọc biến dữ liệu và biến trạng thái (SVID) khi được yêu cầu, hoặc như một phần của report."
+      },
+      "messages": [
+        "S1F3",
+        "S1F4",
+        "S1F21",
+        "S1F22"
+      ]
     },
     {
       "id": "trace",
-      "name": { "en": "Trace data collection", "vi": "Thu thập dữ liệu trace" },
-      "purpose": { "en": "Sample a set of variables at a fixed interval during a process, and send the samples back in blocks.", "vi": "Lấy mẫu một nhóm biến theo chu kỳ cố định trong quá trình xử lý, rồi gửi mẫu về theo khối." },
-      "messages": ["S2F23", "S2F24", "S6F1", "S6F2"]
+      "name": {
+        "en": "Trace data collection",
+        "vi": "Thu thập dữ liệu trace"
+      },
+      "purpose": {
+        "en": "Sample a set of variables at a fixed interval during a process, and send the samples back in blocks.",
+        "vi": "Lấy mẫu một nhóm biến theo chu kỳ cố định trong quá trình xử lý, rồi gửi mẫu về theo khối."
+      },
+      "messages": [
+        "S2F23",
+        "S2F24",
+        "S6F1",
+        "S6F2"
+      ]
     },
     {
       "id": "limits",
-      "name": { "en": "Limits monitoring", "vi": "Giám sát giới hạn" },
-      "purpose": { "en": "Watch selected variables against limits and report when a variable enters or leaves a zone (for example, above or below a limit).", "vi": "Theo dõi biến đã chọn so với giới hạn và báo khi biến đi vào hoặc rời một vùng (ví dụ trên hoặc dưới giới hạn)." },
-      "messages": ["S2F45", "S2F46", "S2F47", "S2F48"]
+      "name": {
+        "en": "Limits monitoring",
+        "vi": "Giám sát giới hạn"
+      },
+      "purpose": {
+        "en": "Watch selected variables against limits and report when a variable enters or leaves a zone (for example, above or below a limit).",
+        "vi": "Theo dõi biến đã chọn so với giới hạn và báo khi biến đi vào hoặc rời một vùng (ví dụ trên hoặc dưới giới hạn)."
+      },
+      "messages": [
+        "S2F45",
+        "S2F46",
+        "S2F47",
+        "S2F48"
+      ]
     },
     {
       "id": "alarm",
-      "name": { "en": "Alarm management", "vi": "Quản lý cảnh báo" },
-      "purpose": { "en": "Report alarms set and cleared, and let the host enable or disable them and list their state.", "vi": "Báo cảnh báo đã bật và đã xóa, cho phép host bật/tắt và xem trạng thái của chúng." },
-      "messages": ["S5F1", "S5F2", "S5F3", "S5F4", "S5F5", "S5F6"]
+      "name": {
+        "en": "Alarm management",
+        "vi": "Quản lý cảnh báo"
+      },
+      "purpose": {
+        "en": "Report alarms set and cleared, and let the host enable or disable them and list their state.",
+        "vi": "Báo cảnh báo đã bật và đã xóa, cho phép host bật/tắt và xem trạng thái của chúng."
+      },
+      "messages": [
+        "S5F1",
+        "S5F2",
+        "S5F3",
+        "S5F4",
+        "S5F5",
+        "S5F6"
+      ]
     },
     {
       "id": "remote",
-      "name": { "en": "Remote control", "vi": "Điều khiển từ xa" },
-      "purpose": { "en": "Let the host start, stop, pause, resume and abort processing, and select process programs.", "vi": "Cho phép host bắt đầu, dừng, tạm dừng, tiếp tục, hủy xử lý và chọn chương trình xử lý." },
-      "messages": ["S2F41", "S2F42", "S2F49", "S2F50"]
+      "name": {
+        "en": "Remote control",
+        "vi": "Điều khiển từ xa"
+      },
+      "purpose": {
+        "en": "Let the host start, stop, pause, resume and abort processing, and select process programs.",
+        "vi": "Cho phép host bắt đầu, dừng, tạm dừng, tiếp tục, hủy xử lý và chọn chương trình xử lý."
+      },
+      "messages": [
+        "S2F41",
+        "S2F42",
+        "S2F49",
+        "S2F50"
+      ]
     },
     {
       "id": "constants",
-      "name": { "en": "Equipment constants", "vi": "Hằng số thiết bị" },
-      "purpose": { "en": "Read and change configuration values (equipment constants, ECID) the host needs, such as timeouts and limits.", "vi": "Đọc và đổi các giá trị cấu hình (hằng số thiết bị, ECID) mà host cần, như thời gian chờ và giới hạn." },
-      "messages": ["S2F13", "S2F14", "S2F15", "S2F16", "S2F29", "S2F30"]
+      "name": {
+        "en": "Equipment constants",
+        "vi": "Hằng số thiết bị"
+      },
+      "purpose": {
+        "en": "Read and change configuration values (equipment constants, ECID) the host needs, such as timeouts and limits.",
+        "vi": "Đọc và đổi các giá trị cấu hình (hằng số thiết bị, ECID) mà host cần, như thời gian chờ và giới hạn."
+      },
+      "messages": [
+        "S2F13",
+        "S2F14",
+        "S2F15",
+        "S2F16",
+        "S2F29",
+        "S2F30"
+      ]
     },
     {
       "id": "ppm",
-      "name": { "en": "Process program management", "vi": "Quản lý chương trình xử lý" },
-      "purpose": { "en": "Send, request, delete and verify process programs (recipes) between host and equipment.", "vi": "Gửi, yêu cầu, xóa và kiểm tra chương trình xử lý (công thức) giữa host và thiết bị." },
-      "messages": ["S7F1", "S7F3", "S7F5", "S7F17", "S7F19"]
+      "name": {
+        "en": "Process program management",
+        "vi": "Quản lý chương trình xử lý"
+      },
+      "purpose": {
+        "en": "Send, request, delete and verify process programs (recipes) between host and equipment.",
+        "vi": "Gửi, yêu cầu, xóa và kiểm tra chương trình xử lý (công thức) giữa host và thiết bị."
+      },
+      "messages": [
+        "S7F1",
+        "S7F3",
+        "S7F5",
+        "S7F17",
+        "S7F19"
+      ]
     },
     {
       "id": "errors",
-      "name": { "en": "Error messages", "vi": "Thông báo lỗi" },
-      "purpose": { "en": "Tell the host about a message it sent that the equipment cannot handle (wrong ID, stream, function, format, or too much data), or a transaction timeout.", "vi": "Báo cho host biết message nó gửi mà thiết bị không xử lý được (sai ID, stream, function, định dạng hoặc quá nhiều dữ liệu), hoặc hết thời gian giao dịch." },
-      "messages": ["S9F1", "S9F3", "S9F5", "S9F7", "S9F9", "S9F11", "S9F13"]
+      "name": {
+        "en": "Error messages",
+        "vi": "Thông báo lỗi"
+      },
+      "purpose": {
+        "en": "Tell the host about a message it sent that the equipment cannot handle (wrong ID, stream, function, format, or too much data), or a transaction timeout.",
+        "vi": "Báo cho host biết message nó gửi mà thiết bị không xử lý được (sai ID, stream, function, định dạng hoặc quá nhiều dữ liệu), hoặc hết thời gian giao dịch."
+      },
+      "messages": [
+        "S9F1",
+        "S9F3",
+        "S9F5",
+        "S9F7",
+        "S9F9",
+        "S9F11",
+        "S9F13"
+      ]
     },
     {
       "id": "clock",
-      "name": { "en": "Clock", "vi": "Đồng hồ" },
-      "purpose": { "en": "Read or set the equipment's date and time so event timestamps match the factory.", "vi": "Đọc hoặc đặt ngày giờ của thiết bị để dấu thời gian sự kiện khớp với nhà máy." },
-      "messages": ["S2F17", "S2F18", "S2F31", "S2F32"]
+      "name": {
+        "en": "Clock",
+        "vi": "Đồng hồ"
+      },
+      "purpose": {
+        "en": "Read or set the equipment's date and time so event timestamps match the factory.",
+        "vi": "Đọc hoặc đặt ngày giờ của thiết bị để dấu thời gian sự kiện khớp với nhà máy."
+      },
+      "messages": [
+        "S2F17",
+        "S2F18",
+        "S2F31",
+        "S2F32"
+      ]
     },
     {
       "id": "spooling",
-      "name": { "en": "Spooling", "vi": "Lưu đệm (spooling)" },
-      "purpose": { "en": "Store messages while the host is not connected, then send them in order when the link returns.", "vi": "Lưu message khi host chưa kết nối, rồi gửi lại đúng thứ tự khi đường liên lạc quay lại." },
-      "messages": ["S2F43", "S2F44", "S2F59", "S2F60", "S6F23", "S6F24"]
+      "name": {
+        "en": "Spooling",
+        "vi": "Lưu đệm (spooling)"
+      },
+      "purpose": {
+        "en": "Store messages while the host is not connected, then send them in order when the link returns.",
+        "vi": "Lưu message khi host chưa kết nối, rồi gửi lại đúng thứ tự khi đường liên lạc quay lại."
+      },
+      "messages": [
+        "S2F43",
+        "S2F44",
+        "S2F59",
+        "S2F60",
+        "S6F23",
+        "S6F24"
+      ]
     },
     {
       "id": "control",
-      "name": { "en": "Control (operator and host)", "vi": "Điều khiển (vận hành viên và host)" },
-      "purpose": { "en": "The OFF-LINE / ON-LINE and LOCAL / REMOTE states that decide who may act on the equipment.", "vi": "Các trạng thái OFF-LINE / ON-LINE và LOCAL / REMOTE quyết định ai được tác động lên thiết bị." },
-      "messages": ["S1F1", "S1F2", "S1F15", "S1F16", "S1F17", "S1F18"]
+      "name": {
+        "en": "Control (operator and host)",
+        "vi": "Điều khiển (vận hành viên và host)"
+      },
+      "purpose": {
+        "en": "The OFF-LINE / ON-LINE and LOCAL / REMOTE states that decide who may act on the equipment.",
+        "vi": "Các trạng thái OFF-LINE / ON-LINE và LOCAL / REMOTE quyết định ai được tác động lên thiết bị."
+      },
+      "messages": [
+        "S1F1",
+        "S1F2",
+        "S1F15",
+        "S1F16",
+        "S1F17",
+        "S1F18"
+      ]
     }
   ],
   "streams": [
     {
       "stream": 1,
-      "name": { "en": "Equipment status and control", "vi": "Trạng thái và điều khiển thiết bị" },
+      "name": {
+        "en": "Equipment status and control",
+        "vi": "Trạng thái và điều khiển thiết bị"
+      },
       "messages": [
-        { "code": "S1F1", "name": "Are You There Request", "dir": "H↔E" },
-        { "code": "S1F2", "name": "On-Line Data", "dir": "H↔E" },
-        { "code": "S1F3", "name": "Selected Equipment Status Request", "dir": "H→E" },
-        { "code": "S1F4", "name": "Selected Equipment Status Data", "dir": "H←E" },
-        { "code": "S1F13", "name": "Establish Communications Request", "dir": "H↔E" },
-        { "code": "S1F14", "name": "Establish Communications Request Acknowledge", "dir": "H→E" },
-        { "code": "S1F15", "name": "Request OFF-LINE", "dir": "H←E" },
-        { "code": "S1F17", "name": "Request ON-LINE", "dir": "H←E" },
-        { "code": "S1F18", "name": "ON-LINE Acknowledge", "dir": "H←E" },
-        { "code": "S1F21", "name": "Data Variable Namelist Request", "dir": "H→E" },
-        { "code": "S1F23", "name": "Collection Event Namelist Request", "dir": "H→E" }
+        {
+          "code": "S1F1",
+          "name": "Are You There Request",
+          "dir": "H↔E"
+        },
+        {
+          "code": "S1F2",
+          "name": "On-Line Data",
+          "dir": "H↔E"
+        },
+        {
+          "code": "S1F3",
+          "name": "Selected Equipment Status Request",
+          "dir": "H→E"
+        },
+        {
+          "code": "S1F4",
+          "name": "Selected Equipment Status Data",
+          "dir": "H←E"
+        },
+        {
+          "code": "S1F13",
+          "name": "Establish Communications Request",
+          "dir": "H↔E"
+        },
+        {
+          "code": "S1F14",
+          "name": "Establish Communications Request Acknowledge",
+          "dir": "H→E"
+        },
+        {
+          "code": "S1F15",
+          "name": "Request OFF-LINE",
+          "dir": "H←E"
+        },
+        {
+          "code": "S1F17",
+          "name": "Request ON-LINE",
+          "dir": "H←E"
+        },
+        {
+          "code": "S1F18",
+          "name": "ON-LINE Acknowledge",
+          "dir": "H←E"
+        },
+        {
+          "code": "S1F21",
+          "name": "Data Variable Namelist Request",
+          "dir": "H→E"
+        },
+        {
+          "code": "S1F23",
+          "name": "Collection Event Namelist Request",
+          "dir": "H→E"
+        }
       ]
     },
     {
       "stream": 2,
-      "name": { "en": "Equipment control and diagnostics", "vi": "Điều khiển và chẩn đoán thiết bị" },
+      "name": {
+        "en": "Equipment control and diagnostics",
+        "vi": "Điều khiển và chẩn đoán thiết bị"
+      },
       "messages": [
-        { "code": "S2F13", "name": "Equipment Constant Request", "dir": "H→E" },
-        { "code": "S2F15", "name": "New Equipment Constant Send", "dir": "H→E" },
-        { "code": "S2F17", "name": "Date and Time Request", "dir": "H↔E" },
-        { "code": "S2F33", "name": "Define Report", "dir": "H→E" },
-        { "code": "S2F35", "name": "Link Event Report", "dir": "H→E" },
-        { "code": "S2F37", "name": "Enable/Disable Event Report", "dir": "H→E" },
-        { "code": "S2F41", "name": "Host Command Send", "dir": "H→E" },
-        { "code": "S2F45", "name": "Define Variable Limit Attributes", "dir": "H→E" },
-        { "code": "S2F49", "name": "Enhanced Remote Command", "dir": "H→E" }
+        {
+          "code": "S2F13",
+          "name": "Equipment Constant Request",
+          "dir": "H→E"
+        },
+        {
+          "code": "S2F15",
+          "name": "New Equipment Constant Send",
+          "dir": "H→E"
+        },
+        {
+          "code": "S2F17",
+          "name": "Date and Time Request",
+          "dir": "H↔E"
+        },
+        {
+          "code": "S2F33",
+          "name": "Define Report",
+          "dir": "H→E"
+        },
+        {
+          "code": "S2F35",
+          "name": "Link Event Report",
+          "dir": "H→E"
+        },
+        {
+          "code": "S2F37",
+          "name": "Enable/Disable Event Report",
+          "dir": "H→E"
+        },
+        {
+          "code": "S2F41",
+          "name": "Host Command Send",
+          "dir": "H→E"
+        },
+        {
+          "code": "S2F45",
+          "name": "Define Variable Limit Attributes",
+          "dir": "H→E"
+        },
+        {
+          "code": "S2F49",
+          "name": "Enhanced Remote Command",
+          "dir": "H→E"
+        }
       ]
     },
     {
       "stream": 5,
-      "name": { "en": "Alarms (exception reporting)", "vi": "Cảnh báo (báo cáo ngoại lệ)" },
+      "name": {
+        "en": "Alarms (exception reporting)",
+        "vi": "Cảnh báo (báo cáo ngoại lệ)"
+      },
       "messages": [
-        { "code": "S5F1", "name": "Alarm Report Send", "dir": "H←E" },
-        { "code": "S5F2", "name": "Alarm Report Acknowledge", "dir": "H→E" },
-        { "code": "S5F3", "name": "Enable/Disable Alarm Send", "dir": "H→E" },
-        { "code": "S5F5", "name": "List Alarms Request", "dir": "H→E" },
-        { "code": "S5F6", "name": "List Alarm Data", "dir": "H←E" }
+        {
+          "code": "S5F1",
+          "name": "Alarm Report Send",
+          "dir": "H←E"
+        },
+        {
+          "code": "S5F2",
+          "name": "Alarm Report Acknowledge",
+          "dir": "H→E"
+        },
+        {
+          "code": "S5F3",
+          "name": "Enable/Disable Alarm Send",
+          "dir": "H→E"
+        },
+        {
+          "code": "S5F5",
+          "name": "List Alarms Request",
+          "dir": "H→E"
+        },
+        {
+          "code": "S5F6",
+          "name": "List Alarm Data",
+          "dir": "H←E"
+        }
       ]
     },
     {
       "stream": 6,
-      "name": { "en": "Data collection", "vi": "Thu thập dữ liệu" },
+      "name": {
+        "en": "Data collection",
+        "vi": "Thu thập dữ liệu"
+      },
       "messages": [
-        { "code": "S6F1", "name": "Trace Data Send", "dir": "H←E" },
-        { "code": "S6F11", "name": "Event Report Send", "dir": "H←E" },
-        { "code": "S6F12", "name": "Event Report Acknowledge", "dir": "H→E" },
-        { "code": "S6F15", "name": "Event Report Request", "dir": "H→E" },
-        { "code": "S6F19", "name": "Individual Report Request", "dir": "H→E" },
-        { "code": "S6F23", "name": "Request Spooled Data", "dir": "H→E" }
+        {
+          "code": "S6F1",
+          "name": "Trace Data Send",
+          "dir": "H←E"
+        },
+        {
+          "code": "S6F11",
+          "name": "Event Report Send",
+          "dir": "H←E"
+        },
+        {
+          "code": "S6F12",
+          "name": "Event Report Acknowledge",
+          "dir": "H→E"
+        },
+        {
+          "code": "S6F15",
+          "name": "Event Report Request",
+          "dir": "H→E"
+        },
+        {
+          "code": "S6F19",
+          "name": "Individual Report Request",
+          "dir": "H→E"
+        },
+        {
+          "code": "S6F23",
+          "name": "Request Spooled Data",
+          "dir": "H→E"
+        }
       ]
     },
     {
       "stream": 7,
-      "name": { "en": "Process program load (recipes)", "vi": "Nạp chương trình xử lý (công thức)" },
+      "name": {
+        "en": "Process program load (recipes)",
+        "vi": "Nạp chương trình xử lý (công thức)"
+      },
       "messages": [
-        { "code": "S7F1", "name": "Process Program Load Inquire", "dir": "H↔E" },
-        { "code": "S7F3", "name": "Process Program Send", "dir": "H↔E" },
-        { "code": "S7F5", "name": "Process Program Request", "dir": "H↔E" },
-        { "code": "S7F17", "name": "Delete Process Program Send", "dir": "H→E" },
-        { "code": "S7F19", "name": "Current EPPD Request", "dir": "H→E" }
+        {
+          "code": "S7F1",
+          "name": "Process Program Load Inquire",
+          "dir": "H↔E"
+        },
+        {
+          "code": "S7F3",
+          "name": "Process Program Send",
+          "dir": "H↔E"
+        },
+        {
+          "code": "S7F5",
+          "name": "Process Program Request",
+          "dir": "H↔E"
+        },
+        {
+          "code": "S7F17",
+          "name": "Delete Process Program Send",
+          "dir": "H→E"
+        },
+        {
+          "code": "S7F19",
+          "name": "Current EPPD Request",
+          "dir": "H→E"
+        }
       ]
     },
     {
       "stream": 9,
-      "name": { "en": "System errors", "vi": "Lỗi hệ thống" },
+      "name": {
+        "en": "System errors",
+        "vi": "Lỗi hệ thống"
+      },
       "messages": [
-        { "code": "S9F1", "name": "Unrecognized Device ID", "dir": "H←E" },
-        { "code": "S9F3", "name": "Unrecognized Stream Type", "dir": "H←E" },
-        { "code": "S9F5", "name": "Unrecognized Function Type", "dir": "H←E" },
-        { "code": "S9F7", "name": "Illegal Data", "dir": "H←E" },
-        { "code": "S9F9", "name": "Transaction Timer Timeout", "dir": "H←E" },
-        { "code": "S9F11", "name": "Data Too Long", "dir": "H←E" },
-        { "code": "S9F13", "name": "Conversation Timeout", "dir": "H←E" }
+        {
+          "code": "S9F1",
+          "name": "Unrecognized Device ID",
+          "dir": "H←E"
+        },
+        {
+          "code": "S9F3",
+          "name": "Unrecognized Stream Type",
+          "dir": "H←E"
+        },
+        {
+          "code": "S9F5",
+          "name": "Unrecognized Function Type",
+          "dir": "H←E"
+        },
+        {
+          "code": "S9F7",
+          "name": "Illegal Data",
+          "dir": "H←E"
+        },
+        {
+          "code": "S9F9",
+          "name": "Transaction Timer Timeout",
+          "dir": "H←E"
+        },
+        {
+          "code": "S9F11",
+          "name": "Data Too Long",
+          "dir": "H←E"
+        },
+        {
+          "code": "S9F13",
+          "name": "Conversation Timeout",
+          "dir": "H←E"
+        }
       ]
     }
   ],
   "quiz": [
     {
-      "q": { "en": "What does GEM stand for?", "vi": "GEM là viết tắt của gì?" },
+      "q": {
+        "en": "What does GEM stand for?",
+        "vi": "GEM là viết tắt của gì?"
+      },
       "options": {
-        "en": ["Generic Equipment Model", "General Electronic Machine", "Global Equipment Monitor", "Gate Entry Module"],
-        "vi": ["Generic Equipment Model (mô hình thiết bị chung)", "General Electronic Machine", "Global Equipment Monitor", "Gate Entry Module"]
+        "en": [
+          "Generic Equipment Model",
+          "General Electronic Machine",
+          "Global Equipment Monitor",
+          "Gate Entry Module"
+        ],
+        "vi": [
+          "Generic Equipment Model (mô hình thiết bị chung)",
+          "General Electronic Machine",
+          "Global Equipment Monitor",
+          "Gate Entry Module"
+        ]
       },
       "answer": 0,
-      "exp": { "en": "GEM is the Generic Equipment Model, a standard behavior model for SECS-II communication.", "vi": "GEM là Generic Equipment Model, mô hình hành vi chuẩn cho giao tiếp SECS-II." }
+      "exp": {
+        "en": "GEM is the Generic Equipment Model, a standard behavior model for SECS-II communication.",
+        "vi": "GEM là Generic Equipment Model, mô hình hành vi chuẩn cho giao tiếp SECS-II."
+      }
     },
     {
-      "q": { "en": "Which pair of messages is used to formally establish communications?", "vi": "Cặp message nào dùng để thiết lập liên lạc chính thức?" },
+      "q": {
+        "en": "Which pair of messages is used to formally establish communications?",
+        "vi": "Cặp message nào dùng để thiết lập liên lạc chính thức?"
+      },
       "options": {
-        "en": ["S1F1 and S1F2", "S1F13 and S1F14", "S6F11 and S6F12", "S9F1 and S9F3"],
-        "vi": ["S1F1 và S1F2", "S1F13 và S1F14", "S6F11 và S6F12", "S9F1 và S9F3"]
+        "en": [
+          "S1F1 and S1F2",
+          "S1F13 and S1F14",
+          "S6F11 and S6F12",
+          "S9F1 and S9F3"
+        ],
+        "vi": [
+          "S1F1 và S1F2",
+          "S1F13 và S1F14",
+          "S6F11 và S6F12",
+          "S9F1 và S9F3"
+        ]
       },
       "answer": 1,
-      "exp": { "en": "S1F13 (Establish Communications Request) is answered by S1F14 (Acknowledge). S1F1/F2 is a general 'Are You There', which E30 says is ambiguous for this purpose.", "vi": "S1F13 (yêu cầu thiết lập liên lạc) được trả lời bằng S1F14. S1F1/F2 là kiểm tra chung 'Are You There', mà E30 nói là không rõ ràng cho mục đích này." }
+      "exp": {
+        "en": "S1F13 (Establish Communications Request) is answered by S1F14 (Acknowledge). S1F1/F2 is a general 'Are You There', which E30 says is ambiguous for this purpose.",
+        "vi": "S1F13 (yêu cầu thiết lập liên lạc) được trả lời bằng S1F14. S1F1/F2 là kiểm tra chung 'Are You There', mà E30 nói là không rõ ràng cho mục đích này."
+      }
     },
     {
-      "q": { "en": "In OFF-LINE, what happens when the host sends a message other than S1F13 or S1F17?", "vi": "Khi ở OFF-LINE, host gửi message khác S1F13 hoặc S1F17 thì sao?" },
+      "q": {
+        "en": "In OFF-LINE, what happens when the host sends a message other than S1F13 or S1F17?",
+        "vi": "Khi ở OFF-LINE, host gửi message khác S1F13 hoặc S1F17 thì sao?"
+      },
       "options": {
-        "en": ["It is processed normally", "The equipment replies with an SxF0 error", "The equipment goes ON-LINE", "The message is spooled and sent later"],
-        "vi": ["Được xử lý bình thường", "Thiết bị trả lời bằng lỗi SxF0", "Thiết bị tự lên ON-LINE", "Message được lưu đệm và gửi sau"]
+        "en": [
+          "It is processed normally",
+          "The equipment replies with an SxF0 error",
+          "The equipment goes ON-LINE",
+          "The message is spooled and sent later"
+        ],
+        "vi": [
+          "Được xử lý bình thường",
+          "Thiết bị trả lời bằng lỗi SxF0",
+          "Thiết bị tự lên ON-LINE",
+          "Message được lưu đệm và gửi sau"
+        ]
       },
       "answer": 1,
-      "exp": { "en": "In OFF-LINE the equipment only responds to S1F13 and S1F17, and answers any other primary message with an SxF0 reply.", "vi": "Khi OFF-LINE, thiết bị chỉ xử lý S1F13 và S1F17, còn mọi message primary khác được trả lời bằng SxF0." }
+      "exp": {
+        "en": "In OFF-LINE the equipment only responds to S1F13 and S1F17, and answers any other primary message with an SxF0 reply.",
+        "vi": "Khi OFF-LINE, thiết bị chỉ xử lý S1F13 và S1F17, còn mọi message primary khác được trả lời bằng SxF0."
+      }
     },
     {
-      "q": { "en": "What is the main difference between STOP and ABORT?", "vi": "Điểm khác chính giữa STOP và ABORT là gì?" },
+      "q": {
+        "en": "What is the main difference between STOP and ABORT?",
+        "vi": "Điểm khác chính giữa STOP và ABORT là gì?"
+      },
       "options": {
-        "en": ["STOP finishes the cycle safely; ABORT halts immediately", "STOP deletes the process program; ABORT pauses it", "They are the same command", "ABORT returns the tool to ON-LINE"],
-        "vi": ["STOP hoàn tất chu kỳ an toàn; ABORT dừng ngay", "STOP xóa chương trình xử lý; ABORT tạm dừng", "Hai lệnh giống nhau", "ABORT đưa thiết bị về ON-LINE"]
+        "en": [
+          "STOP finishes the cycle safely; ABORT halts immediately",
+          "STOP deletes the process program; ABORT pauses it",
+          "They are the same command",
+          "ABORT returns the tool to ON-LINE"
+        ],
+        "vi": [
+          "STOP hoàn tất chu kỳ an toàn; ABORT dừng ngay",
+          "STOP xóa chương trình xử lý; ABORT tạm dừng",
+          "Hai lệnh giống nhau",
+          "ABORT đưa thiết bị về ON-LINE"
+        ]
       },
       "answer": 0,
-      "exp": { "en": "STOP completes the current cycle in a safe state. ABORT stops now, so material may be only partly processed.", "vi": "STOP hoàn tất chu kỳ hiện tại ở trạng thái an toàn. ABORT dừng ngay, nên vật liệu có thể chỉ được xử lý một phần." }
+      "exp": {
+        "en": "STOP completes the current cycle in a safe state. ABORT stops now, so material may be only partly processed.",
+        "vi": "STOP hoàn tất chu kỳ hiện tại ở trạng thái an toàn. ABORT dừng ngay, nên vật liệu có thể chỉ được xử lý một phần."
+      }
     },
     {
-      "q": { "en": "What is a collection event (CE) in GEM?", "vi": "Collection event (CE) trong GEM là gì?" },
+      "q": {
+        "en": "What is a collection event (CE) in GEM?",
+        "vi": "Collection event (CE) trong GEM là gì?"
+      },
       "options": {
-        "en": ["A variable the host sets", "An event significant to the host, which can be reported when enabled", "A type of alarm", "A process recipe"],
-        "vi": ["Một biến do host đặt", "Một sự kiện quan trọng với host, có thể được báo cáo khi được bật", "Một loại cảnh báo", "Một công thức xử lý"]
+        "en": [
+          "A variable the host sets",
+          "An event significant to the host, which can be reported when enabled",
+          "A type of alarm",
+          "A process recipe"
+        ],
+        "vi": [
+          "Một biến do host đặt",
+          "Một sự kiện quan trọng với host, có thể được báo cáo khi được bật",
+          "Một loại cảnh báo",
+          "Một công thức xử lý"
+        ]
       },
       "answer": 1,
-      "exp": { "en": "A collection event is an event the host cares about. It is reported through an event report if the host has enabled it.", "vi": "Collection event là sự kiện host quan tâm. Nó được báo qua event report nếu host đã bật." }
+      "exp": {
+        "en": "A collection event is an event the host cares about. It is reported through an event report if the host has enabled it.",
+        "vi": "Collection event là sự kiện host quan tâm. Nó được báo qua event report nếu host đã bật."
+      }
     },
     {
-      "q": { "en": "Which stream carries alarm reports?", "vi": "Stream nào mang báo cáo cảnh báo?" },
+      "q": {
+        "en": "Which stream carries alarm reports?",
+        "vi": "Stream nào mang báo cáo cảnh báo?"
+      },
       "options": {
-        "en": ["Stream 1", "Stream 5", "Stream 7", "Stream 9"],
-        "vi": ["Stream 1", "Stream 5", "Stream 7", "Stream 9"]
+        "en": [
+          "Stream 1",
+          "Stream 5",
+          "Stream 7",
+          "Stream 9"
+        ],
+        "vi": [
+          "Stream 1",
+          "Stream 5",
+          "Stream 7",
+          "Stream 9"
+        ]
       },
       "answer": 1,
-      "exp": { "en": "Stream 5 is Exception (Alarm) Reporting. S5F1 is the Alarm Report Send. Stream 9 is for system errors, not alarms.", "vi": "Stream 5 là báo cáo ngoại lệ (cảnh báo). S5F1 là gửi báo cáo cảnh báo. Stream 9 dành cho lỗi hệ thống, không phải cảnh báo." }
+      "exp": {
+        "en": "Stream 5 is Exception (Alarm) Reporting. S5F1 is the Alarm Report Send. Stream 9 is for system errors, not alarms.",
+        "vi": "Stream 5 là báo cáo ngoại lệ (cảnh báo). S5F1 là gửi báo cáo cảnh báo. Stream 9 dành cho lỗi hệ thống, không phải cảnh báo."
+      }
     }
   ],
   "flashcards": [
-    { "term": { "en": "GEM", "vi": "GEM" }, "def": { "en": "Generic Equipment Model: a standard set of equipment behaviors and SECS-II messages for factory automation.", "vi": "Generic Equipment Model: tập hành vi thiết bị và message SECS-II chuẩn cho tự động hóa nhà máy." } },
-    { "term": { "en": "SECS-II", "vi": "SECS-II" }, "def": { "en": "The message format used between host and equipment. Messages are named by Stream and Function, such as S1F13.", "vi": "Định dạng message giữa host và thiết bị. Message được đặt tên theo Stream và Function, ví dụ S1F13." } },
-    { "term": { "en": "SxFy", "vi": "SxFy" }, "def": { "en": "A SECS-II message name. x is the Stream (the topic), y is the Function (the specific message). An odd y is usually the request.", "vi": "Tên một message SECS-II. x là Stream (chủ đề), y là Function (message cụ thể). y lẻ thường là yêu cầu." } },
-    { "term": { "en": "Collection event (CE)", "vi": "Collection event (CE)" }, "def": { "en": "A significant event on the equipment (for example, a state change). It is reported to the host only when enabled.", "vi": "Một sự kiện quan trọng trên thiết bị (ví dụ đổi trạng thái). Chỉ được báo cho host khi đã bật." } },
-    { "term": { "en": "CEID", "vi": "CEID" }, "def": { "en": "Collection Event ID: the unique number that identifies a collection event.", "vi": "Collection Event ID: số duy nhất nhận diện một collection event." } },
-    { "term": { "en": "S6F11", "vi": "S6F11" }, "def": { "en": "Event Report Send. The equipment sends an event and its report data to the host. The host replies with S6F12.", "vi": "Gửi báo cáo sự kiện. Thiết bị gửi sự kiện và dữ liệu report cho host. Host trả lời bằng S6F12." } },
-    { "term": { "en": "ALCD", "vi": "ALCD" }, "def": { "en": "Alarm code. Only the top bit is used: 1 means the alarm is SET, 0 means it is CLEARED.", "vi": "Mã cảnh báo. Chỉ dùng bit cao nhất: 1 nghĩa là cảnh báo đang SET, 0 nghĩa là đã CLEARED." } },
-    { "term": { "en": "EstablishCommunicationsTimeout", "vi": "EstablishCommunicationsTimeout" }, "def": { "en": "The equipment constant that sets the wait, in seconds, between attempts to send S1F13.", "vi": "Hằng số thiết bị đặt thời gian chờ (giây) giữa các lần gửi S1F13." } }
+    {
+      "term": {
+        "en": "GEM",
+        "vi": "GEM"
+      },
+      "def": {
+        "en": "Generic Equipment Model: a standard set of equipment behaviors and SECS-II messages for factory automation.",
+        "vi": "Generic Equipment Model: tập hành vi thiết bị và message SECS-II chuẩn cho tự động hóa nhà máy."
+      }
+    },
+    {
+      "term": {
+        "en": "SECS-II",
+        "vi": "SECS-II"
+      },
+      "def": {
+        "en": "The message format used between host and equipment. Messages are named by Stream and Function, such as S1F13.",
+        "vi": "Định dạng message giữa host và thiết bị. Message được đặt tên theo Stream và Function, ví dụ S1F13."
+      }
+    },
+    {
+      "term": {
+        "en": "SxFy",
+        "vi": "SxFy"
+      },
+      "def": {
+        "en": "A SECS-II message name. x is the Stream (the topic), y is the Function (the specific message). An odd y is usually the request.",
+        "vi": "Tên một message SECS-II. x là Stream (chủ đề), y là Function (message cụ thể). y lẻ thường là yêu cầu."
+      }
+    },
+    {
+      "term": {
+        "en": "Collection event (CE)",
+        "vi": "Collection event (CE)"
+      },
+      "def": {
+        "en": "A significant event on the equipment (for example, a state change). It is reported to the host only when enabled.",
+        "vi": "Một sự kiện quan trọng trên thiết bị (ví dụ đổi trạng thái). Chỉ được báo cho host khi đã bật."
+      }
+    },
+    {
+      "term": {
+        "en": "CEID",
+        "vi": "CEID"
+      },
+      "def": {
+        "en": "Collection Event ID: the unique number that identifies a collection event.",
+        "vi": "Collection Event ID: số duy nhất nhận diện một collection event."
+      }
+    },
+    {
+      "term": {
+        "en": "S6F11",
+        "vi": "S6F11"
+      },
+      "def": {
+        "en": "Event Report Send. The equipment sends an event and its report data to the host. The host replies with S6F12.",
+        "vi": "Gửi báo cáo sự kiện. Thiết bị gửi sự kiện và dữ liệu report cho host. Host trả lời bằng S6F12."
+      }
+    },
+    {
+      "term": {
+        "en": "ALCD",
+        "vi": "ALCD"
+      },
+      "def": {
+        "en": "Alarm code. Only the top bit is used: 1 means the alarm is SET, 0 means it is CLEARED.",
+        "vi": "Mã cảnh báo. Chỉ dùng bit cao nhất: 1 nghĩa là cảnh báo đang SET, 0 nghĩa là đã CLEARED."
+      }
+    },
+    {
+      "term": {
+        "en": "EstablishCommunicationsTimeout",
+        "vi": "EstablishCommunicationsTimeout"
+      },
+      "def": {
+        "en": "The equipment constant that sets the wait, in seconds, between attempts to send S1F13.",
+        "vi": "Hằng số thiết bị đặt thời gian chờ (giây) giữa các lần gửi S1F13."
+      }
+    }
   ],
   "related": [
     {
       "id": "related-e30-e5",
-      "name": { "en": "SEMI E5 (SECS-II)", "vi": "SEMI E5 (SECS-II)" },
-      "desc": { "en": "Defines every message, data item and format used by GEM. Read E5 for exact message layouts.", "vi": "Định nghĩa mọi message, data item và định dạng mà GEM dùng. Đọc E5 để biết bố cục message chính xác." }
+      "name": {
+        "en": "SEMI E5 (SECS-II)",
+        "vi": "SEMI E5 (SECS-II)"
+      },
+      "desc": {
+        "en": "Defines every message, data item and format used by GEM. Read E5 for exact message layouts.",
+        "vi": "Định nghĩa mọi message, data item và định dạng mà GEM dùng. Đọc E5 để biết bố cục message chính xác."
+      }
     },
     {
       "id": "related-e30-e37",
-      "name": { "en": "SEMI E37 (HSMS)", "vi": "SEMI E37 (HSMS)" },
-      "desc": { "en": "A TCP/IP transport for SECS-II. GEM is independent of transport, so HSMS is a common choice.", "vi": "Phương thức truyền TCP/IP cho SECS-II. GEM không phụ thuộc phương thức truyền, nên HSMS là lựa chọn phổ biến." }
+      "name": {
+        "en": "SEMI E37 (HSMS)",
+        "vi": "SEMI E37 (HSMS)"
+      },
+      "desc": {
+        "en": "A TCP/IP transport for SECS-II. GEM is independent of transport, so HSMS is a common choice.",
+        "vi": "Phương thức truyền TCP/IP cho SECS-II. GEM không phụ thuộc phương thức truyền, nên HSMS là lựa chọn phổ biến."
+      }
     },
     {
       "id": "related-e30-e87",
-      "name": { "en": "SEMI E87 (Carrier Management)", "vi": "SEMI E87 (Quản lý hộp chứa)" },
-      "desc": { "en": "Defines how a load port manages carriers. It is a specific equipment model that relies on GEM behavior.", "vi": "Định nghĩa cách load port quản lý hộp chứa. Đây là mô hình thiết bị cụ thể dựa trên hành vi GEM." }
+      "name": {
+        "en": "SEMI E87 (Carrier Management)",
+        "vi": "SEMI E87 (Quản lý hộp chứa)"
+      },
+      "desc": {
+        "en": "Defines how a load port manages carriers. It is a specific equipment model that relies on GEM behavior.",
+        "vi": "Định nghĩa cách load port quản lý hộp chứa. Đây là mô hình thiết bị cụ thể dựa trên hành vi GEM."
+      }
     },
     {
       "id": "related-e30-e30-1-5",
-      "name": { "en": "SEMI E30.1 (ISEM) and E30.5 (MSEM)", "vi": "SEMI E30.1 (ISEM) và E30.5 (MSEM)" },
-      "desc": { "en": "Specific equipment models for inspection/review and metrology tools. They extend GEM with new states and rules.", "vi": "Mô hình thiết bị cụ thể cho thiết bị kiểm tra/xem lại và đo lường. Chúng mở rộng GEM bằng trạng thái và quy tắc mới." }
+      "name": {
+        "en": "SEMI E30.1 (ISEM) and E30.5 (MSEM)",
+        "vi": "SEMI E30.1 (ISEM) và E30.5 (MSEM)"
+      },
+      "desc": {
+        "en": "Specific equipment models for inspection/review and metrology tools. They extend GEM with new states and rules.",
+        "vi": "Mô hình thiết bị cụ thể cho thiết bị kiểm tra/xem lại và đo lường. Chúng mở rộng GEM bằng trạng thái và quy tắc mới."
+      }
     }
   ]
 }

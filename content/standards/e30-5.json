@@ -11,7 +11,12 @@
     "en": "Written as a learning summary, in our own words. The full transition table, data item list and process program tables are in the SEMI E30.5 document. Check it before relying on any detail in a real project.",
     "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Bảng chuyển trạng thái đầy đủ, danh sách biến dữ liệu và các bảng chương trình xử lý nằm trong tài liệu SEMI E30.5. Hãy kiểm tra tài liệu gốc trước khi dùng chi tiết nào trong dự án thật."
   },
-  "tabs": ["overview", "processing", "capabilities", "quiz"],
+  "tabs": [
+    "overview",
+    "processing",
+    "capabilities",
+    "quiz"
+  ],
   "overview": {
     "en": "E30.5 is a Specific Equipment Model for metrology tools. These tools measure wafer features, such as film thickness or critical dimensions, at chosen sites. E30.5 builds on GEM (E30) and adds the measuring states, the collection events for each measurement level, and the site and alignment definitions that a host needs to plan and track measurements.",
     "vi": "E30.5 là mô hình thiết bị cụ thể cho thiết bị đo lường. Các thiết bị này đo đặc tính wafer, ví dụ độ dày màng hay kích thước tới hạn, tại các điểm đã chọn. E30.5 xây trên nền GEM (E30) và bổ sung trạng thái đo, collection event cho từng cấp đo, và định nghĩa điểm đo và căn chỉnh để host lập kế hoạch và theo dõi phép đo."
@@ -22,163 +27,1195 @@
   },
   "lessons": [
     {
-      "id": "e30-5-why",
-      "title": { "en": "1. What a metrology tool does", "vi": "1. Thiết bị đo lường làm gì" },
+      "id": "e30-5-purpose",
+      "title": {
+        "en": "1. Why MSEM exists",
+        "vi": "1. Vì sao cần MSEM"
+      },
       "body": {
-        "en": "<p>Metrology tools measure, they do not change the wafer. A run is a set of <b>measurement sites</b> placed on the wafer. The tool moves to each site, takes one or more <b>samples</b>, then records results. The host needs to know where the tool is in that list at all times, so E30.5 defines a clear processing model for it.</p>",
-        "vi": "<p>Thiết bị đo lường chỉ đo, không thay đổi wafer. Một lần chạy là một tập <b>điểm đo (site)</b> đặt trên wafer. Thiết bị di chuyển đến từng điểm, lấy một hoặc nhiều <b>mẫu (sample)</b>, rồi ghi kết quả. Host cần biết thiết bị đang ở đâu trong danh sách đó bất cứ lúc nào, nên E30.5 định nghĩa một mô hình xử lý rõ ràng cho nó.</p>"
+        "en": "<p>MSEM is the Specific Equipment Model for <b>metrology</b> tools: equipment that <b>measures</b> wafers (for example critical dimension, overlay, film thickness). The standard describes the equipment as seen from the SECS-II link. It does not define the internal workings.</p><p>MSEM extends E30 in five areas: the <b>processing state model</b>, <b>collection events</b>, <b>process program management</b>, <b>remote commands</b>, and <b>data item variables</b>. It also assumes the E30 fundamental requirements are implemented. Communications may use HSMS-SS (E37.1) or SECS-I; the scope is for wafers of 200 mm and smaller.</p>",
+        "vi": "<p>MSEM là Mô hình thiết bị chuyên biệt cho thiết bị <b>đo lường</b>: thiết bị <b>đo</b> wafer (ví dụ kích thước tới hạn CD, overlay, độ dày màng). Tiêu chuẩn mô tả thiết bị như nhìn từ đường SECS-II, không định nghĩa hoạt động bên trong.</p><p>MSEM mở rộng E30 ở năm mảng: <b>mô hình trạng thái xử lý</b>, <b>collection event</b>, <b>quản lý process program</b>, <b>lệnh từ xa</b> và <b>biến dữ liệu</b>. Nó cũng giả định các yêu cầu cơ bản của E30 đã được triển khai. Liên lạc có thể dùng HSMS-SS (E37.1) hoặc SECS-I; phạm vi dành cho wafer 200 mm trở xuống.</p>"
       }
     },
     {
-      "id": "e30-5-levels",
-      "title": { "en": "2. Measurement levels: site, sample, substrate, job", "vi": "2. Các cấp đo: site, sample, wafer, job" },
+      "id": "e30-5-processing",
+      "title": {
+        "en": "2. Processing model with a measuring WORKING state",
+        "vi": "2. Mô hình xử lý với trạng thái WORKING đo lường"
+      },
       "body": {
-        "en": "<ul><li><b>Sample:</b> data from one structure or one sample (TAKE SAMPLE → SAMPLE COMPLETE).</li><li><b>Site:</b> one measurement location, which may need several samples (TAKE MEASUREMENT → MEASURE COMPLETE).</li><li><b>Substrate:</b> all sites on one wafer, closed by END of SUBSTRATE.</li><li><b>Job and run:</b> groups of wafers, closed by END of JOB and END of RUN.</li></ul><p>Each closing event has a report, so the host gets results at the right level.</p>",
-        "vi": "<ul><li><b>Mẫu (sample):</b> dữ liệu từ một cấu trúc hoặc một mẫu (TAKE SAMPLE → SAMPLE COMPLETE).</li><li><b>Điểm đo (site):</b> một vị trí đo, có thể cần nhiều mẫu (TAKE MEASUREMENT → MEASURE COMPLETE).</li><li><b>Wafer (substrate):</b> mọi điểm đo trên một wafer, đóng bằng END of SUBSTRATE.</li><li><b>Job và lần chạy (run):</b> nhóm wafer, đóng bằng END of JOB và END of RUN.</li></ul><p>Mỗi sự kiện đóng đều có một báo cáo, nên host nhận kết quả đúng cấp.</p>"
+        "en": "<p>The main path is the same as ISEM: <b>INIT → IDLE → SETTING UP → READY → EXECUTING → STOPPING → IDLE</b>, where EXECUTING contains LOAD, WORKING and UNLOAD. The difference is inside WORKING, which models the measurement sequence.</p><ul><li><b>ALIGN</b> aligns the wafer to a site.</li><li><b>MEASURING</b> → <b>TAKE MEASUREMENT</b> → <b>MEASUREMENT COMPLETE</b>: measure a site; if more sites are needed, go back to ALIGN (29).</li><li><b>TAKE SAMPLE</b> → <b>SAMPLE COMPLETE</b>: collect scan or structure data; if more samples are needed, loop back (31).</li></ul><p>Some tools measure only one site; the multi-site and sampling substates are needed only when the tool can measure several sites or gives raw scan data.</p>",
+        "vi": "<p>Đường chính giống ISEM: <b>INIT → IDLE → SETTING UP → READY → EXECUTING → STOPPING → IDLE</b>, trong đó EXECUTING gồm LOAD, WORKING và UNLOAD. Khác biệt nằm bên trong WORKING, mô hình hóa trình tự đo.</p><ul><li><b>ALIGN</b> căn chỉnh wafer đến một vị trí.</li><li><b>MEASURING</b> → <b>TAKE MEASUREMENT</b> → <b>MEASUREMENT COMPLETE</b>: đo một vị trí; nếu cần thêm vị trí, quay về ALIGN (29).</li><li><b>TAKE SAMPLE</b> → <b>SAMPLE COMPLETE</b>: thu dữ liệu scan hoặc cấu trúc; nếu cần thêm mẫu thì lặp lại (31).</li></ul><p>Một số thiết bị chỉ đo một vị trí; các trạng thái con nhiều vị trí và lấy mẫu chỉ cần khi thiết bị đo được nhiều vị trí hoặc cung cấp dữ liệu scan thô.</p>"
       }
     },
     {
-      "id": "e30-5-states",
-      "title": { "en": "3. Measuring states: ALIGN, MEASURING, TAKE MEASUREMENT", "vi": "3. Các trạng thái đo: ALIGN, MEASURING, TAKE MEASUREMENT" },
+      "id": "e30-5-transitions",
+      "title": {
+        "en": "3. Reading the 38 transitions",
+        "vi": "3. Đọc 38 chuyển trạng thái"
+      },
       "body": {
-        "en": "<p>Inside <b>WORKING</b> the tool cycles through:</p><ol><li><b>ALIGN:</b> lines the wafer up to its SEMI M20 coordinate system and sets any secondary coordinate systems.</li><li><b>MEASURING:</b> moves between alignment locations.</li><li><b>TAKE MEASUREMENT</b> (with <b>TAKE SAMPLE</b> inside): collects data at one site.</li><li><b>SAMPLE COMPLETE / MEASUREMENT COMPLETE:</b> decides whether more samples or sites are needed.</li></ol><p>Before the run, <b>CHECKING</b> validates any program update during PAUSE, the same way SETTING UP validates a new program.</p>",
-        "vi": "<p>Bên trong <b>WORKING</b>, thiết bị lặp qua các bước:</p><ol><li><b>ALIGN:</b> canh wafer vào hệ tọa độ SEMI M20 và thiết lập các hệ tọa độ phụ.</li><li><b>MEASURING:</b> di chuyển giữa các vị trí căn chỉnh.</li><li><b>TAKE MEASUREMENT</b> (bên trong có <b>TAKE SAMPLE</b>): thu dữ liệu tại một điểm đo.</li><li><b>SAMPLE COMPLETE / MEASUREMENT COMPLETE:</b> quyết định có cần thêm mẫu hoặc điểm đo hay không.</li></ol><p>Trong lúc PAUSE, <b>CHECKING</b> kiểm tra mọi cập nhật chương trình, giống cách SETTING UP kiểm tra một chương trình mới.</p>"
+        "en": "<p>Most transitions follow the normal flow. Learn the loops first, because they explain behavior during measurement:</p><ul><li><b>Realign loops</b>: 35 (MEASURING → ALIGN) and 36 (ALIGN → ALIGN) on an error or failure.</li><li><b>Sampling loop</b>: 30 and 31 (TAKE SAMPLE ↔ SAMPLE COMPLETE).</li><li><b>Next site</b>: 28 and 29, then back to ALIGN.</li><li><b>Process program update</b>: 33 (PAUSED → CHECKING) and 32 (CHECKING → PAUSED on failure).</li><li><b>Multiple programs per carrier</b>: 38 (LOAD → SETTING UP) when PROCESS-BLD-GROUP has more programs assigned to CARRIERBLD.</li></ul><p>Transition 37 sends the equipment to PROCESS PAUSE when external help is needed; the operator must then send RESUME.</p>",
+        "vi": "<p>Đa số chuyển trạng thái theo luồng bình thường. Hãy học các vòng lặp trước, vì chúng giải thích hành vi khi đo:</p><ul><li><b>Vòng căn chỉnh lại</b>: 35 (MEASURING → ALIGN) và 36 (ALIGN → ALIGN) khi có lỗi.</li><li><b>Vòng lấy mẫu</b>: 30 và 31 (TAKE SAMPLE ↔ SAMPLE COMPLETE).</li><li><b>Vị trí kế tiếp</b>: 28 và 29, rồi quay về ALIGN.</li><li><b>Cập nhật process program</b>: 33 (PAUSED → CHECKING) và 32 (CHECKING → PAUSED khi thất bại).</li><li><b>Nhiều program mỗi carrier</b>: 38 (LOAD → SETTING UP) khi PROCESS-BLD-GROUP còn program được gán vào CARRIERBLD.</li></ul><p>Chuyển 37 đưa thiết bị sang PROCESS PAUSE khi cần hỗ trợ bên ngoài; sau đó vận hành viên phải gửi RESUME.</p>"
       }
     },
     {
       "id": "e30-5-events",
-      "title": { "en": "4. Collection events and reports", "vi": "4. Collection event và báo cáo" },
+      "title": {
+        "en": "4. Reports at END-OF-RUN, JOB, SUBSTRATE, SITE and SAMPLE",
+        "vi": "4. Báo cáo END-OF-RUN, JOB, SUBSTRATE, SITE và SAMPLE"
+      },
       "body": {
-        "en": "<p>Each measurement level has one event that moves the state and produces a report:</p><ul><li><b>END of SAMPLE:</b> TAKE SAMPLE → SAMPLE COMPLETE.</li><li><b>END of SITE:</b> TAKE MEASUREMENT → MEASURE COMPLETE. Only required when the tool supports sampling.</li><li><b>END of SUBSTRATE:</b> UNLOAD → LOAD.</li><li><b>END of JOB:</b> LOAD → SETTING UP, when a job finishes.</li><li><b>END of RUN:</b> STOPPING → IDLE, when every job in the build completes.</li></ul>",
-        "vi": "<ul><li><b>END of SAMPLE:</b> TAKE SAMPLE → SAMPLE COMPLETE.</li><li><b>END of SITE:</b> TAKE MEASUREMENT → MEASURE COMPLETE. Chỉ bắt buộc khi thiết bị hỗ trợ lấy mẫu.</li><li><b>END of SUBSTRATE:</b> UNLOAD → LOAD.</li><li><b>END of JOB:</b> LOAD → SETTING UP, khi một job kết thúc.</li><li><b>END of RUN:</b> STOPPING → IDLE, khi mọi job trong gói đã xong.</li></ul>"
+        "en": "<p>Table 2 of the standard ties processing transitions to reports. Each event produces a report of the matching level:</p><ul><li><b>END of RUN</b> (STOPPING → IDLE): run complete report.</li><li><b>END of JOB</b> (LOAD → SETTING UP): job complete report.</li><li><b>END of SUBSTRATE</b> (UNLOAD → LOAD): substrate complete report.</li><li><b>END of SITE</b> (TAKE MEASUREMENT → MEASUREMENT COMPLETE): site report, required only if sampling is supported.</li><li><b>END of SAMPLE</b> (TAKE SAMPLE → SAMPLE COMPLETE): sample report, required only if measurements are made on individual sites.</li></ul><p>Remember: a report is available only when the corresponding collection event has fired, so the host can rely on it.</p>",
+        "vi": "<p>Bảng 2 của tiêu chuẩn nối các chuyển trạng thái xử lý với báo cáo. Mỗi sự kiện tạo một báo cáo ở mức tương ứng:</p><ul><li><b>END of RUN</b> (STOPPING → IDLE): báo cáo hoàn tất run.</li><li><b>END of JOB</b> (LOAD → SETTING UP): báo cáo hoàn tất job.</li><li><b>END of SUBSTRATE</b> (UNLOAD → LOAD): báo cáo hoàn tất wafer.</li><li><b>END of SITE</b> (TAKE MEASUREMENT → MEASUREMENT COMPLETE): báo cáo vị trí, chỉ bắt buộc khi hỗ trợ lấy mẫu.</li><li><b>END of SAMPLE</b> (TAKE SAMPLE → SAMPLE COMPLETE): báo cáo mẫu, chỉ bắt buộc khi đo trên từng vị trí riêng.</li></ul><p>Nhớ: báo cáo chỉ sẵn sàng khi collection event tương ứng đã xảy ra, để host có thể tin cậy vào nó.</p>"
       }
     },
     {
-      "id": "e30-5-defs",
-      "title": { "en": "5. Site and alignment definitions", "vi": "5. Định nghĩa điểm đo và căn chỉnh" },
+      "id": "e30-5-data",
+      "title": {
+        "en": "5. Measurement data rules",
+        "vi": "5. Quy tắc dữ liệu đo"
+      },
       "body": {
-        "en": "<p>The host describes <i>what</i> to measure with lists sent before the run:</p><ul><li><b>SITE-DEF-LIST:</b> the sites to measure and their attributes.</li><li><b>ALIGN-DEF-LIST:</b> the alignment sites used to position the wafer.</li><li><b>M21-ELEMENT-SITE-DEF-LIST:</b> which sites to measure inside each element, for elements defined by SEMI M21.</li></ul><p>The tool must support at least one of these lists, so the host always has a way to say where to measure.</p>",
-        "vi": "<p>Host mô tả <i>cần đo gì</i> bằng các danh sách gửi trước lần chạy:</p><ul><li><b>SITE-DEF-LIST:</b> các điểm cần đo và thuộc tính của chúng.</li><li><b>ALIGN-DEF-LIST:</b> các điểm căn chỉnh dùng để định vị wafer.</li><li><b>M21-ELEMENT-SITE-DEF-LIST:</b> điểm nào cần đo trong từng phần tử, dành cho các phần tử định nghĩa bởi SEMI M21.</li></ul><p>Thiết bị phải hỗ trợ ít nhất một trong các danh sách này, để host luôn có cách chỉ định nơi cần đo.</p>"
+        "en": "<p>MSEM does not fix the names of the measured variables, because each tool measures different things. It does fix how the data is reported:</p><ul><li>Data must be reported at <b>site, wafer and lot</b> levels. Scan-level data is optional, if the tool supports it.</li><li>At least <b>max, min, mean and standard deviation</b> must be reported. Extra statistics may be added.</li><li>Values are sent in <b>floating point</b>. Critical dimensions (lines and spaces) and overlay are in <b>microns</b>.</li><li>Variables are grouped as <b>Common Variables</b> (required by all metrology tools, Table 4) and <b>Configuration-Specific Variables</b> (depend on the tool, Table 5).</li></ul><p>ASCII variables are padded with blanks to the field length; left-justified where the standard asks for it.</p>",
+        "vi": "<p>MSEM không cố định tên các biến đo, vì mỗi thiết bị đo những thứ khác nhau. Nó chỉ quy định cách báo cáo dữ liệu:</p><ul><li>Dữ liệu phải được báo cáo ở mức <b>vị trí, wafer và lot</b>. Dữ liệu mức scan là tùy chọn, nếu thiết bị hỗ trợ.</li><li>Phải báo cáo tối thiểu <b>max, min, mean và độ lệch chuẩn</b>. Có thể thêm thống kê khác.</li><li>Giá trị gửi ở dạng <b>số thực</b>. Kích thước tới hạn (đường và khoảng cách) và overlay tính bằng <b>micron</b>.</li><li>Biến được nhóm thành <b>Biến chung</b> (mọi thiết bị đo đều cần, Bảng 4) và <b>Biến theo cấu hình</b> (tùy thiết bị, Bảng 5).</li></ul><p>Biến ASCII được đệm khoảng trắng đến độ dài trường; căn trái khi tiêu chuẩn yêu cầu.</p>"
       }
     },
     {
-      "id": "e30-5-job",
-      "title": { "en": "6. Job parameters and wafer size", "vi": "6. Thông số job và kích thước wafer" },
+      "id": "e30-5-remote",
+      "title": {
+        "en": "6. Remote commands and events that confirm them",
+        "vi": "6. Lệnh từ xa và sự kiện xác nhận"
+      },
       "body": {
-        "en": "<p>Job parameters that name material, such as the carrier ID and substrate ID, and their slot locations, are defined for metrology tools that handle substrates <b>200 mm and smaller</b>. Process programs are managed with the same GEM mechanisms as E30, and E30.5 defines which ones a metrology tool must support.</p>",
-        "vi": "<p>Thông số job xác định vật liệu, như mã hộp (carrier ID) và mã wafer (substrate ID), cùng vị trí khe, được định nghĩa cho thiết bị đo lường xử lý wafer <b>từ 200 mm trở xuống</b>. Chương trình xử lý được quản lý bằng cơ chế GEM như E30, và E30.5 quy định thiết bị đo lường phải hỗ trợ những gì.</p>"
+        "en": "<p>A remote command that the equipment does not finish before replying (S2F42) must produce a collection event when it completes and report whether it succeeded (section 8.3.1). The standard gives examples in Table 3:</p><ul><li><b>MAP-CASSETTE</b> completed successfully: report the <i>SlotList</i>.</li><li><b>Operator presses a button</b> on the equipment panel: report <i>OperatorAction</i>.</li></ul><p>Process-program management and remote commands for MSEM are in sections 11 and 12 (Tables 6 to 14). Read them before implementing a host interface.</p>",
+        "vi": "<p>Lệnh từ xa mà thiết bị chưa hoàn tất trước khi trả lời (S2F42) phải tạo ra một collection event khi hoàn tất, báo cho biết thành công hay không (mục 8.3.1). Tiêu chuẩn đưa ví dụ trong Bảng 3:</p><ul><li><b>MAP-CASSETTE</b> hoàn tất thành công: báo cáo <i>SlotList</i>.</li><li><b>Vận hành viên nhấn nút</b> trên bảng điều khiển thiết bị: báo cáo <i>OperatorAction</i>.</li></ul><p>Quản lý process program và lệnh từ xa của MSEM nằm ở mục 11 và 12 (Bảng 6 đến 14). Hãy đọc chúng trước khi triển khai giao diện host.</p>"
       }
     }
   ],
   "stateModels": [
     {
       "id": "processing",
-      "name": { "en": "MSEM processing state model (summary)", "vi": "Mô hình trạng thái xử lý MSEM (tóm tắt)" },
-      "desc": { "en": "The GEM processing model extended for metrology: adds ALIGN, MEASURING and the TAKE MEASUREMENT / TAKE SAMPLE path.", "vi": "Mô hình xử lý GEM mở rộng cho đo lường: thêm ALIGN, MEASURING và nhánh TAKE MEASUREMENT / TAKE SAMPLE." },
-      "flow": ["INIT", "IDLE", "SETTING UP", "READY", "EXECUTING", "STOPPING", "IDLE"],
+      "name": {
+        "en": "Generic MSEM processing state model (Figure 1)",
+        "vi": "Mô hình trạng thái xử lý MSEM chung (Hình 1)"
+      },
+      "desc": {
+        "en": "The processing state model for metrology equipment. It is required for MSEM. Transitions 1 to 38 are described in the standard's Table 1; Table 2 lists the events that produce END-OF-RUN, END-OF-JOB, END-OF-SUBSTRATE, END-OF-SITE and END-OF-SAMPLE reports.",
+        "vi": "Mô hình trạng thái xử lý cho thiết bị đo lường. Bắt buộc với MSEM. Các chuyển 1 đến 38 nằm trong Bảng 1 của tiêu chuẩn; Bảng 2 liệt kê các sự kiện tạo báo cáo END-OF-RUN, END-OF-JOB, END-OF-SUBSTRATE, END-OF-SITE và END-OF-SAMPLE."
+      },
+      "flow": [
+        "INIT",
+        "IDLE",
+        "SETTING UP",
+        "READY",
+        "EXECUTING (LOAD → WORKING → UNLOAD)",
+        "STOPPING",
+        "IDLE"
+      ],
       "states": [
-        { "id": "IDLE", "name": { "en": "Idle", "vi": "Chờ" }, "desc": { "en": "Checks the queue or waits for a command. Entering IDLE clears the process area and is free of alarms.", "vi": "Kiểm tra hàng chờ hoặc chờ lệnh. Vào IDLE thì xóa vùng xử lý và không còn cảnh báo." } },
-        { "id": "SETTING UP", "name": { "en": "Setting up", "vi": "Đang chuẩn bị" }, "desc": { "en": "Receives the program and material and validates them.", "vi": "Nhận chương trình và vật liệu rồi kiểm tra tính hợp lệ." } },
-        { "id": "READY", "name": { "en": "Ready", "vi": "Sẵn sàng" }, "desc": { "en": "Waits for START. AUTOSTART, if included, starts processing at once.", "vi": "Chờ START. Nếu có AUTOSTART thì bắt đầu xử lý ngay." } },
-        { "id": "ALIGN", "name": { "en": "Align (WORKING)", "vi": "Căn chỉnh (WORKING)" }, "desc": { "en": "Aligns the material to its M20 coordinate system and sets secondary systems.", "vi": "Căn chỉnh vật liệu vào hệ tọa độ M20 và thiết lập các hệ tọa độ phụ." } },
-        { "id": "MEASURING", "name": { "en": "Measuring (WORKING)", "vi": "Đang đo (WORKING)" }, "desc": { "en": "The tool is moving between alignment locations, doing an action between measurements.", "vi": "Thiết bị đang di chuyển giữa các vị trí căn chỉnh, thực hiện thao tác giữa các lần đo." } },
-        { "id": "TAKE MEASUREMENT", "name": { "en": "Take measurement", "vi": "Lấy kết quả đo" }, "desc": { "en": "Collecting data at one site (for example a site, region or whole substrate).", "vi": "Thu dữ liệu tại một điểm đo (ví dụ một site, vùng hoặc cả wafer)." } },
-        { "id": "TAKE SAMPLE", "name": { "en": "Take sample", "vi": "Lấy mẫu" }, "desc": { "en": "Collecting data from a single structure or single sample inside a site.", "vi": "Thu dữ liệu từ một cấu trúc hoặc một mẫu bên trong một điểm đo." } },
-        { "id": "EXECUTING", "name": { "en": "Executing", "vi": "Đang thực thi" }, "desc": { "en": "Runs the program automatically. Contains LOAD, WORKING and UNLOAD substates.", "vi": "Chạy chương trình tự động. Chứa các trạng thái con LOAD, WORKING và UNLOAD." } },
-        { "id": "STOPPING", "name": { "en": "Stopping", "vi": "Đang dừng" }, "desc": { "en": "Program or job complete, or STOP received. Cleans up and keeps data. Any alarm is cleared before exit.", "vi": "Chương trình hoặc job xong, hoặc nhận STOP. Dọn dẹp và giữ dữ liệu. Mọi cảnh báo phải được xóa trước khi rời trạng thái này." } }
+        {
+          "id": "INIT",
+          "name": {
+            "en": "INIT",
+            "vi": "INIT"
+          },
+          "desc": {
+            "en": "Initialization. Leaves only when it succeeds with no alarms or errors.",
+            "vi": "Khởi tạo. Chỉ rời khi thành công, không alarm hay lỗi."
+          }
+        },
+        {
+          "id": "IDLE",
+          "name": {
+            "en": "IDLE",
+            "vi": "IDLE"
+          },
+          "desc": {
+            "en": "Clean state waiting for a process or a command. Free of alarms.",
+            "vi": "Trạng thái sạch chờ process hoặc lệnh. Không có alarm."
+          }
+        },
+        {
+          "id": "SETTING UP",
+          "name": {
+            "en": "SETTING UP",
+            "vi": "SETTING UP"
+          },
+          "desc": {
+            "en": "Equipment-dependent setup for the next process program.",
+            "vi": "Setup tùy thiết bị cho process program kế tiếp."
+          }
+        },
+        {
+          "id": "READY",
+          "name": {
+            "en": "READY",
+            "vi": "READY"
+          },
+          "desc": {
+            "en": "Waits for START. The selected process program is ready.",
+            "vi": "Chờ START. Process program đã chọn đã sẵn sàng."
+          }
+        },
+        {
+          "id": "EXECUTING",
+          "name": {
+            "en": "EXECUTING (LOAD, WORKING, UNLOAD)",
+            "vi": "EXECUTING (LOAD, WORKING, UNLOAD)"
+          },
+          "desc": {
+            "en": "Automatic execution of a process program for each substrate.",
+            "vi": "Tự động thực hiện process program cho từng wafer."
+          }
+        },
+        {
+          "id": "PROCESS",
+          "name": {
+            "en": "PROCESS (PAUSE and PROCESS PAUSE substates)",
+            "vi": "PROCESS (các trạng thái con PAUSE và PROCESS PAUSE)"
+          },
+          "desc": {
+            "en": "Active preparation and execution of a process program. Can be paused, stopped or aborted from here.",
+            "vi": "Chuẩn bị và thực hiện process program. Có thể tạm dừng, dừng hoặc hủy từ đây."
+          }
+        },
+        {
+          "id": "PAUSE group",
+          "name": {
+            "en": "PAUSE group: PAUSING, PAUSED, CHECKING, ALARM PAUSED",
+            "vi": "Nhóm PAUSE: PAUSING, PAUSED, CHECKING, ALARM PAUSED"
+          },
+          "desc": {
+            "en": "Process is suspended; the states differ in what they wait for (safe state, command, validation, alarm clear).",
+            "vi": "Xử lý bị đình chỉ; các trạng thái khác nhau ở điều chúng chờ (trạng thái an toàn, lệnh, kiểm tra, xóa alarm)."
+          }
+        },
+        {
+          "id": "STOPPING",
+          "name": {
+            "en": "STOPPING",
+            "vi": "STOPPING"
+          },
+          "desc": {
+            "en": "Cleanup after STOP or the end of the run; leads to IDLE when free of alarms.",
+            "vi": "Dọn dẹp sau STOP hoặc khi run kết thúc; về IDLE khi không còn alarm."
+          }
+        },
+        {
+          "id": "ABORTING",
+          "name": {
+            "en": "ABORTING",
+            "vi": "ABORTING"
+          },
+          "desc": {
+            "en": "Brings the equipment to a safe state after ABORT.",
+            "vi": "Đưa thiết bị về trạng thái an toàn sau ABORT."
+          }
+        },
+        {
+          "id": "ABORTED",
+          "name": {
+            "en": "ABORTED",
+            "vi": "ABORTED"
+          },
+          "desc": {
+            "en": "Waits for alarm and abort conditions to clear; then CLEANUP leads to IDLE.",
+            "vi": "Chờ alarm và điều kiện abort được xóa; sau đó CLEANUP đưa về IDLE."
+          }
+        },
+        {
+          "id": "WORKING substates",
+          "name": {
+            "en": "WORKING substates: ALIGN, MEASURING (TAKE MEASUREMENT, MEASUREMENT COMPLETE), TAKE SAMPLE, SAMPLE COMPLETE",
+            "vi": "Các trạng thái con WORKING: ALIGN, MEASURING (TAKE MEASUREMENT, MEASUREMENT COMPLETE), TAKE SAMPLE, SAMPLE COMPLETE"
+          },
+          "desc": {
+            "en": "Used when the equipment measures several sites or raw scan data. Not all metrology tools need them; see Figures 2 and 3.",
+            "vi": "Dùng khi thiết bị đo nhiều vị trí hoặc cung cấp dữ liệu scan thô. Không phải thiết bị đo nào cũng cần; xem Hình 2 và 3."
+          }
+        }
       ],
       "transitions": [
-        { "n": 1, "from": "INIT", "trigger": { "en": "Initialization complete, no alarms or errors", "vi": "Khởi tạo xong, không có cảnh báo hay lỗi" }, "to": "IDLE", "action": { "en": "None", "vi": "Không" } },
-        { "n": 2, "from": "IDLE", "trigger": { "en": "A process is queued or a command is received", "vi": "Có tiến trình được xếp hàng hoặc nhận lệnh" }, "to": "SETTING UP", "action": { "en": "Commit to set up", "vi": "Cam kết chuẩn bị" } },
-        { "n": 3, "from": "SETTING UP", "trigger": { "en": "Setup complete", "vi": "Chuẩn bị xong" }, "to": "READY", "action": { "en": "Program available for execution", "vi": "Chương trình sẵn sàng để chạy" } },
-        { "n": 4, "from": "READY", "trigger": { "en": "START", "vi": "START" }, "to": "LOAD", "action": { "en": "Next substrate moves to the processing location", "vi": "Wafer tiếp theo vào vị trí xử lý" } },
-        { "n": 5, "from": "EXECUTING", "trigger": { "en": "Processing complete", "vi": "Xử lý xong" }, "to": "STOPPING", "action": { "en": "Equipment specific (supplier chooses LOAD or UNLOAD)", "vi": "Tùy thiết bị (nhà cung cấp chọn LOAD hoặc UNLOAD)" } },
-        { "n": 6, "from": "PROCESS", "trigger": { "en": "STOP", "vi": "STOP" }, "to": "STOPPING", "action": { "en": "Unload material, reach a clean and safe state", "vi": "Lấy vật liệu ra, về trạng thái sạch và an toàn" } }
+        {
+          "n": 1,
+          "from": {
+            "en": "INIT",
+            "vi": "INIT"
+          },
+          "trigger": {
+            "en": "All equipment initialization is complete with no alarms or errors.",
+            "vi": "Khởi tạo xong, không có alarm hay lỗi."
+          },
+          "to": {
+            "en": "IDLE",
+            "vi": "IDLE"
+          },
+          "action": {
+            "en": "If an alarm or error occurs during INIT, the equipment stays in INIT.",
+            "vi": "Nếu có alarm hoặc lỗi trong INIT, thiết bị ở lại INIT."
+          }
+        },
+        {
+          "n": 2,
+          "from": {
+            "en": "IDLE",
+            "vi": "IDLE"
+          },
+          "trigger": {
+            "en": "A process is queued or a command is received.",
+            "vi": "Một process được xếp hàng hoặc nhận được lệnh."
+          },
+          "to": {
+            "en": "SETTING UP",
+            "vi": "SETTING UP"
+          },
+          "action": {
+            "en": "Setup is equipment-dependent. Commit has been made to set up.",
+            "vi": "Setup tùy thiết bị. Đã cam kết chuẩn bị."
+          }
+        },
+        {
+          "n": 3,
+          "from": {
+            "en": "SETTING UP",
+            "vi": "SETTING UP"
+          },
+          "trigger": {
+            "en": "All setup is complete; the equipment waits for START.",
+            "vi": "Mọi việc chuẩn bị đã xong; thiết bị chờ START."
+          },
+          "to": {
+            "en": "READY",
+            "vi": "READY"
+          },
+          "action": {
+            "en": "The selected process program is available for execution.",
+            "vi": "Process program đã chọn sẵn sàng chạy."
+          }
+        },
+        {
+          "n": 4,
+          "from": {
+            "en": "READY",
+            "vi": "READY"
+          },
+          "trigger": {
+            "en": "START command received.",
+            "vi": "Nhận lệnh START."
+          },
+          "to": {
+            "en": "LOAD",
+            "vi": "LOAD"
+          },
+          "action": {
+            "en": "Checks whether processing is complete; if not, transfers the next substrate. LOAD is an EXECUTING substate.",
+            "vi": "Kiểm tra xử lý đã xong chưa; nếu chưa, chuyển wafer kế tiếp. LOAD là trạng thái con của EXECUTING."
+          }
+        },
+        {
+          "n": 5,
+          "from": {
+            "en": "EXECUTING",
+            "vi": "EXECUTING"
+          },
+          "trigger": {
+            "en": "Processing is complete.",
+            "vi": "Xử lý đã hoàn tất."
+          },
+          "to": {
+            "en": "STOPPING",
+            "vi": "STOPPING"
+          },
+          "action": {
+            "en": "Equipment-specific. The supplier chooses whether completion goes through LOAD or UNLOAD.",
+            "vi": "Tùy thiết bị. Nhà cung cấp chọn hoàn tất qua LOAD hay UNLOAD."
+          }
+        },
+        {
+          "n": 6,
+          "from": {
+            "en": "PROCESS",
+            "vi": "PROCESS"
+          },
+          "trigger": {
+            "en": "STOP command received.",
+            "vi": "Nhận lệnh STOP."
+          },
+          "to": {
+            "en": "STOPPING",
+            "vi": "STOPPING"
+          },
+          "action": {
+            "en": "Unloads material and brings the equipment to a clean and safe state. Data is usually valid.",
+            "vi": "Dỡ vật liệu và đưa thiết bị về trạng thái sạch và an toàn. Dữ liệu thường hợp lệ."
+          }
+        },
+        {
+          "n": 7,
+          "from": {
+            "en": "PROCESS",
+            "vi": "PROCESS"
+          },
+          "trigger": {
+            "en": "ABORT command received.",
+            "vi": "Nhận lệnh ABORT."
+          },
+          "to": {
+            "en": "ABORTING",
+            "vi": "ABORTING"
+          },
+          "action": {
+            "en": "Puts the equipment in a safe state if needed. Data may be invalid.",
+            "vi": "Đưa thiết bị về trạng thái an toàn nếu cần. Dữ liệu có thể không hợp lệ."
+          }
+        },
+        {
+          "n": 8,
+          "from": {
+            "en": "PROCESS",
+            "vi": "PROCESS"
+          },
+          "trigger": {
+            "en": "An alarm occurs.",
+            "vi": "Xảy ra alarm."
+          },
+          "to": {
+            "en": "ALARM PAUSED",
+            "vi": "ALARM PAUSED"
+          },
+          "action": {
+            "en": "Processing is suspended; waits for all alarms to clear. ALARM PAUSED is a PAUSE substate.",
+            "vi": "Xử lý bị đình chỉ; chờ mọi alarm được xóa. ALARM PAUSED là trạng thái con của PAUSE."
+          }
+        },
+        {
+          "n": 9,
+          "from": {
+            "en": "PROCESS",
+            "vi": "PROCESS"
+          },
+          "trigger": {
+            "en": "PAUSE command received.",
+            "vi": "Nhận lệnh PAUSE."
+          },
+          "to": {
+            "en": "PAUSING",
+            "vi": "PAUSING"
+          },
+          "action": {
+            "en": "Processing is suspended at the next opportunity; safe-state actions are performed.",
+            "vi": "Xử lý bị đình chỉ ở cơ hội kế tiếp; thực hiện hành động về trạng thái an toàn."
+          }
+        },
+        {
+          "n": 10,
+          "from": {
+            "en": "PROCESS PAUSED",
+            "vi": "PROCESS PAUSED"
+          },
+          "trigger": {
+            "en": "RESUME command received.",
+            "vi": "Nhận lệnh RESUME."
+          },
+          "to": {
+            "en": "PROCESS (previous substate)",
+            "vi": "PROCESS (previous substate)"
+          },
+          "action": {
+            "en": "Proceeds with the suspended substate.",
+            "vi": "Tiếp tục trạng thái con đã đình chỉ."
+          }
+        },
+        {
+          "n": 11,
+          "from": {
+            "en": "CHECKING",
+            "vi": "CHECKING"
+          },
+          "trigger": {
+            "en": "Updates to the running process program have been validated, including PP_UPDATE.",
+            "vi": "Các thay đổi process program đang chạy đã được kiểm tra, kể cả PP_UPDATE."
+          },
+          "to": {
+            "en": "PROCESS (previous substate)",
+            "vi": "PROCESS (previous substate)"
+          },
+          "action": {
+            "en": "Verification is done in this state; the changes are then applied.",
+            "vi": "Kiểm tra được thực hiện ở trạng thái này; sau đó các thay đổi được áp dụng."
+          }
+        },
+        {
+          "n": 12,
+          "from": {
+            "en": "STOPPING",
+            "vi": "STOPPING"
+          },
+          "trigger": {
+            "en": "Cleanup is complete and the equipment is free of alarms.",
+            "vi": "Dọn dẹp xong và thiết bị không còn alarm."
+          },
+          "to": {
+            "en": "IDLE",
+            "vi": "IDLE"
+          },
+          "action": {
+            "en": "IDLE is a clean state.",
+            "vi": "IDLE là trạng thái sạch."
+          }
+        },
+        {
+          "n": 13,
+          "from": {
+            "en": "PAUSE",
+            "vi": "PAUSE"
+          },
+          "trigger": {
+            "en": "STOP command received.",
+            "vi": "Nhận lệnh STOP."
+          },
+          "to": {
+            "en": "STOPPING",
+            "vi": "STOPPING"
+          },
+          "action": {
+            "en": "Proceeds with cleanup. Data is normally preserved.",
+            "vi": "Tiếp tục dọn dẹp. Dữ liệu thường được giữ lại."
+          }
+        },
+        {
+          "n": 14,
+          "from": {
+            "en": "PAUSE",
+            "vi": "PAUSE"
+          },
+          "trigger": {
+            "en": "ABORT command received.",
+            "vi": "Nhận lệnh ABORT."
+          },
+          "to": {
+            "en": "ABORTING",
+            "vi": "ABORTING"
+          },
+          "action": {
+            "en": "Any unsafe condition is resolved if possible. Data may be invalid.",
+            "vi": "Xử lý điều kiện không an toàn nếu có thể. Dữ liệu có thể không hợp lệ."
+          }
+        },
+        {
+          "n": 15,
+          "from": {
+            "en": "STOPPING",
+            "vi": "STOPPING"
+          },
+          "trigger": {
+            "en": "ABORT command received during STOPPING.",
+            "vi": "Nhận lệnh ABORT khi đang STOPPING."
+          },
+          "to": {
+            "en": "ABORTING",
+            "vi": "ABORTING"
+          },
+          "action": {
+            "en": "Any unsafe condition is resolved if possible.",
+            "vi": "Xử lý điều kiện không an toàn nếu có thể."
+          }
+        },
+        {
+          "n": 16,
+          "from": {
+            "en": "ABORTING",
+            "vi": "ABORTING"
+          },
+          "trigger": {
+            "en": "Unsafe conditions have been resolved where possible.",
+            "vi": "Điều kiện không an toàn đã được xử lý nếu có thể."
+          },
+          "to": {
+            "en": "ABORTED",
+            "vi": "ABORTED"
+          },
+          "action": {
+            "en": "Waits for alarm and abort conditions to clear. Only IDLE is allowed next.",
+            "vi": "Chờ alarm và điều kiện abort được xóa. Chỉ được chuyển sang IDLE."
+          }
+        },
+        {
+          "n": 17,
+          "from": {
+            "en": "ABORTED",
+            "vi": "ABORTED"
+          },
+          "trigger": {
+            "en": "All alarms and abort conditions are cleared.",
+            "vi": "Mọi alarm và điều kiện abort đã được xóa."
+          },
+          "to": {
+            "en": "IDLE",
+            "vi": "IDLE"
+          },
+          "action": {
+            "en": "The CLEANUP command clears abort conditions if needed.",
+            "vi": "Lệnh CLEANUP xóa điều kiện abort nếu cần."
+          }
+        },
+        {
+          "n": 18,
+          "from": {
+            "en": "IDLE",
+            "vi": "IDLE"
+          },
+          "trigger": {
+            "en": "An alarm is set.",
+            "vi": "Có alarm được đặt."
+          },
+          "to": {
+            "en": "IDLE w/ALARMS",
+            "vi": "IDLE w/ALARMS"
+          },
+          "action": {
+            "en": "Waits for all alarms to be cleared.",
+            "vi": "Chờ mọi alarm được xóa."
+          }
+        },
+        {
+          "n": 19,
+          "from": {
+            "en": "IDLE w/ALARMS",
+            "vi": "IDLE w/ALARMS"
+          },
+          "trigger": {
+            "en": "All alarms have been cleared.",
+            "vi": "Mọi alarm đã được xóa."
+          },
+          "to": {
+            "en": "IDLE",
+            "vi": "IDLE"
+          },
+          "action": {
+            "en": "IDLE is free of alarms.",
+            "vi": "IDLE không còn alarm."
+          }
+        },
+        {
+          "n": 20,
+          "from": {
+            "en": "PAUSING",
+            "vi": "PAUSING"
+          },
+          "trigger": {
+            "en": "The equipment has reached a safe state.",
+            "vi": "Thiết bị đã đạt trạng thái an toàn."
+          },
+          "to": {
+            "en": "PAUSED",
+            "vi": "PAUSED"
+          },
+          "action": {
+            "en": "Waits for RESUME, STOP or ABORT.",
+            "vi": "Chờ RESUME, STOP hoặc ABORT."
+          }
+        },
+        {
+          "n": 21,
+          "from": {
+            "en": "PROCESS PAUSE",
+            "vi": "PROCESS PAUSE"
+          },
+          "trigger": {
+            "en": "An alarm is set.",
+            "vi": "Có alarm được đặt."
+          },
+          "to": {
+            "en": "ALARM PAUSED",
+            "vi": "ALARM PAUSED"
+          },
+          "action": {
+            "en": "Waits for all alarms to be cleared, or for a STOP or ABORT command.",
+            "vi": "Chờ mọi alarm được xóa, hoặc lệnh STOP hoặc ABORT."
+          }
+        },
+        {
+          "n": 22,
+          "from": {
+            "en": "ALARM PAUSED",
+            "vi": "ALARM PAUSED"
+          },
+          "trigger": {
+            "en": "All alarms are cleared.",
+            "vi": "Mọi alarm đã được xóa."
+          },
+          "to": {
+            "en": "PAUSED",
+            "vi": "PAUSED"
+          },
+          "action": {
+            "en": "Waits for RESUME, PP_UPDATE, STOP or ABORT.",
+            "vi": "Chờ RESUME, PP_UPDATE, STOP hoặc ABORT."
+          }
+        },
+        {
+          "n": 23,
+          "from": {
+            "en": "LOAD",
+            "vi": "LOAD"
+          },
+          "trigger": {
+            "en": "Transfer to the processing location is complete and global alignment is done.",
+            "vi": "Chuyển vào vị trí xử lý xong và căn chỉnh tổng thể đã hoàn tất."
+          },
+          "to": {
+            "en": "WORKING",
+            "vi": "WORKING"
+          },
+          "action": {
+            "en": "The substrate is measured (WORKING substates on the next figure).",
+            "vi": "Wafer được đo (các trạng thái con của WORKING xem Hình tiếp theo)."
+          }
+        },
+        {
+          "n": 24,
+          "from": {
+            "en": "WORKING",
+            "vi": "WORKING"
+          },
+          "trigger": {
+            "en": "The processing of the substrate ended normally.",
+            "vi": "Xử lý wafer kết thúc bình thường."
+          },
+          "to": {
+            "en": "UNLOAD",
+            "vi": "UNLOAD"
+          },
+          "action": {
+            "en": "Normal completion of the substrate.",
+            "vi": "Wafer hoàn tất bình thường."
+          }
+        },
+        {
+          "n": 25,
+          "from": {
+            "en": "UNLOAD",
+            "vi": "UNLOAD"
+          },
+          "trigger": {
+            "en": "The material unload is complete.",
+            "vi": "Dỡ vật liệu đã xong."
+          },
+          "to": {
+            "en": "LOAD",
+            "vi": "LOAD"
+          },
+          "action": {
+            "en": "Checks whether processing is complete; if not, transfers the next substrate.",
+            "vi": "Kiểm tra xử lý đã xong chưa; nếu chưa, chuyển wafer kế tiếp."
+          }
+        },
+        {
+          "n": 26,
+          "from": {
+            "en": "WORKING",
+            "vi": "WORKING"
+          },
+          "trigger": {
+            "en": "Processing ended abnormally, or a Next Material command is received.",
+            "vi": "Xử lý kết thúc bất thường, hoặc nhận lệnh Next Material."
+          },
+          "to": {
+            "en": "UNLOAD",
+            "vi": "UNLOAD"
+          },
+          "action": {
+            "en": "Abnormal exit from WORKING.",
+            "vi": "Thoát bất thường khỏi WORKING."
+          }
+        },
+        {
+          "n": 27,
+          "from": {
+            "en": "ALIGN",
+            "vi": "ALIGN"
+          },
+          "trigger": {
+            "en": "The material alignment is complete.",
+            "vi": "Căn chỉnh vật liệu đã xong."
+          },
+          "to": {
+            "en": "MEASURING",
+            "vi": "MEASURING"
+          },
+          "action": {
+            "en": "The equipment determines whether additional sites are required.",
+            "vi": "Thiết bị quyết định có cần thêm vị trí đo không."
+          }
+        },
+        {
+          "n": 28,
+          "from": {
+            "en": "TAKE MEASUREMENT",
+            "vi": "TAKE MEASUREMENT"
+          },
+          "trigger": {
+            "en": "All data collection for the current site or alignment location is complete.",
+            "vi": "Đã thu thập xong dữ liệu tại vị trí hoặc điểm căn chỉnh hiện tại."
+          },
+          "to": {
+            "en": "MEASUREMENT COMPLETE",
+            "vi": "MEASUREMENT COMPLETE"
+          },
+          "action": {
+            "en": "Decides whether more alignments are needed or the material must be unloaded.",
+            "vi": "Quyết định có cần thêm căn chỉnh không, hoặc cần dỡ vật liệu."
+          }
+        },
+        {
+          "n": 29,
+          "from": {
+            "en": "MEASUREMENT COMPLETE",
+            "vi": "MEASUREMENT COMPLETE"
+          },
+          "trigger": {
+            "en": "Additional sites are required.",
+            "vi": "Cần thêm vị trí đo."
+          },
+          "to": {
+            "en": "ALIGN",
+            "vi": "ALIGN"
+          },
+          "action": {
+            "en": "The equipment moves and aligns to the new data-collection site.",
+            "vi": "Thiết bị di chuyển và căn chỉnh đến vị trí đo mới."
+          }
+        },
+        {
+          "n": 30,
+          "from": {
+            "en": "TAKE SAMPLE",
+            "vi": "TAKE SAMPLE"
+          },
+          "trigger": {
+            "en": "Data collection from a scan or structure is complete.",
+            "vi": "Đã thu thập xong dữ liệu từ scan hoặc cấu trúc."
+          },
+          "to": {
+            "en": "SAMPLE COMPLETE",
+            "vi": "SAMPLE COMPLETE"
+          },
+          "action": {
+            "en": "Decides whether more samples are required.",
+            "vi": "Quyết định có cần thêm mẫu không."
+          }
+        },
+        {
+          "n": 31,
+          "from": {
+            "en": "SAMPLE COMPLETE",
+            "vi": "SAMPLE COMPLETE"
+          },
+          "trigger": {
+            "en": "Additional samples are required.",
+            "vi": "Cần thêm mẫu."
+          },
+          "to": {
+            "en": "TAKE SAMPLE",
+            "vi": "TAKE SAMPLE"
+          },
+          "action": {
+            "en": "Starts collecting the next scan or structure.",
+            "vi": "Bắt đầu thu thập scan hoặc cấu trúc tiếp theo."
+          }
+        },
+        {
+          "n": 32,
+          "from": {
+            "en": "CHECKING",
+            "vi": "CHECKING"
+          },
+          "trigger": {
+            "en": "Validation of the process program change fails or is cancelled (includes PP-UPDATE).",
+            "vi": "Kiểm tra thay đổi process program thất bại hoặc bị hủy (kể cả PP-UPDATE)."
+          },
+          "to": {
+            "en": "PAUSED",
+            "vi": "PAUSED"
+          },
+          "action": {
+            "en": "The program reverts; the equipment waits for a new PP-UPDATE or RESUME.",
+            "vi": "Chương trình được khôi phục; thiết bị chờ PP-UPDATE mới hoặc RESUME."
+          }
+        },
+        {
+          "n": 33,
+          "from": {
+            "en": "PAUSED",
+            "vi": "PAUSED"
+          },
+          "trigger": {
+            "en": "The equipment receives a PP-UPDATE command.",
+            "vi": "Thiết bị nhận lệnh PP-UPDATE."
+          },
+          "to": {
+            "en": "CHECKING",
+            "vi": "CHECKING"
+          },
+          "action": {
+            "en": "Begins validating the changes to the process programs.",
+            "vi": "Bắt đầu kiểm tra các thay đổi process program."
+          }
+        },
+        {
+          "n": 34,
+          "from": {
+            "en": "TAKE MEASUREMENT",
+            "vi": "TAKE MEASUREMENT"
+          },
+          "trigger": {
+            "en": "Another measurement is required at an alignment location.",
+            "vi": "Cần đo thêm tại một điểm căn chỉnh."
+          },
+          "to": {
+            "en": "TAKE MEASUREMENT",
+            "vi": "TAKE MEASUREMENT"
+          },
+          "action": {
+            "en": "The equipment performs the measurement.",
+            "vi": "Thiết bị thực hiện phép đo."
+          }
+        },
+        {
+          "n": 35,
+          "from": {
+            "en": "MEASURING",
+            "vi": "MEASURING"
+          },
+          "trigger": {
+            "en": "An error or failure occurred during measurement and a new alignment is required.",
+            "vi": "Có lỗi trong khi đo và cần căn chỉnh mới."
+          },
+          "to": {
+            "en": "ALIGN",
+            "vi": "ALIGN"
+          },
+          "action": {
+            "en": "The equipment moves and aligns to a new data-collection site.",
+            "vi": "Thiết bị di chuyển và căn chỉnh đến vị trí đo mới."
+          }
+        },
+        {
+          "n": 36,
+          "from": {
+            "en": "ALIGN",
+            "vi": "ALIGN"
+          },
+          "trigger": {
+            "en": "An error or failure occurred during alignment and a new alignment is required.",
+            "vi": "Có lỗi trong khi căn chỉnh và cần căn chỉnh mới."
+          },
+          "to": {
+            "en": "ALIGN",
+            "vi": "ALIGN"
+          },
+          "action": {
+            "en": "The equipment moves and aligns to a new data-collection site.",
+            "vi": "Thiết bị di chuyển và căn chỉnh đến vị trí đo mới."
+          }
+        },
+        {
+          "n": 37,
+          "from": {
+            "en": "EXECUTING",
+            "vi": "EXECUTING"
+          },
+          "trigger": {
+            "en": "A failure occurred while executing and external assistance is needed to continue.",
+            "vi": "Có lỗi khi đang chạy và cần hỗ trợ bên ngoài để tiếp tục."
+          },
+          "to": {
+            "en": "PROCESS PAUSE",
+            "vi": "PROCESS PAUSE"
+          },
+          "action": {
+            "en": "Execution stops and the equipment waits for a RESUME command.",
+            "vi": "Việc chạy dừng và thiết bị chờ lệnh RESUME."
+          }
+        },
+        {
+          "n": 38,
+          "from": {
+            "en": "LOAD",
+            "vi": "LOAD"
+          },
+          "trigger": {
+            "en": "The previous PROCESS-BLD-GROUP program has completed and more process programs are assigned to CARRIERBLD (see section 11).",
+            "vi": "Chương trình PROCESS-BLD-GROUP trước đã xong và còn program được gán vào CARRIERBLD (xem mục 11)."
+          },
+          "to": {
+            "en": "SETTING UP",
+            "vi": "SETTING UP"
+          },
+          "action": {
+            "en": "Sets up for the next process program. PROCESS-BLD-GROUP may include an AUTOSTART command; otherwise the equipment waits for START.",
+            "vi": "Chuẩn bị cho process program kế tiếp. PROCESS-BLD-GROUP có thể chứa lệnh AUTOSTART; nếu không, thiết bị chờ START."
+          }
+        }
       ]
     }
   ],
   "capabilities": [
     {
       "id": "e30-5-measure-events",
-      "name": { "en": "Measurement collection events", "vi": "Collection event đo lường" },
-      "purpose": { "en": "END of SAMPLE, SITE, SUBSTRATE, JOB and RUN. Each closes a level of measurement and produces its report.", "vi": "END of SAMPLE, SITE, SUBSTRATE, JOB và RUN. Mỗi sự kiện đóng một cấp đo và tạo báo cáo của cấp đó." },
-      "messages": ["END of SAMPLE", "END of SITE", "END of SUBSTRATE", "END of JOB", "END of RUN"]
+      "name": {
+        "en": "Measurement collection events",
+        "vi": "Collection event đo lường"
+      },
+      "purpose": {
+        "en": "END of SAMPLE, SITE, SUBSTRATE, JOB and RUN. Each closes a level of measurement and produces its report.",
+        "vi": "END of SAMPLE, SITE, SUBSTRATE, JOB và RUN. Mỗi sự kiện đóng một cấp đo và tạo báo cáo của cấp đó."
+      },
+      "messages": [
+        "END of SAMPLE",
+        "END of SITE",
+        "END of SUBSTRATE",
+        "END of JOB",
+        "END of RUN"
+      ]
     },
     {
       "id": "e30-5-sitelists",
-      "name": { "en": "Site and alignment lists", "vi": "Danh sách điểm đo và căn chỉnh" },
-      "purpose": { "en": "SITE-DEF-LIST, ALIGN-DEF-LIST and M21-ELEMENT-SITE-DEF-LIST describe what to measure and where to align before the run starts.", "vi": "SITE-DEF-LIST, ALIGN-DEF-LIST và M21-ELEMENT-SITE-DEF-LIST mô tả cần đo gì và căn chỉnh ở đâu trước khi chạy." },
-      "messages": ["SITE-DEF-LIST", "ALIGN-DEF-LIST", "M21-ELEMENT-SITE-DEF-LIST"]
+      "name": {
+        "en": "Site and alignment lists",
+        "vi": "Danh sách điểm đo và căn chỉnh"
+      },
+      "purpose": {
+        "en": "SITE-DEF-LIST, ALIGN-DEF-LIST and M21-ELEMENT-SITE-DEF-LIST describe what to measure and where to align before the run starts.",
+        "vi": "SITE-DEF-LIST, ALIGN-DEF-LIST và M21-ELEMENT-SITE-DEF-LIST mô tả cần đo gì và căn chỉnh ở đâu trước khi chạy."
+      },
+      "messages": [
+        "SITE-DEF-LIST",
+        "ALIGN-DEF-LIST",
+        "M21-ELEMENT-SITE-DEF-LIST"
+      ]
     },
     {
       "id": "e30-5-alarm",
-      "name": { "en": "Alarm list", "vi": "Danh sách cảnh báo" },
-      "purpose": { "en": "The metrology alarm list and the alarm set/cleared event table, which tell the host when a tool problem blocks measurement.", "vi": "Danh sách cảnh báo đo lường và bảng sự kiện bật/xóa cảnh báo, báo cho host khi lỗi thiết bị chặn việc đo." },
-      "messages": ["Alarm List", "Alarm ID", "Set / Cleared"]
+      "name": {
+        "en": "Alarm list",
+        "vi": "Danh sách cảnh báo"
+      },
+      "purpose": {
+        "en": "The metrology alarm list and the alarm set/cleared event table, which tell the host when a tool problem blocks measurement.",
+        "vi": "Danh sách cảnh báo đo lường và bảng sự kiện bật/xóa cảnh báo, báo cho host khi lỗi thiết bị chặn việc đo."
+      },
+      "messages": [
+        "Alarm List",
+        "Alarm ID",
+        "Set / Cleared"
+      ]
     },
     {
       "id": "e30-5-pp",
-      "name": { "en": "Process program management", "vi": "Quản lý chương trình xử lý" },
-      "purpose": { "en": "Process program components and their formats, so a host can send, request and verify the measurement recipe.", "vi": "Các thành phần chương trình xử lý và định dạng của chúng, để host gửi, yêu cầu và kiểm tra công thức đo." },
-      "messages": ["PPID", "Process Program Component", "PP-UPDATE"]
+      "name": {
+        "en": "Process program management",
+        "vi": "Quản lý chương trình xử lý"
+      },
+      "purpose": {
+        "en": "Process program components and their formats, so a host can send, request and verify the measurement recipe.",
+        "vi": "Các thành phần chương trình xử lý và định dạng của chúng, để host gửi, yêu cầu và kiểm tra công thức đo."
+      },
+      "messages": [
+        "PPID",
+        "Process Program Component",
+        "PP-UPDATE"
+      ]
     }
   ],
   "quiz": [
     {
-      "q": { "en": "What does MSEM stand for?", "vi": "MSEM là viết tắt của gì?" },
+      "q": {
+        "en": "What does MSEM stand for?",
+        "vi": "MSEM là viết tắt của gì?"
+      },
       "options": {
-        "en": ["Metrology Specific Equipment Model", "Multi-Sensor Equipment Module", "Manufacturing Systems Equipment Monitor", "Measured Substrate Error Model"],
-        "vi": ["Metrology Specific Equipment Model (mô hình thiết bị đo lường)", "Multi-Sensor Equipment Module", "Manufacturing Systems Equipment Monitor", "Measured Substrate Error Model"]
+        "en": [
+          "Metrology Specific Equipment Model",
+          "Multi-Sensor Equipment Module",
+          "Manufacturing Systems Equipment Monitor",
+          "Measured Substrate Error Model"
+        ],
+        "vi": [
+          "Metrology Specific Equipment Model (mô hình thiết bị đo lường)",
+          "Multi-Sensor Equipment Module",
+          "Manufacturing Systems Equipment Monitor",
+          "Measured Substrate Error Model"
+        ]
       },
       "answer": 0,
-      "exp": { "en": "MSEM is the Specific Equipment Model for metrology tools. It extends GEM (E30).", "vi": "MSEM là mô hình thiết bị cụ thể cho thiết bị đo lường. Nó mở rộng GEM (E30)." }
+      "exp": {
+        "en": "MSEM is the Specific Equipment Model for metrology tools. It extends GEM (E30).",
+        "vi": "MSEM là mô hình thiết bị cụ thể cho thiết bị đo lường. Nó mở rộng GEM (E30)."
+      }
     },
     {
-      "q": { "en": "Which collection event closes one measurement site?", "vi": "Collection event nào đóng một điểm đo?" },
+      "q": {
+        "en": "Which collection event closes one measurement site?",
+        "vi": "Collection event nào đóng một điểm đo?"
+      },
       "options": {
-        "en": ["END of SAMPLE", "END of SITE", "END of JOB", "END of RUN"],
-        "vi": ["END of SAMPLE", "END of SITE", "END of JOB", "END of RUN"]
+        "en": [
+          "END of SAMPLE",
+          "END of SITE",
+          "END of JOB",
+          "END of RUN"
+        ],
+        "vi": [
+          "END of SAMPLE",
+          "END of SITE",
+          "END of JOB",
+          "END of RUN"
+        ]
       },
       "answer": 1,
-      "exp": { "en": "END of SITE moves TAKE MEASUREMENT to MEASURE COMPLETE and produces the site report.", "vi": "END of SITE chuyển TAKE MEASUREMENT sang MEASURE COMPLETE và tạo báo cáo điểm đo." }
+      "exp": {
+        "en": "END of SITE moves TAKE MEASUREMENT to MEASURE COMPLETE and produces the site report.",
+        "vi": "END of SITE chuyển TAKE MEASUREMENT sang MEASURE COMPLETE và tạo báo cáo điểm đo."
+      }
     },
     {
-      "q": { "en": "Which state is used to move between alignment locations?", "vi": "Trạng thái nào dùng để di chuyển giữa các vị trí căn chỉnh?" },
+      "q": {
+        "en": "Which state is used to move between alignment locations?",
+        "vi": "Trạng thái nào dùng để di chuyển giữa các vị trí căn chỉnh?"
+      },
       "options": {
-        "en": ["INIT", "MEASURING", "STOPPING", "IDLE"],
-        "vi": ["INIT", "MEASURING", "STOPPING", "IDLE"]
+        "en": [
+          "INIT",
+          "MEASURING",
+          "STOPPING",
+          "IDLE"
+        ],
+        "vi": [
+          "INIT",
+          "MEASURING",
+          "STOPPING",
+          "IDLE"
+        ]
       },
       "answer": 1,
-      "exp": { "en": "MEASURING is a WORKING substate used for the action between alignment locations and measurements.", "vi": "MEASURING là trạng thái con của WORKING, dùng cho thao tác giữa các vị trí căn chỉnh và các lần đo." }
+      "exp": {
+        "en": "MEASURING is a WORKING substate used for the action between alignment locations and measurements.",
+        "vi": "MEASURING là trạng thái con của WORKING, dùng cho thao tác giữa các vị trí căn chỉnh và các lần đo."
+      }
     },
     {
-      "q": { "en": "Which wafer size range do the MSEM job parameters target?", "vi": "Thông số job MSEM nhắm tới dải kích thước wafer nào?" },
+      "q": {
+        "en": "Which wafer size range do the MSEM job parameters target?",
+        "vi": "Thông số job MSEM nhắm tới dải kích thước wafer nào?"
+      },
       "options": {
-        "en": ["300 mm and larger", "200 mm and smaller", "Only 450 mm", "Any size, no limit"],
-        "vi": ["300 mm trở lên", "200 mm trở xuống", "Chỉ 450 mm", "Mọi kích thước, không giới hạn"]
+        "en": [
+          "300 mm and larger",
+          "200 mm and smaller",
+          "Only 450 mm",
+          "Any size, no limit"
+        ],
+        "vi": [
+          "300 mm trở lên",
+          "200 mm trở xuống",
+          "Chỉ 450 mm",
+          "Mọi kích thước, không giới hạn"
+        ]
       },
       "answer": 1,
-      "exp": { "en": "The job parameters for carrier and substrate IDs are intended for substrates of 200 mm and smaller.", "vi": "Thông số job cho mã hộp và mã wafer dành cho wafer từ 200 mm trở xuống." }
+      "exp": {
+        "en": "The job parameters for carrier and substrate IDs are intended for substrates of 200 mm and smaller.",
+        "vi": "Thông số job cho mã hộp và mã wafer dành cho wafer từ 200 mm trở xuống."
+      }
     }
   ],
   "flashcards": [
-    { "term": { "en": "MSEM", "vi": "MSEM" }, "def": { "en": "Specific Equipment Model for metrology tools (SEMI E30.5).", "vi": "Mô hình thiết bị cụ thể cho thiết bị đo lường (SEMI E30.5)." } },
-    { "term": { "en": "Site", "vi": "Điểm đo (site)" }, "def": { "en": "One measurement location on a wafer. It may need several samples.", "vi": "Một vị trí đo trên wafer. Có thể cần nhiều mẫu." } },
-    { "term": { "en": "Sample", "vi": "Mẫu (sample)" }, "def": { "en": "Data from one structure or one sample, taken inside a site.", "vi": "Dữ liệu từ một cấu trúc hoặc một mẫu, lấy bên trong một điểm đo." } },
-    { "term": { "en": "MEASURING", "vi": "MEASURING" }, "def": { "en": "WORKING substate for the action between alignment locations and measurements.", "vi": "Trạng thái con WORKING cho thao tác giữa các vị trí căn chỉnh và các lần đo." } },
-    { "term": { "en": "END of SITE", "vi": "END of SITE" }, "def": { "en": "Collection event that closes a site and produces its report. Required when the tool supports sampling.", "vi": "Collection event đóng một điểm đo và tạo báo cáo. Bắt buộc khi thiết bị hỗ trợ lấy mẫu." } },
-    { "term": { "en": "SITE-DEF-LIST", "vi": "SITE-DEF-LIST" }, "def": { "en": "The list of sites to measure and their attributes, sent by the host before the run.", "vi": "Danh sách điểm cần đo và thuộc tính, host gửi trước lần chạy." } }
+    {
+      "term": {
+        "en": "MSEM",
+        "vi": "MSEM"
+      },
+      "def": {
+        "en": "Specific Equipment Model for metrology tools (SEMI E30.5).",
+        "vi": "Mô hình thiết bị cụ thể cho thiết bị đo lường (SEMI E30.5)."
+      }
+    },
+    {
+      "term": {
+        "en": "Site",
+        "vi": "Điểm đo (site)"
+      },
+      "def": {
+        "en": "One measurement location on a wafer. It may need several samples.",
+        "vi": "Một vị trí đo trên wafer. Có thể cần nhiều mẫu."
+      }
+    },
+    {
+      "term": {
+        "en": "Sample",
+        "vi": "Mẫu (sample)"
+      },
+      "def": {
+        "en": "Data from one structure or one sample, taken inside a site.",
+        "vi": "Dữ liệu từ một cấu trúc hoặc một mẫu, lấy bên trong một điểm đo."
+      }
+    },
+    {
+      "term": {
+        "en": "MEASURING",
+        "vi": "MEASURING"
+      },
+      "def": {
+        "en": "WORKING substate for the action between alignment locations and measurements.",
+        "vi": "Trạng thái con WORKING cho thao tác giữa các vị trí căn chỉnh và các lần đo."
+      }
+    },
+    {
+      "term": {
+        "en": "END of SITE",
+        "vi": "END of SITE"
+      },
+      "def": {
+        "en": "Collection event that closes a site and produces its report. Required when the tool supports sampling.",
+        "vi": "Collection event đóng một điểm đo và tạo báo cáo. Bắt buộc khi thiết bị hỗ trợ lấy mẫu."
+      }
+    },
+    {
+      "term": {
+        "en": "SITE-DEF-LIST",
+        "vi": "SITE-DEF-LIST"
+      },
+      "def": {
+        "en": "The list of sites to measure and their attributes, sent by the host before the run.",
+        "vi": "Danh sách điểm cần đo và thuộc tính, host gửi trước lần chạy."
+      }
+    }
   ],
   "related": [
     {
       "id": "related-e30-5-e30",
-      "name": { "en": "SEMI E30 (GEM)", "vi": "SEMI E30 (GEM)" },
-      "desc": { "en": "The parent standard. MSEM assumes all GEM requirements are implemented.", "vi": "Chuẩn gốc. MSEM giả định mọi yêu cầu GEM đã được triển khai." }
+      "name": {
+        "en": "SEMI E30 (GEM)",
+        "vi": "SEMI E30 (GEM)"
+      },
+      "desc": {
+        "en": "The parent standard. MSEM assumes all GEM requirements are implemented.",
+        "vi": "Chuẩn gốc. MSEM giả định mọi yêu cầu GEM đã được triển khai."
+      }
     },
     {
       "id": "related-e30-5-e30-1",
-      "name": { "en": "SEMI E30.1 (ISEM)", "vi": "SEMI E30.1 (ISEM)" },
-      "desc": { "en": "The sister model for inspection and review tools. It finds and classifies anomalies rather than measuring sites.", "vi": "Mô hình anh em cho thiết bị kiểm tra và xem lại. Nó tìm và phân loại anomaly thay vì đo các điểm." }
+      "name": {
+        "en": "SEMI E30.1 (ISEM)",
+        "vi": "SEMI E30.1 (ISEM)"
+      },
+      "desc": {
+        "en": "The sister model for inspection and review tools. It finds and classifies anomalies rather than measuring sites.",
+        "vi": "Mô hình anh em cho thiết bị kiểm tra và xem lại. Nó tìm và phân loại anomaly thay vì đo các điểm."
+      }
     }
   ]
 }

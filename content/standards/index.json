@@ -44,6 +44,23 @@
       }
     },
     {
+      "id": "e32",
+      "file": "e32.json",
+      "label": {
+        "en": "SEMI E32 · Material Movement (MMM)",
+        "vi": "SEMI E32 · Vận chuyển vật liệu (MMM)"
+      }
+    },
+    {
+      "id": "e32-1",
+      "parent": "e32",
+      "file": "e32-1.json",
+      "label": {
+        "en": "E32.1 · SECS-II for material movement",
+        "vi": "E32.1 · SECS-II cho vận chuyển vật liệu"
+      }
+    },
+    {
       "id": "e37",
       "file": "e37.json",
       "label": {
@@ -118,6 +135,40 @@
       "label": {
         "en": "E90.1 · SECS-II mapping",
         "vi": "E90.1 · Ánh xạ SECS-II"
+      }
+    },
+    {
+      "id": "e94",
+      "file": "e94.json",
+      "label": {
+        "en": "SEMI E94 · Control Job",
+        "vi": "SEMI E94 · Control Job"
+      }
+    },
+    {
+      "id": "e94-1",
+      "parent": "e94",
+      "file": "e94-1.json",
+      "label": {
+        "en": "E94.1 · SECS-II mapping",
+        "vi": "E94.1 · Ánh xạ SECS-II"
+      }
+    },
+    {
+      "id": "e116",
+      "file": "e116.json",
+      "label": {
+        "en": "SEMI E116 · Equipment Performance Tracking",
+        "vi": "SEMI E116 · Theo dõi hiệu năng thiết bị"
+      }
+    },
+    {
+      "id": "e116-1",
+      "parent": "e116",
+      "file": "e116-1.json",
+      "label": {
+        "en": "E116.1 · SECS-II mapping",
+        "vi": "E116.1 · Ánh xạ SECS-II"
       }
     },
     {

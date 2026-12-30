@@ -1,0 +1,1604 @@
+{
+  "_readme": "Nội dung SEMI E94 (Quản lý Control Job). Tóm tắt giải thích để học, diễn đạt bằng lời riêng. Sơ đồ Hình 1 và Hình 2 vẽ lại bằng SVG; bảng lấy theo cấu trúc chuẩn gốc. Đối chiếu bản gốc trước khi triển khai. E94.1 là chuẩn con (parent = e94).",
+  "id": "e94",
+  "code": "SEMI E94",
+  "name": {
+    "en": "Control Job Management",
+    "vi": "Quản lý Control Job"
+  },
+  "revision": "E94-0324 (source file SEMI-E094-00-0324)",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. Check SEMI E94 before implementing.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Hãy kiểm tra SEMI E94 trước khi triển khai."
+  },
+  "tabs": [
+    "overview",
+    "objmodel",
+    "statediag",
+    "ctrlstates",
+    "attributes",
+    "queue",
+    "svcs",
+    "svcparams",
+    "variables",
+    "wellknown",
+    "compliance",
+    "quiz"
+  ],
+  "overview": {
+    "en": "E94 lets the host group work for a carrier into one control job. The host gives the order of process jobs and where material should go, and then receives only the events that matter to the factory.",
+    "vi": "E94 cho phép host gom công việc cho một carrier thành một control job. Host đưa ra thứ tự process job và nơi vật liệu nên đi, rồi chỉ nhận các sự kiện quan trọng với nhà máy."
+  },
+  "analogy": {
+    "en": "A control job is like a work order for a whole cassette: one ticket lists every wafer, the order to process them, and where each one goes when done.",
+    "vi": "Control job giống phiếu công việc cho cả một cassette: một phiếu liệt kê mọi wafer, thứ tự xử lý, và nơi mỗi wafer đi khi xong."
+  },
+  "lessons": [
+    {
+      "id": "e94-purpose",
+      "title": {
+        "en": "1–2. Purpose and scope",
+        "vi": "1–2. Mục đích và phạm vi"
+      },
+      "body": {
+        "en": "<p>E94 describes how equipment offers <b>factory-level services</b> for coordinating its processing. A <b>ControlJob</b> is a unit of work that covers one or more carriers. It groups the process jobs (E40) that will run on those carriers, and it tells the equipment where each finished substrate should go. The host can ask for fewer, more meaningful events, such as a carrier complete, instead of following every step.</p>",
+        "vi": "<p>E94 mô tả cách thiết bị cung cấp <b>dịch vụ mức nhà máy</b> để phối hợp xử lý. <b>ControlJob</b> là một đơn vị công việc cho một hoặc nhiều carrier. Nó gom các process job (E40) sẽ chạy trên các carrier đó, và cho thiết bị biết mỗi substrate đã xong phải đi đâu. Host có thể yêu cầu ít sự kiện hơn nhưng có ý nghĩa hơn, như carrier đã hoàn tất, thay vì theo dõi từng bước.</p>"
+      }
+    },
+    {
+      "id": "e94-limits",
+      "title": {
+        "en": "3. Limitations: where the model applies",
+        "vi": "3. Giới hạn: mô hình áp dụng ở đâu"
+      },
+      "body": {
+        "en": "<p>The model is <b>protocol independent</b>, so it defines services and behavior but not the wire format. You need an ancillary standard (E94.1 for SECS-II) to build a full implementation. It is not meant for non-production equipment such as material transport or environmental controllers. It also assumes the atomic unit of material is the same on input and output, so it does not fit slicing or assembly equipment, or steppers that do not handle carriers.</p>",
+        "vi": "<p>Mô hình là <b>độc lập giao thức</b>, nên nó định nghĩa dịch vụ và hành vi nhưng không định nghĩa định dạng truyền. Muốn triển khai đầy đủ cần một chuẩn đi kèm (E94.1 cho SECS-II). Chuẩn không dành cho thiết bị phi sản xuất như hệ vận chuyển vật liệu hay bộ điều khiển môi trường. Nó cũng giả định đơn vị vật liệu nhỏ nhất giống nhau ở đầu vào và đầu ra, nên không hợp với thiết bị cắt hoặc lắp ráp, hay máy stepper không xử lý carrier.</p>"
+      }
+    },
+    {
+      "id": "e94-terms",
+      "title": {
+        "en": "5. Key terms",
+        "vi": "5. Thuật ngữ chính"
+      },
+      "body": {
+        "en": "<ul><li><b>Control job</b>: a unit of work for one or more carriers, made of process jobs.</li><li><b>De-queue</b>: removing an item from the queue; it says nothing about the item's status afterwards.</li><li><b>Set-up</b>: a description of the equipment's current process capability.</li><li><b>Slot Integrity Mode</b>: each substrate returns to its source carrier and source slot.</li><li><b>Material Redirection Mode</b>: substrates may go to a different slot from the source.</li><li><b>Substrate port</b>: the carrier location where the equipment accesses substrates.</li></ul>",
+        "vi": "<ul><li><b>Control job</b>: một đơn vị công việc cho một hoặc nhiều carrier, gồm các process job.</li><li><b>De-queue</b>: đưa một mục ra khỏi hàng đợi; không nói gì về trạng thái của mục đó sau đó.</li><li><b>Set-up</b>: mô tả năng lực xử lý hiện tại của thiết bị.</li><li><b>Slot Integrity Mode</b>: mỗi substrate trả về đúng carrier và slot nguồn.</li><li><b>Material Redirection Mode</b>: substrate có thể đi tới slot khác với slot nguồn.</li><li><b>Substrate port</b>: vị trí carrier mà thiết bị truy cập substrate.</li></ul>"
+      }
+    },
+    {
+      "id": "e94-model",
+      "title": {
+        "en": "6–8. Conventions and the object model",
+        "vi": "6–8. Quy ước và mô hình đối tượng"
+      },
+      "body": {
+        "en": "<p>E94 uses the Harel state chart style. A filled black dot marks creation, and a circle with a black dot inside marks extinction. Each state model has a diagram, state definitions and a transition table. The <b>ControlJob</b> is linked to <b>ProcessJobs</b> (1..* per control job), the <b>Equipment</b> manages both, and each process job specifies material, which is a carrier or a substrate. Only the ControlJob interface is standardized, so the equipment need not build a control job object as long as it exposes the same services and behavior. The attributes (Table 1) are read and written with the E39 object services.</p>",
+        "vi": "<p>E94 dùng kiểu biểu đồ trạng thái Harel. Chấm đen đặc đánh dấu lúc tạo, và vòng tròn có chấm đen bên trong đánh dấu lúc hủy. Mỗi mô hình trạng thái có sơ đồ, định nghĩa trạng thái và bảng chuyển. <b>ControlJob</b> liên kết với <b>ProcessJob</b> (1..* cho mỗi control job), <b>Equipment</b> quản lý cả hai, và mỗi process job chỉ định vật liệu là carrier hoặc substrate. Chỉ giao diện ControlJob được chuẩn hóa, nên thiết bị không bắt buộc có đối tượng control job, miễn là nó cung cấp đúng dịch vụ và hành vi. Các thuộc tính (Bảng 1) được đọc và ghi bằng dịch vụ đối tượng E39.</p>"
+      }
+    },
+    {
+      "id": "e94-attrs",
+      "title": {
+        "en": "8.4. Attributes you need to know",
+        "vi": "8.4. Các thuộc tính cần biết"
+      },
+      "body": {
+        "en": "<ul><li><b>ProcessingCtrlSpec</b> lists each process job with its control rule and output rule, and it is required.</li><li><b>CarrierInputSpec</b> lists the carriers used; an empty list is allowed.</li><li><b>StartMethod</b>: TRUE means automatic start, FALSE means the operator or host must send a start command.</li><li><b>ProcessOrderMgmt</b> is LIST (follow the order given), ARRIVAL (start as material arrives), or OPTIMIZE (equipment decides).</li><li><b>PRJobStatusList</b> shows how each process job finished, which the host uses after a stop or abort.</li></ul>",
+        "vi": "<ul><li><b>ProcessingCtrlSpec</b> liệt kê từng process job cùng control rule và output rule, và bắt buộc có.</li><li><b>CarrierInputSpec</b> liệt kê các carrier dùng; cho phép danh sách rỗng.</li><li><b>StartMethod</b>: TRUE là tự động bắt đầu, FALSE là phải có lệnh start từ operator hoặc host.</li><li><b>ProcessOrderMgmt</b> là LIST (theo đúng thứ tự cho trước), ARRIVAL (bắt đầu khi vật liệu đến), hoặc OPTIMIZE (thiết bị tự quyết).</li><li><b>PRJobStatusList</b> cho biết mỗi process job kết thúc ra sao, host dùng sau khi stop hoặc abort.</li></ul>"
+      }
+    },
+    {
+      "id": "e94-material",
+      "title": {
+        "en": "8.4.5. MtrlOutSpec: where material goes after processing",
+        "vi": "8.4.5. MtrlOutSpec: vật liệu đi đâu sau xử lý"
+      },
+      "body": {
+        "en": "<p>MtrlOutSpec maps source locations to destination locations and decides the mode. <b>Slot Integrity Mode</b> is mandatory: if MtrlOutSpec is empty, each substrate returns to its source slot. <b>Material Redirection Mode</b> is optional: a non-empty MtrlOutSpec sends material to the mapped destination, and the equipment raises a <i>SubstrateDestinationNotAccessible</i> alarm if the destination is blocked. Some equipment accepts an incomplete MtrlOutSpec, where the destinations are filled in later. If the destination is still unknown at the end, the equipment raises <i>SubstrateDestinationUnknown</i>.</p>",
+        "vi": "<p>MtrlOutSpec ánh xạ vị trí nguồn sang vị trí đích và quyết định chế độ. <b>Slot Integrity Mode</b> là bắt buộc: nếu MtrlOutSpec rỗng, mỗi substrate trả về đúng slot nguồn. <b>Material Redirection Mode</b> là tùy chọn: MtrlOutSpec không rỗng sẽ gửi vật liệu tới đích đã ánh xạ, và thiết bị phát cảnh báo <i>SubstrateDestinationNotAccessible</i> nếu đích bị chặn. Một số thiết bị chấp nhận MtrlOutSpec chưa đầy đủ, đích được điền sau. Nếu đến cuối vẫn chưa biết đích, thiết bị phát <i>SubstrateDestinationUnknown</i>.</p>"
+      }
+    },
+    {
+      "id": "e94-outrule",
+      "title": {
+        "en": "8.4.6–8.4.8. OutputRule, PauseEvent and ProcessOrderMgmt",
+        "vi": "8.4.6–8.4.8. OutputRule, PauseEvent và ProcessOrderMgmt"
+      },
+      "body": {
+        "en": "<p><b>OutputRule</b> works only on equipment that can judge the result of processing. It is a list of material status names with measurement thresholds, such as Good or Reject, and the equipment uses the status to pick the destination. <b>PauseEvent</b> is a list of equipment events that make the control job pause, so the host can check results before the rest of the material is processed. The three <b>ProcessOrderMgmt</b> values were described in the attributes lesson above.</p>",
+        "vi": "<p><b>OutputRule</b> chỉ dùng được với thiết bị có khả năng đánh giá kết quả xử lý. Nó là danh sách tên trạng thái vật liệu kèm ngưỡng đo, như Good hoặc Reject, và thiết bị dùng trạng thái đó để chọn đích. <b>PauseEvent</b> là danh sách sự kiện thiết bị làm control job tạm dừng, để host kiểm tra kết quả trước khi xử lý phần còn lại. Ba giá trị <b>ProcessOrderMgmt</b> đã nói ở bài thuộc tính phía trên.</p>"
+      }
+    },
+    {
+      "id": "e94-states",
+      "title": {
+        "en": "9. State model: the six states",
+        "vi": "9. Mô hình trạng thái: sáu trạng thái"
+      },
+      "body": {
+        "en": "<p>A control job moves through six states. <b>QUEUED</b> is where it waits after creation or de-selection, placed at the tail of the queue. <b>SELECTED</b> reserves the processing resource and freezes the recipe, so it can still be changed, but no process job starts yet. <b>WAITING FOR START</b> is used only when StartMethod is UserStart. <b>EXECUTING</b> starts process jobs in order as resources and material become ready. <b>PAUSED</b> stops new process jobs without touching ones already running. <b>COMPLETED</b> is reached when all process jobs are done, stopped or aborted.</p>",
+        "vi": "<p>Một control job đi qua sáu trạng thái. <b>QUEUED</b> là nơi nó chờ sau khi được tạo hoặc bị de-select, xếp ở cuối hàng đợi. <b>SELECTED</b> giữ tài nguyên xử lý và khóa công thức, nên vẫn chỉnh được, nhưng chưa có process job nào bắt đầu. <b>WAITING FOR START</b> chỉ dùng khi StartMethod là UserStart. <b>EXECUTING</b> bắt đầu các process job theo thứ tự khi tài nguyên và vật liệu sẵn sàng. <b>PAUSED</b> ngừng khởi tạo process job mới, không đụng tới các job đang chạy. <b>COMPLETED</b> đạt được khi mọi process job đã xong, dừng hoặc bị abort.</p>"
+      }
+    },
+    {
+      "id": "e94-transitions",
+      "title": {
+        "en": "9. Transitions: how the states connect",
+        "vi": "9. Chuyển trạng thái: các trạng thái nối với nhau thế nào"
+      },
+      "body": {
+        "en": "<p>The diagram has 13 numbered transitions. Transitions 1 and 13 are the entry and exit points. Transition 3 takes the head job from the queue into SELECTED when the processing resource is free. From SELECTED, transition 5 goes to EXECUTING when material is ready and the start is automatic, and transition 6 goes to WAITING FOR START when the start is manual. The small circle marked C is a junction: both 5 and 6 leave from it. Transitions 8 and 9 are the pause and resume pair. Transitions 10, 11 and 12 all lead to COMPLETED, with 11 and 12 coming from the ACTIVE group when a stop or abort is applied to the control job itself.</p>",
+        "vi": "<p>Sơ đồ có 13 chuyển trạng thái được đánh số. Chuyển 1 và 13 là điểm vào và điểm ra. Chuyển 3 đưa job đầu hàng đợi vào SELECTED khi tài nguyên xử lý rảnh. Từ SELECTED, chuyển 5 đi tới EXECUTING khi vật liệu sẵn sàng và khởi động tự động, còn chuyển 6 đi tới WAITING FOR START khi khởi động thủ công. Vòng tròn nhỏ ghi C là điểm nối: cả 5 và 6 đều xuất phát từ đó. Chuyển 8 và 9 là cặp tạm dừng và tiếp tục. Chuyển 10, 11 và 12 đều tới COMPLETED; 11 và 12 đến từ nhóm ACTIVE khi chính control job bị stop hoặc abort.</p>"
+      }
+    },
+    {
+      "id": "e94-queue",
+      "title": {
+        "en": "10. Queue model",
+        "vi": "10. Mô hình hàng đợi"
+      },
+      "body": {
+        "en": "<p>Control jobs usually run first-in, first-out. Only one queue operation may run at a time, so the queue is locked while it works. <b>CJHOQ</b> moves a chosen job to the head and pushes the jobs in front of it back one place. If a job at the head and a selected job both wait for material, the host can use CJHOQ to bring another job forward, then de-select the stuck one to break the deadlock. <b>QueueAvailableSpace</b> counts free places, and <b>QueuedCJobs</b> lists jobs from the head.</p>",
+        "vi": "<p>Control job thường chạy theo FIFO (vào trước ra trước). Chỉ một thao tác hàng đợi được chạy cùng lúc, nên hàng đợi bị khóa khi đang làm việc. <b>CJHOQ</b> đưa một job đã chọn lên đầu, và đẩy các job đứng trước lùi lại một vị trí. Nếu job đầu hàng và job đã SELECTED đều chờ vật liệu, host dùng CJHOQ để đưa job khác lên, rồi de-select job bị kẹt để gỡ deadlock. <b>QueueAvailableSpace</b> đếm số chỗ trống, còn <b>QueuedCJobs</b> liệt kê job từ đầu hàng đợi.</p>"
+      }
+    },
+    {
+      "id": "e94-carriers",
+      "title": {
+        "en": "11. Carrier properties",
+        "vi": "11. Thuộc tính carrier"
+      },
+      "body": {
+        "en": "<p>The equipment tracks each carrier through three stages: <b>not accessed</b>, then <b>in access</b> when unloading starts, then <b>completed</b> when no job still needs it. The carrier must not be removed while it is in access. Events such as CarrierComplete or CarrierStopped are sent at each change, so the host knows when the carrier may leave. With Material Redirection Mode, the carrier can be completed while the control job is still running, once nothing is waiting to move into or out of it.</p>",
+        "vi": "<p>Thiết bị theo dõi từng carrier qua ba giai đoạn: <b>not accessed</b> (chưa truy cập), rồi <b>in access</b> (đang truy cập) khi bắt đầu dỡ, rồi <b>completed</b> (hoàn tất) khi không job nào còn cần. Không được lấy carrier ra khi nó đang in access. Các sự kiện như CarrierComplete hoặc CarrierStopped được gửi mỗi lần đổi giai đoạn, để host biết khi nào carrier được lấy ra. Với Material Redirection Mode, carrier có thể hoàn tất khi control job vẫn chạy, miễn là không còn vật liệu chờ chuyển vào hoặc ra.</p>"
+      }
+    },
+    {
+      "id": "e94-services",
+      "title": {
+        "en": "12. Services: what the host can ask",
+        "vi": "12. Dịch vụ: host có thể yêu cầu gì"
+      },
+      "body": {
+        "en": "<p>There are eight services, all of type Request and Response. <b>CJStart</b> starts a job waiting for a user start. <b>CJPause</b> and <b>CJResume</b> pause and resume new process jobs. <b>CJCancel</b> removes a queued job. <b>CJDeselect</b> moves a selected job back to the queue. <b>CJStop</b> stops the job without risk to material, and <b>CJAbort</b> stops it when the equipment may be faulty and material is at risk. CJStop and CJAbort carry an <i>Action</i> parameter, SAVEJOBS or REMOVEJOBS, which decides whether the queued process jobs are kept. <b>CJHOQ</b> sets the next job to run.</p>",
+        "vi": "<p>Có tám dịch vụ, đều là kiểu Request và Response. <b>CJStart</b> bắt đầu job đang chờ khởi động thủ công. <b>CJPause</b> và <b>CJResume</b> tạm dừng và tiếp tục khởi tạo process job mới. <b>CJCancel</b> gỡ một job đang xếp hàng. <b>CJDeselect</b> đưa job đã SELECTED về hàng đợi. <b>CJStop</b> dừng job mà không gây rủi ro cho vật liệu, còn <b>CJAbort</b> dừng khi thiết bị có thể lỗi và vật liệu đang gặp rủi ro. CJStop và CJAbort có tham số <i>Action</i>, là SAVEJOBS hoặc REMOVEJOBS, quyết định có giữ các process job đang xếp hàng hay không. <b>CJHOQ</b> đặt job sẽ chạy tiếp theo.</p>"
+      }
+    },
+    {
+      "id": "e94-additional",
+      "title": {
+        "en": "13–14. Variables and additional requirements",
+        "vi": "13–14. Biến và yêu cầu bổ sung"
+      },
+      "body": {
+        "en": "<p>Every ControlJob attribute must be available as a variable in event reports, with the same data type. After a transition the variables show the current state; at extinction they show the final values. Serial execution is the baseline: the next control job starts as soon as possible after the last process job of the previous one has started processing. Some equipment can run control jobs in parallel, but the supplier must document it. A control job can be changed with SetAttr only when it is not EXECUTING or COMPLETED, and MtrlOutSpec has its own rules. <b>SetUpName</b> records the equipment's set-up and becomes 'unknown' after off-line processing or changes to equipment constants.</p>",
+        "vi": "<p>Mọi thuộc tính ControlJob phải có một biến tương ứng để đưa vào báo cáo sự kiện, cùng kiểu dữ liệu. Sau một chuyển trạng thái, các biến cho biết trạng thái hiện tại; khi bị hủy, chúng cho biết giá trị cuối cùng. Thực thi tuần tự là mặc định: control job kế tiếp bắt đầu càng sớm càng tốt sau khi process job cuối của job trước đã bắt đầu xử lý. Một số thiết bị chạy song song được, nhưng nhà cung cấp phải ghi rõ. Control job chỉ được sửa bằng SetAttr khi không ở EXECUTING hoặc COMPLETED, và MtrlOutSpec có quy tắc riêng. <b>SetUpName</b> ghi lại set-up của thiết bị và chuyển thành 'unknown' sau khi chạy ngoài tầm host hoặc khi đổi hằng số thiết bị.</p>"
+      }
+    },
+    {
+      "id": "e94-compliance",
+      "title": {
+        "en": "15–17. Well-known names, compliance and related standards",
+        "vi": "15–17. Tên chuẩn, tuân thủ và chuẩn liên quan"
+      },
+      "body": {
+        "en": "<p>Well-known names are standard names for variables and collection events, such as <i>E94:ControlJob:005:Selected-Executing</i> for transition 5. They are case-sensitive, and a vendor may publish its own name mapping in an E172 SEDD file. Compliance requires all the services in section 12, with all mandatory parameters. Section 16 gives a checklist of nine areas, plus optional Material Redirection Mode and incomplete MtrlOutSpecs. E94.1 is the subordinate SECS-II standard.</p>",
+        "vi": "<p>Tên chuẩn là tên cố định cho biến và sự kiện thu thập, ví dụ <i>E94:ControlJob:005:Selected-Executing</i> cho chuyển 5. Tên phân biệt chữ hoa thường, và nhà cung cấp có thể công bố bảng ánh xạ tên trong file E172 SEDD. Tuân thủ đòi hỏi đủ các dịch vụ ở mục 12 cùng mọi tham số bắt buộc. Mục 16 có danh sách kiểm tra gồm chín hạng mục, cộng với Material Redirection Mode và MtrlOutSpec chưa đầy đủ là tùy chọn. E94.1 là chuẩn SECS-II đi kèm.</p>"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "tab": "attributes",
+      "title": {
+        "en": "ControlJob attributes (Table 1, summary)",
+        "vi": "Thuộc tính ControlJob (Bảng 1, tóm tắt)"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        },
+        {
+          "en": "Requirement and form",
+          "vi": "Yêu cầu và dạng"
+        }
+      ],
+      "rows": [
+        [
+          "ObjID",
+          {
+            "en": "Host-defined identifier",
+            "vi": "Mã do host đặt"
+          },
+          {
+            "en": "Required, read-only, text",
+            "vi": "Bắt buộc, chỉ đọc, văn bản"
+          }
+        ],
+        [
+          "ObjType",
+          {
+            "en": "Object type, always 'ControlJob'",
+            "vi": "Loại đối tượng, luôn là 'ControlJob'"
+          },
+          {
+            "en": "Required, read-only, text",
+            "vi": "Bắt buộc, chỉ đọc, văn bản"
+          }
+        ],
+        [
+          "CurrentPRJob",
+          {
+            "en": "Process jobs in the active state (Executing, Stopping, Aborting, Pause)",
+            "vi": "Process job đang ở trạng thái active (Executing, Stopping, Aborting, Pause)"
+          },
+          {
+            "en": "Required, read-only, list of PRJobID",
+            "vi": "Bắt buộc, chỉ đọc, danh sách PRJobID"
+          }
+        ],
+        [
+          "DataCollectionPlan",
+          {
+            "en": "Label for data collection used during the job",
+            "vi": "Nhãn kế hoạch thu thập dữ liệu dùng trong job"
+          },
+          {
+            "en": "Optional, read-write, text",
+            "vi": "Tùy chọn, đọc-ghi, văn bản"
+          }
+        ],
+        [
+          "CarrierInputSpec",
+          {
+            "en": "Carriers used by the control job; may be empty",
+            "vi": "Carrier dùng bởi control job; có thể rỗng"
+          },
+          {
+            "en": "Required, read-write, list of CarrierID",
+            "vi": "Bắt buộc, đọc-ghi, danh sách CarrierID"
+          }
+        ],
+        [
+          "MtrlOutSpec",
+          {
+            "en": "Maps source to destination; must be empty in Slot Integrity Mode",
+            "vi": "Ánh xạ nguồn sang đích; phải rỗng ở Slot Integrity Mode"
+          },
+          {
+            "en": "Required, read-write, list of SourceMap and DestinationMap",
+            "vi": "Bắt buộc, đọc-ghi, danh sách SourceMap và DestinationMap"
+          }
+        ],
+        [
+          "MtrlOutByStatus",
+          {
+            "en": "Destinations by material status",
+            "vi": "Đích theo trạng thái vật liệu"
+          },
+          {
+            "en": "Optional, read-write, list",
+            "vi": "Tùy chọn, đọc-ghi, danh sách"
+          }
+        ],
+        [
+          "PauseEvent",
+          {
+            "en": "Events that make the control job pause",
+            "vi": "Sự kiện làm control job tạm dừng"
+          },
+          {
+            "en": "Optional, read-write, list of EventID",
+            "vi": "Tùy chọn, đọc-ghi, danh sách EventID"
+          }
+        ],
+        [
+          "PRJobStatusList",
+          {
+            "en": "Each process job and its state",
+            "vi": "Từng process job và trạng thái"
+          },
+          {
+            "en": "Required, read-only, list",
+            "vi": "Bắt buộc, chỉ đọc, danh sách"
+          }
+        ],
+        [
+          "ProcessingCtrlSpec",
+          {
+            "en": "Process jobs and rules to run inside this control job",
+            "vi": "Process job và quy tắc chạy trong control job này"
+          },
+          {
+            "en": "Required, read-write, list",
+            "vi": "Bắt buộc, đọc-ghi, danh sách"
+          }
+        ],
+        [
+          "ProcessOrderMgmt",
+          {
+            "en": "Order for starting process jobs (LIST, ARRIVAL, OPTIMIZE)",
+            "vi": "Thứ tự bắt đầu process job (LIST, ARRIVAL, OPTIMIZE)"
+          },
+          {
+            "en": "Required, read-write, enumeration",
+            "vi": "Bắt buộc, đọc-ghi, liệt kê"
+          }
+        ],
+        [
+          "StartMethod",
+          {
+            "en": "TRUE = Auto, FALSE = UserStart",
+            "vi": "TRUE = Auto, FALSE = UserStart"
+          },
+          {
+            "en": "Required, read-only, boolean",
+            "vi": "Bắt buộc, chỉ đọc, boolean"
+          }
+        ],
+        [
+          "State",
+          {
+            "en": "Current state of the control job",
+            "vi": "Trạng thái hiện tại của control job"
+          },
+          {
+            "en": "Required, read-only, enumeration",
+            "vi": "Bắt buộc, chỉ đọc, liệt kê"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "attributes",
+      "title": {
+        "en": "Attribute data definitions (Table 2, summary)",
+        "vi": "Định nghĩa dữ liệu thuộc tính (Bảng 2, tóm tắt)"
+      },
+      "head": [
+        {
+          "en": "Data item",
+          "vi": "Dữ liệu"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        }
+      ],
+      "rows": [
+        [
+          "CarrierID",
+          {
+            "en": "Carrier that is the source or destination of substrates",
+            "vi": "Carrier là nguồn hoặc đích của substrate"
+          }
+        ],
+        [
+          "Destination",
+          {
+            "en": "Substrate location where material can be placed",
+            "vi": "Vị trí substrate có thể đặt vật liệu"
+          }
+        ],
+        [
+          "DestinationMap",
+          {
+            "en": "Carrier and slot positions for finished material; empty list means follow source order",
+            "vi": "Vị trí carrier và slot cho vật liệu hoàn tất; danh sách rỗng nghĩa là theo thứ tự nguồn"
+          }
+        ],
+        [
+          "SourceMap",
+          {
+            "en": "Locations material is taken from; empty list means ascending order",
+            "vi": "Vị trí lấy vật liệu; danh sách rỗng nghĩa là thứ tự tăng dần"
+          }
+        ],
+        [
+          "SubstrateLocation",
+          {
+            "en": "Slot position at a source or destination (slot number for a wafer carrier)",
+            "vi": "Vị trí slot ở nguồn hoặc đích (số slot với wafer carrier)"
+          }
+        ],
+        [
+          "MaterialStatus",
+          {
+            "en": "Status given to finished material; equipment dependent",
+            "vi": "Trạng thái gán cho vật liệu hoàn tất; phụ thuộc thiết bị"
+          }
+        ],
+        [
+          "OutputRule",
+          {
+            "en": "List of status and threshold pairs used by MtrlOutByStatus",
+            "vi": "Danh sách cặp trạng thái và ngưỡng dùng cho MtrlOutByStatus"
+          }
+        ],
+        [
+          "ControlRule",
+          {
+            "en": "Extra control function; equipment dependent and optional",
+            "vi": "Chức năng điều khiển thêm; phụ thuộc thiết bị, tùy chọn"
+          }
+        ],
+        [
+          "PRJobID",
+          {
+            "en": "Process job identifier, same name as when the process job was created",
+            "vi": "Mã process job, cùng tên khi tạo process job"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "svcs",
+      "title": {
+        "en": "Service definitions (Table 4)",
+        "vi": "Định nghĩa dịch vụ (Bảng 4)"
+      },
+      "head": [
+        {
+          "en": "Service",
+          "vi": "Dịch vụ"
+        },
+        {
+          "en": "Type",
+          "vi": "Kiểu"
+        },
+        {
+          "en": "Purpose",
+          "vi": "Mục đích"
+        }
+      ],
+      "rows": [
+        [
+          "CJStart",
+          "R",
+          {
+            "en": "Start a control job waiting for a user start",
+            "vi": "Bắt đầu control job đang chờ khởi động thủ công"
+          }
+        ],
+        [
+          "CJPause",
+          "R",
+          {
+            "en": "Ask the control job to stop starting new process jobs",
+            "vi": "Yêu cầu control job ngừng khởi tạo process job mới"
+          }
+        ],
+        [
+          "CJResume",
+          "R",
+          {
+            "en": "Ask a paused control job to return to EXECUTING",
+            "vi": "Yêu cầu control job đang tạm dừng quay lại EXECUTING"
+          }
+        ],
+        [
+          "CJCancel",
+          "R",
+          {
+            "en": "Remove a control job from the queue",
+            "vi": "Gỡ control job khỏi hàng đợi"
+          }
+        ],
+        [
+          "CJDeselect",
+          "R",
+          {
+            "en": "Make a selected job no longer the next to run",
+            "vi": "Làm job đã chọn không còn là job chạy tiếp theo"
+          }
+        ],
+        [
+          "CJStop",
+          "R",
+          {
+            "en": "Stop without risk to material",
+            "vi": "Dừng mà không gây rủi ro cho vật liệu"
+          }
+        ],
+        [
+          "CJAbort",
+          "R",
+          {
+            "en": "Stop when the equipment may be faulty; material at risk",
+            "vi": "Dừng khi thiết bị có thể lỗi; vật liệu có rủi ro"
+          }
+        ],
+        [
+          "CJHOQ",
+          "R",
+          {
+            "en": "Set a job as the next one to be selected",
+            "vi": "Đặt job là job sẽ được chọn tiếp theo"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "svcparams",
+      "title": {
+        "en": "Service parameters per message (Tables 5, 7–14)",
+        "vi": "Tham số dịch vụ theo message (Bảng 5, 7–14)"
+      },
+      "head": [
+        {
+          "en": "Service",
+          "vi": "Dịch vụ"
+        },
+        {
+          "en": "Request parameters",
+          "vi": "Tham số yêu cầu"
+        },
+        {
+          "en": "Response parameters",
+          "vi": "Tham số phản hồi"
+        }
+      ],
+      "rows": [
+        [
+          "CJStart",
+          {
+            "en": "CtrlJobID",
+            "vi": "CtrlJobID"
+          },
+          {
+            "en": "Status (success or failure)",
+            "vi": "Status (thành công hoặc lỗi)"
+          }
+        ],
+        [
+          "CJPause",
+          {
+            "en": "CtrlJobID",
+            "vi": "CtrlJobID"
+          },
+          {
+            "en": "Status",
+            "vi": "Status"
+          }
+        ],
+        [
+          "CJResume",
+          {
+            "en": "CtrlJobID",
+            "vi": "CtrlJobID"
+          },
+          {
+            "en": "Status",
+            "vi": "Status"
+          }
+        ],
+        [
+          "CJCancel",
+          {
+            "en": "CtrlJobID, Action",
+            "vi": "CtrlJobID, Action"
+          },
+          {
+            "en": "Status",
+            "vi": "Status"
+          }
+        ],
+        [
+          "CJDeselect",
+          {
+            "en": "CtrlJobID",
+            "vi": "CtrlJobID"
+          },
+          {
+            "en": "Status",
+            "vi": "Status"
+          }
+        ],
+        [
+          "CJStop",
+          {
+            "en": "CtrlJobID, Action",
+            "vi": "CtrlJobID, Action"
+          },
+          {
+            "en": "Status",
+            "vi": "Status"
+          }
+        ],
+        [
+          "CJAbort",
+          {
+            "en": "CtrlJobID, Action",
+            "vi": "CtrlJobID, Action"
+          },
+          {
+            "en": "Status",
+            "vi": "Status"
+          }
+        ],
+        [
+          "CJHOQ",
+          {
+            "en": "CtrlJobID",
+            "vi": "CtrlJobID"
+          },
+          {
+            "en": "Status",
+            "vi": "Status"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "svcparams",
+      "title": {
+        "en": "Parameter meanings (Table 5)",
+        "vi": "Ý nghĩa tham số (Bảng 5)"
+      },
+      "head": [
+        {
+          "en": "Parameter",
+          "vi": "Tham số"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        }
+      ],
+      "rows": [
+        [
+          "ACKcode",
+          {
+            "en": "Result of the service call: SUCCESS or FAILURE",
+            "vi": "Kết quả lời gọi: SUCCESS hoặc FAILURE"
+          }
+        ],
+        [
+          "Action",
+          {
+            "en": "SAVEJOBS keeps process jobs; REMOVEJOBS destroys them. Affects only jobs in QUEUED/POOLED.",
+            "vi": "SAVEJOBS giữ process job; REMOVEJOBS hủy chúng. Chỉ tác động job ở QUEUED/POOLED."
+          }
+        ],
+        [
+          "CtrlJobID",
+          {
+            "en": "ObjID of the control job",
+            "vi": "ObjID của control job"
+          }
+        ],
+        [
+          "ErrorCode",
+          {
+            "en": "Specific error: unknown object, bad or missing parameters, or command not valid for the current state (plus Busy for CJDeselect)",
+            "vi": "Lỗi cụ thể: đối tượng lạ, tham số sai hoặc thiếu, hoặc lệnh không hợp lệ ở trạng thái hiện tại (và Busy cho CJDeselect)"
+          }
+        ],
+        [
+          "ErrorText",
+          {
+            "en": "Description of the error",
+            "vi": "Mô tả lỗi"
+          }
+        ],
+        [
+          "Status",
+          {
+            "en": "ACKcode and ErrorInfo; ErrorInfo may be empty on success",
+            "vi": "ACKcode và ErrorInfo; ErrorInfo có thể rỗng khi thành công"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "svcparams",
+      "title": {
+        "en": "SetAttr arguments for Create (Table 6)",
+        "vi": "Tham số SetAttr khi Create (Bảng 6)"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "Use in Create",
+          "vi": "Dùng khi Create"
+        }
+      ],
+      "rows": [
+        [
+          "ObjID",
+          "M"
+        ],
+        [
+          "ObjType",
+          {
+            "en": "R (not allowed)",
+            "vi": "R (không được dùng)"
+          }
+        ],
+        [
+          "CurrentPRJob",
+          "R"
+        ],
+        [
+          "DataCollectionPlan",
+          "O"
+        ],
+        [
+          "CarrierInputSpec",
+          "M"
+        ],
+        [
+          "MtrlOutSpec",
+          "M"
+        ],
+        [
+          "MtrlOutByStatus",
+          "O"
+        ],
+        [
+          "PauseEvent",
+          "O"
+        ],
+        [
+          "ProcessingCtrlSpec",
+          "M"
+        ],
+        [
+          "ProcessOrderMgmt",
+          "M"
+        ],
+        [
+          "StartMethod",
+          "M"
+        ],
+        [
+          "State",
+          "R"
+        ],
+        [
+          "PRJobStatusList",
+          "R"
+        ]
+      ]
+    },
+    {
+      "tab": "variables",
+      "title": {
+        "en": "Variable data (Table 15)",
+        "vi": "Dữ liệu biến (Bảng 15)"
+      },
+      "head": [
+        {
+          "en": "Variable",
+          "vi": "Biến"
+        },
+        {
+          "en": "Type",
+          "vi": "Kiểu"
+        },
+        {
+          "en": "Access",
+          "vi": "Truy cập"
+        },
+        {
+          "en": "Meaning",
+          "vi": "Ý nghĩa"
+        }
+      ],
+      "rows": [
+        [
+          "CtrlJobID",
+          {
+            "en": "Text",
+            "vi": "Văn bản"
+          },
+          "RO",
+          {
+            "en": "Control job identifier for event reports",
+            "vi": "Mã control job cho báo cáo sự kiện"
+          }
+        ],
+        [
+          "QueuedCJobs",
+          {
+            "en": "List of text",
+            "vi": "Danh sách văn bản"
+          },
+          "RO",
+          {
+            "en": "Queued jobs, head first",
+            "vi": "Các job trong hàng, đầu hàng trước"
+          }
+        ],
+        [
+          "QueueAvailableSpace",
+          {
+            "en": "Number",
+            "vi": "Số"
+          },
+          "RO",
+          {
+            "en": "Free places in the queue; zero means full",
+            "vi": "Số chỗ trống; bằng 0 nghĩa là đầy"
+          }
+        ],
+        [
+          "SetUpName",
+          {
+            "en": "Text",
+            "vi": "Văn bản"
+          },
+          "RW",
+          {
+            "en": "Equipment set-up; 'unknown' when run off-line or constants change",
+            "vi": "Set-up thiết bị; 'unknown' khi chạy ngoài tầm host hoặc đổi hằng số"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "queue",
+      "title": {
+        "en": "Queue operations (summary of section 10)",
+        "vi": "Thao tác hàng đợi (tóm tắt mục 10)"
+      },
+      "head": [
+        {
+          "en": "Operation",
+          "vi": "Thao tác"
+        },
+        {
+          "en": "Effect on the queue",
+          "vi": "Tác động lên hàng đợi"
+        }
+      ],
+      "rows": [
+        [
+          "Create",
+          {
+            "en": "Adds at the tail; rejected if full",
+            "vi": "Thêm vào cuối; từ chối nếu đầy"
+          }
+        ],
+        [
+          "Cancel / Abort / Stop (queued)",
+          {
+            "en": "Removes the job; jobs behind move forward",
+            "vi": "Gỡ job; job phía sau dịch lên"
+          }
+        ],
+        [
+          "Select",
+          {
+            "en": "Moves head job to SELECTED and frees a place",
+            "vi": "Đưa job đầu hàng sang SELECTED và giải phóng một chỗ"
+          }
+        ],
+        [
+          "De-select",
+          {
+            "en": "Swaps the selected job with the head; rejected if the head cannot be selected",
+            "vi": "Đổi job đã chọn với job đầu hàng; bị từ chối nếu job đầu không chọn được"
+          }
+        ],
+        [
+          "CJHOQ",
+          {
+            "en": "Moves the chosen job to the head; others move back; queue locked meanwhile",
+            "vi": "Đưa job được chọn lên đầu; các job khác lùi lại; hàng bị khóa trong lúc đó"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "wellknown",
+      "title": {
+        "en": "Well-known names for transitions (Table 17)",
+        "vi": "Tên chuẩn cho chuyển trạng thái (Bảng 17)"
+      },
+      "head": [
+        {
+          "en": "Transition",
+          "vi": "Chuyển"
+        },
+        {
+          "en": "Well-known name",
+          "vi": "Tên chuẩn"
+        }
+      ],
+      "rows": [
+        [
+          "1 NoState → Queued",
+          "E94:ControlJob:001:NoState-Queued"
+        ],
+        [
+          "2 Queued → NoState",
+          "E94:ControlJob:002:Queued-NoState"
+        ],
+        [
+          "3 Queued → Selected",
+          "E94:ControlJob:003:Queued-Selected"
+        ],
+        [
+          "4 Selected → Queued",
+          "E94:ControlJob:004:Selected-Queued"
+        ],
+        [
+          "5 Selected → Executing",
+          "E94:ControlJob:005:Selected-Executing"
+        ],
+        [
+          "6 Selected → WaitingForStart",
+          "E94:ControlJob:006:Selected-WaitingForStart"
+        ],
+        [
+          "7 WaitingForStart → Executing",
+          "E94:ControlJob:007:WaitingForStart-Executing"
+        ],
+        [
+          "8 Executing → Paused",
+          "E94:ControlJob:008:Executing-Paused"
+        ],
+        [
+          "9 Paused → Executing",
+          "E94:ControlJob:009:Paused-Executing"
+        ],
+        [
+          "10 Executing → Completed",
+          "E94:ControlJob:010:Executing-Completed"
+        ],
+        [
+          "11 Active → Completed",
+          "E94:ControlJob:011:Active-Completed"
+        ],
+        [
+          "12 Active → Completed",
+          "E94:ControlJob:012:Active-Completed"
+        ],
+        [
+          "13 Completed → NoState",
+          "E94:ControlJob:013:Completed-NoState"
+        ]
+      ]
+    },
+    {
+      "tab": "wellknown",
+      "title": {
+        "en": "Well-known names for alarms (Table 18)",
+        "vi": "Tên chuẩn cho cảnh báo (Bảng 18)"
+      },
+      "head": [
+        {
+          "en": "Alarm",
+          "vi": "Cảnh báo"
+        },
+        {
+          "en": "Well-known name",
+          "vi": "Tên chuẩn"
+        }
+      ],
+      "rows": [
+        [
+          "SubstrateDestinationNotAccessible",
+          "E94:SubstrateDestinationNotAccessible"
+        ],
+        [
+          "SubstrateDestinationUnknown",
+          "E94:SubstrateDestinationUnknown"
+        ]
+      ]
+    },
+    {
+      "tab": "compliance",
+      "title": {
+        "en": "Compliance checklist (Table 19)",
+        "vi": "Danh sách tuân thủ (Bảng 19)"
+      },
+      "head": [
+        {
+          "en": "Requirement",
+          "vi": "Yêu cầu"
+        },
+        {
+          "en": "Section",
+          "vi": "Mục"
+        },
+        {
+          "en": "Implemented",
+          "vi": "Đã triển khai"
+        },
+        {
+          "en": "Compliant",
+          "vi": "Tuân thủ"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Control Job object",
+            "vi": "Đối tượng Control Job"
+          },
+          "8",
+          "Yes / No",
+          "Yes / No"
+        ],
+        [
+          {
+            "en": "Control Job state model",
+            "vi": "Mô hình trạng thái"
+          },
+          "9",
+          "Yes / No",
+          "Yes / No"
+        ],
+        [
+          {
+            "en": "Control Job queue model",
+            "vi": "Mô hình hàng đợi"
+          },
+          "10",
+          "Yes / No",
+          "Yes / No"
+        ],
+        [
+          {
+            "en": "Carrier properties",
+            "vi": "Thuộc tính carrier"
+          },
+          "11",
+          "Yes / No",
+          "Yes / No"
+        ],
+        [
+          {
+            "en": "Service message implementation",
+            "vi": "Triển khai message dịch vụ"
+          },
+          "12",
+          "Yes / No",
+          "Yes / No"
+        ],
+        [
+          {
+            "en": "Variable data",
+            "vi": "Dữ liệu biến"
+          },
+          "13",
+          "Yes / No",
+          "Yes / No"
+        ],
+        [
+          {
+            "en": "Events",
+            "vi": "Sự kiện"
+          },
+          "7.3.2",
+          "Yes / No",
+          "Yes / No"
+        ],
+        [
+          {
+            "en": "Additional requirements",
+            "vi": "Yêu cầu bổ sung"
+          },
+          "14",
+          "Yes / No",
+          "Yes / No"
+        ],
+        [
+          {
+            "en": "Material Redirection Mode (optional)",
+            "vi": "Material Redirection Mode (tùy chọn)"
+          },
+          "8.4.5.3",
+          "Yes / No",
+          "Yes / No"
+        ],
+        [
+          {
+            "en": "Incomplete MtrlOutSpecs (optional)",
+            "vi": "MtrlOutSpec chưa đầy đủ (tùy chọn)"
+          },
+          "8.4.5.3.6",
+          "Yes / No",
+          "Yes / No"
+        ]
+      ]
+    }
+  ],
+  "stateModels": [
+    {
+      "id": "ctrljob",
+      "name": {
+        "en": "ControlJob state model (Figure 2)",
+        "vi": "Mô hình trạng thái ControlJob (Hình 2)"
+      },
+      "desc": {
+        "en": "Six states and 13 transitions. QUEUED, SELECTED and the ACTIVE group (WAITING FOR START, EXECUTING, PAUSED) belong to the active life; COMPLETED ends the job.",
+        "vi": "Sáu trạng thái và 13 chuyển. QUEUED, SELECTED và nhóm ACTIVE (WAITING FOR START, EXECUTING, PAUSED) thuộc vòng đời đang hoạt động; COMPLETED kết thúc job."
+      },
+      "states": [
+        {
+          "id": "QUEUED",
+          "name": {
+            "en": "Queued",
+            "vi": "Xếp hàng"
+          },
+          "desc": {
+            "en": "Waiting in the queue after creation or de-selection.",
+            "vi": "Chờ trong hàng đợi sau khi tạo hoặc bị de-select."
+          }
+        },
+        {
+          "id": "SELECTED",
+          "name": {
+            "en": "Selected",
+            "vi": "Đã chọn"
+          },
+          "desc": {
+            "en": "Resource reserved and recipe can still change. No process job starts yet.",
+            "vi": "Đã giữ tài nguyên, công thức vẫn chỉnh được. Chưa có process job nào bắt đầu."
+          }
+        },
+        {
+          "id": "WAITING FOR START",
+          "name": {
+            "en": "Waiting for start",
+            "vi": "Chờ khởi động"
+          },
+          "desc": {
+            "en": "Waiting for a user start command, used only when StartMethod is UserStart.",
+            "vi": "Chờ lệnh khởi động từ người dùng, chỉ dùng khi StartMethod là UserStart."
+          }
+        },
+        {
+          "id": "EXECUTING",
+          "name": {
+            "en": "Executing",
+            "vi": "Đang chạy"
+          },
+          "desc": {
+            "en": "Process jobs start in order as resources and material become ready.",
+            "vi": "Các process job bắt đầu theo thứ tự khi tài nguyên và vật liệu sẵn sàng."
+          }
+        },
+        {
+          "id": "PAUSED",
+          "name": {
+            "en": "Paused",
+            "vi": "Tạm dừng"
+          },
+          "desc": {
+            "en": "No new process jobs start. Running jobs are not affected.",
+            "vi": "Không khởi tạo process job mới. Job đang chạy không bị ảnh hưởng."
+          }
+        },
+        {
+          "id": "COMPLETED",
+          "name": {
+            "en": "Completed",
+            "vi": "Hoàn tất"
+          },
+          "desc": {
+            "en": "All process jobs are done, stopped or aborted. Waits for material removal, then deletion.",
+            "vi": "Mọi process job đã xong, dừng hoặc abort. Chờ lấy vật liệu ra, rồi xóa."
+          }
+        }
+      ],
+      "transitions": [
+        {
+          "n": 1,
+          "from": {
+            "en": "(none)",
+            "vi": "(không có)"
+          },
+          "trigger": {
+            "en": "Create from host or console",
+            "vi": "Create từ host hoặc console"
+          },
+          "to": "QUEUED",
+          "action": {
+            "en": "Create job at queue tail; rejected if queue is full",
+            "vi": "Tạo job ở cuối hàng; từ chối nếu hàng đầy"
+          }
+        },
+        {
+          "n": 2,
+          "from": "QUEUED",
+          "trigger": {
+            "en": "Cancel, Abort or Stop",
+            "vi": "Cancel, Abort hoặc Stop"
+          },
+          "to": {
+            "en": "(none)",
+            "vi": "(không có)"
+          },
+          "action": {
+            "en": "De-queue and terminate; later jobs move forward",
+            "vi": "Đưa ra khỏi hàng và kết thúc; job sau dịch lên"
+          }
+        },
+        {
+          "n": 3,
+          "from": "QUEUED",
+          "trigger": {
+            "en": "Processing resource is free",
+            "vi": "Tài nguyên xử lý rảnh"
+          },
+          "to": "SELECTED",
+          "action": {
+            "en": "Select and de-queue the head job",
+            "vi": "Chọn và đưa job đầu hàng ra"
+          }
+        },
+        {
+          "n": 4,
+          "from": "SELECTED",
+          "trigger": {
+            "en": "De-select, materials not yet arrived",
+            "vi": "De-select, vật liệu chưa tới"
+          },
+          "to": "QUEUED",
+          "action": {
+            "en": "Job returns to head; former head becomes SELECTED",
+            "vi": "Job về đầu hàng; job cũ ở đầu thành SELECTED"
+          }
+        },
+        {
+          "n": 5,
+          "from": "SELECTED",
+          "trigger": {
+            "en": "Material ready and StartMethod is Auto",
+            "vi": "Vật liệu sẵn sàng và StartMethod là Auto"
+          },
+          "to": "EXECUTING",
+          "action": {
+            "en": "Process jobs start only after carrier ID and slot map are verified",
+            "vi": "Process job chỉ bắt đầu sau khi xác minh ID carrier và bản đồ slot"
+          }
+        },
+        {
+          "n": 6,
+          "from": "SELECTED",
+          "trigger": {
+            "en": "Same as 5, but StartMethod is UserStart",
+            "vi": "Giống 5, nhưng StartMethod là UserStart"
+          },
+          "to": "WAITING FOR START",
+          "action": {
+            "en": "Wait for start command",
+            "vi": "Chờ lệnh start"
+          }
+        },
+        {
+          "n": 7,
+          "from": "WAITING FOR START",
+          "trigger": {
+            "en": "User START received",
+            "vi": "Nhận lệnh START"
+          },
+          "to": "EXECUTING",
+          "action": {
+            "en": "Same as transition 5",
+            "vi": "Giống chuyển 5"
+          }
+        },
+        {
+          "n": 8,
+          "from": "EXECUTING",
+          "trigger": {
+            "en": "Pause command or PauseEvent",
+            "vi": "Lệnh Pause hoặc PauseEvent"
+          },
+          "to": "PAUSED",
+          "action": {
+            "en": "Stop initiating new process jobs",
+            "vi": "Ngừng khởi tạo process job mới"
+          }
+        },
+        {
+          "n": 9,
+          "from": "PAUSED",
+          "trigger": {
+            "en": "Resume command",
+            "vi": "Lệnh Resume"
+          },
+          "to": "EXECUTING",
+          "action": {
+            "en": "Resume initiating process jobs",
+            "vi": "Tiếp tục khởi tạo process job"
+          }
+        },
+        {
+          "n": 10,
+          "from": "EXECUTING",
+          "trigger": {
+            "en": "All process jobs completed",
+            "vi": "Mọi process job đã hoàn tất"
+          },
+          "to": "COMPLETED",
+          "action": {
+            "en": "May include post-processing completion",
+            "vi": "Có thể gồm bước hậu xử lý"
+          }
+        },
+        {
+          "n": 11,
+          "from": "ACTIVE group",
+          "trigger": {
+            "en": "CJStop received and active process jobs reached POST ACTIVE",
+            "vi": "Nhận CJStop và các process job đang chạy đã tới POST ACTIVE"
+          },
+          "to": "COMPLETED",
+          "action": {
+            "en": "Stop the control job",
+            "vi": "Dừng control job"
+          }
+        },
+        {
+          "n": 12,
+          "from": "ACTIVE group",
+          "trigger": {
+            "en": "CJAbort received and active process jobs reached POST ACTIVE",
+            "vi": "Nhận CJAbort và các process job đang chạy đã tới POST ACTIVE"
+          },
+          "to": "COMPLETED",
+          "action": {
+            "en": "Abort the control job",
+            "vi": "Hủy control job"
+          }
+        },
+        {
+          "n": 13,
+          "from": "COMPLETED",
+          "trigger": {
+            "en": "Material removed, or no material, or host deletes",
+            "vi": "Vật liệu đã lấy ra, hoặc không có vật liệu, hoặc host xóa"
+          },
+          "to": {
+            "en": "(none)",
+            "vi": "(không có)"
+          },
+          "action": {
+            "en": "Control job is deleted",
+            "vi": "Control job bị xóa"
+          }
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": {
+        "en": "In Figure 2, which transition takes a selected job into EXECUTING when StartMethod is automatic?",
+        "vi": "Trong Hình 2, chuyển nào đưa job đã chọn vào EXECUTING khi StartMethod là tự động?"
+      },
+      "options": {
+        "en": [
+          "Transition 3",
+          "Transition 5",
+          "Transition 7",
+          "Transition 9"
+        ],
+        "vi": [
+          "Chuyển 3",
+          "Chuyển 5",
+          "Chuyển 7",
+          "Chuyển 9"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "Transition 5 goes from SELECTED to EXECUTING when material is ready and the start is automatic. Transition 6 is the manual version, which waits in WAITING FOR START.",
+        "vi": "Chuyển 5 đi từ SELECTED sang EXECUTING khi vật liệu sẵn sàng và khởi động tự động. Chuyển 6 là bản thủ công, phải chờ ở WAITING FOR START."
+      }
+    },
+    {
+      "q": {
+        "en": "What does the Pause command do to a process job that is already running?",
+        "vi": "Lệnh Pause làm gì với process job đang chạy?"
+      },
+      "options": {
+        "en": [
+          "Aborts it",
+          "Stops it immediately",
+          "Nothing; it only blocks new process jobs",
+          "Moves it to the queue"
+        ],
+        "vi": [
+          "Hủy nó",
+          "Dừng ngay",
+          "Không làm gì; chỉ chặn process job mới",
+          "Đưa nó về hàng đợi"
+        ]
+      },
+      "answer": 2,
+      "exp": {
+        "en": "A paused control job starts no new process jobs, and process jobs already executing are not affected.",
+        "vi": "Control job đang tạm dừng không khởi tạo process job mới, và process job đang chạy không bị ảnh hưởng."
+      }
+    },
+    {
+      "q": {
+        "en": "Which service is used to remove a control job that is still waiting in the queue?",
+        "vi": "Dịch vụ nào dùng để gỡ control job còn đang chờ trong hàng đợi?"
+      },
+      "options": {
+        "en": [
+          "CJCancel",
+          "CJHOQ",
+          "CJStart",
+          "CJResume"
+        ],
+        "vi": [
+          "CJCancel",
+          "CJHOQ",
+          "CJStart",
+          "CJResume"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "CJCancel removes a job that is in QUEUED. CJHOQ only moves a job to the head.",
+        "vi": "CJCancel gỡ job đang ở QUEUED. CJHOQ chỉ đưa job lên đầu hàng."
+      }
+    },
+    {
+      "q": {
+        "en": "When is MtrlOutSpec required to be empty?",
+        "vi": "Khi nào MtrlOutSpec bắt buộc phải rỗng?"
+      },
+      "options": {
+        "en": [
+          "In Material Redirection Mode",
+          "In Slot Integrity Mode",
+          "Always",
+          "Only for incomplete specs"
+        ],
+        "vi": [
+          "Ở Material Redirection Mode",
+          "Ở Slot Integrity Mode",
+          "Luôn luôn",
+          "Chỉ với spec chưa đầy đủ"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "In Slot Integrity Mode, MtrlOutSpec is empty and material returns to its source slot. Redirection mode uses a non-empty MtrlOutSpec.",
+        "vi": "Ở Slot Integrity Mode, MtrlOutSpec rỗng và vật liệu về đúng slot nguồn. Redirection mode dùng MtrlOutSpec không rỗng."
+      }
+    },
+    {
+      "q": {
+        "en": "Which state does the job enter from transition 10 (all process jobs completed)?",
+        "vi": "Job chuyển sang trạng thái nào qua chuyển 10 (mọi process job đã hoàn tất)?"
+      },
+      "options": {
+        "en": [
+          "QUEUED",
+          "SELECTED",
+          "PAUSED",
+          "COMPLETED"
+        ],
+        "vi": [
+          "QUEUED",
+          "SELECTED",
+          "PAUSED",
+          "COMPLETED"
+        ]
+      },
+      "answer": 3,
+      "exp": {
+        "en": "Transition 10 leads from EXECUTING to COMPLETED once all of its process jobs are done.",
+        "vi": "Chuyển 10 đi từ EXECUTING tới COMPLETED khi mọi process job đã xong."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "ControlJob",
+        "vi": "ControlJob"
+      },
+      "def": {
+        "en": "A unit of work for one or more carriers, built from process jobs.",
+        "vi": "Một đơn vị công việc cho một hoặc nhiều carrier, gồm các process job."
+      }
+    },
+    {
+      "term": {
+        "en": "SELECTED",
+        "vi": "SELECTED"
+      },
+      "def": {
+        "en": "The job holds the resource and recipe but starts no process job yet.",
+        "vi": "Job giữ tài nguyên và công thức nhưng chưa bắt đầu process job nào."
+      }
+    },
+    {
+      "term": {
+        "en": "CJHOQ",
+        "vi": "CJHOQ"
+      },
+      "def": {
+        "en": "Head-of-queue service: moves a chosen job to the front of the queue.",
+        "vi": "Dịch vụ head-of-queue: đưa job được chọn lên đầu hàng."
+      }
+    },
+    {
+      "term": {
+        "en": "MtrlOutSpec",
+        "vi": "MtrlOutSpec"
+      },
+      "def": {
+        "en": "Maps source slots to destinations; empty means Slot Integrity Mode.",
+        "vi": "Ánh xạ slot nguồn sang đích; rỗng nghĩa là Slot Integrity Mode."
+      }
+    },
+    {
+      "term": {
+        "en": "StartMethod",
+        "vi": "StartMethod"
+      },
+      "def": {
+        "en": "TRUE for automatic start, FALSE for user start.",
+        "vi": "TRUE là khởi động tự động, FALSE là khởi động thủ công."
+      }
+    },
+    {
+      "term": {
+        "en": "CJStop vs CJAbort",
+        "vi": "CJStop và CJAbort"
+      },
+      "def": {
+        "en": "Stop is safe for material; abort is used when the equipment may be faulty.",
+        "vi": "Stop an toàn cho vật liệu; abort dùng khi thiết bị có thể lỗi."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e94-e40",
+      "name": {
+        "en": "SEMI E40 (Process Management)",
+        "vi": "SEMI E40 (Quản lý xử lý)"
+      },
+      "desc": {
+        "en": "Process jobs that a control job groups and orders.",
+        "vi": "Các process job mà control job gom lại và sắp thứ tự."
+      }
+    },
+    {
+      "id": "related-e94-e30",
+      "name": {
+        "en": "SEMI E30 (GEM)",
+        "vi": "SEMI E30 (GEM)"
+      },
+      "desc": {
+        "en": "The collection-event mechanism that reports each state transition.",
+        "vi": "Cơ chế sự kiện thu thập báo từng chuyển trạng thái."
+      }
+    },
+    {
+      "id": "related-e94-e941",
+      "name": {
+        "en": "SEMI E94.1 (SECS-II mapping)",
+        "vi": "SEMI E94.1 (Ánh xạ SECS-II)"
+      },
+      "desc": {
+        "en": "The stream and function mapping for these services.",
+        "vi": "Ánh xạ stream và function cho các dịch vụ này."
+      }
+    }
+  ]
+}

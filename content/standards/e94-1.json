@@ -1,0 +1,701 @@
+{
+  "_readme": "Nội dung SEMI E94.1 (ánh xạ SECS-II cho Quản lý Control Job). Tóm tắt giải thích để học, diễn đạt bằng lời riêng. Bảng ánh xạ lấy từ các bảng của chuẩn gốc; đối chiếu bản gốc trước khi triển khai. Chuẩn cha là E94 (parent = e94).",
+  "id": "e94-1",
+  "code": "SEMI E94.1",
+  "name": {
+    "en": "Control Job Management · SECS-II protocol",
+    "vi": "Quản lý Control Job · Giao thức SECS-II"
+  },
+  "revision": "E94.1-0312 reapproved 0324 (source file SEMI-E094-01)",
+  "verifyNote": {
+    "en": "Written as a learning summary, in our own words. Check SEMI E94.1 before implementing.",
+    "vi": "Viết như bản tóm tắt để học, diễn đạt bằng lời riêng. Hãy kiểm tra SEMI E94.1 trước khi triển khai."
+  },
+  "tabs": [
+    "overview",
+    "mapping",
+    "dataitems",
+    "variables",
+    "attributes",
+    "quiz"
+  ],
+  "overview": {
+    "en": "E94.1 carries the E94 control job commands on Stream 16 (one command message for all eight commands), uses E39.1 to create objects and E30 events for transitions, and defines the SECS-II structure of every attribute.",
+    "vi": "E94.1 mang các lệnh control job của E94 trên Stream 16 (một message lệnh cho cả tám lệnh), dùng E39.1 để tạo đối tượng và sự kiện E30 cho chuyển trạng thái, và định nghĩa cấu trúc SECS-II cho từng thuộc tính."
+  },
+  "analogy": {
+    "en": "E94 is the work order. E94.1 is the envelope and the form fields the host uses to send it, so both ends read it the same way.",
+    "vi": "E94 là phiếu công việc. E94.1 là phong bì và các ô điền mà host dùng để gửi, để hai bên đọc giống nhau."
+  },
+  "lessons": [
+    {
+      "id": "e941-purpose",
+      "title": {
+        "en": "1–4. Purpose, scope and references",
+        "vi": "1–4. Mục đích, phạm vi và tài liệu"
+      },
+      "body": {
+        "en": "<p>E94.1 maps the E94 services and data onto SECS-II streams and functions. It applies only to equipment that also uses E40 process jobs. Compliance requires both <b>E94</b> and <b>E5</b>, and it relies on E39.1 for object creation and on E30 for events.</p>",
+        "vi": "<p>E94.1 ánh xạ các dịch vụ và dữ liệu của E94 sang stream và function SECS-II. Chuẩn chỉ áp dụng cho thiết bị cũng dùng process job E40. Tuân thủ cần cả <b>E94</b> lẫn <b>E5</b>, và dựa vào E39.1 để tạo đối tượng và E30 cho sự kiện.</p>"
+      }
+    },
+    {
+      "id": "e941-services",
+      "title": {
+        "en": "6.2.1. Services: which stream carries what",
+        "vi": "6.2.1. Dịch vụ: stream nào mang gì"
+      },
+      "body": {
+        "en": "<ul><li><b>Create Object</b> uses S14 F9/F10 (defined in E39.1).</li><li><b>All nine control job commands</b> (CJStart, CJPause, CJResume, CJCancel, CJDeselect, CJStop, CJAbort, CJHOQ and the others) share one message, S16 F27/F28, Control Job Command request and acknowledge. The command name goes in the CTLJOBCMD item.</li></ul>",
+        "vi": "<ul><li><b>Create Object</b> dùng S14 F9/F10 (định nghĩa trong E39.1).</li><li><b>Mọi lệnh control job</b> (CJStart, CJPause, CJResume, CJCancel, CJDeselect, CJStop, CJAbort, CJHOQ) dùng chung một message, S16 F27/F28, yêu cầu và xác nhận lệnh control job. Tên lệnh nằm trong item CTLJOBCMD.</li></ul>"
+      }
+    },
+    {
+      "id": "e941-events",
+      "title": {
+        "en": "6.2.2. Events",
+        "vi": "6.2.2. Sự kiện"
+      },
+      "body": {
+        "en": "<p>Every state model transition is sent as an E30-style event, which uses S6 F11/F12 Event Report send and acknowledge. Using collection events is required for E94 state transitions, so each transition must appear as its own event.</p>",
+        "vi": "<p>Mọi chuyển trạng thái được gửi như sự kiện kiểu E30, dùng S6 F11/F12 Event Report gửi và xác nhận. E94 yêu cầu dùng sự kiện thu thập, nên mỗi chuyển phải có một sự kiện riêng.</p>"
+      }
+    },
+    {
+      "id": "e941-params",
+      "title": {
+        "en": "6.2.3–6.2.4. Parameters and extra items",
+        "vi": "6.2.3–6.2.4. Tham số và item bổ sung"
+      },
+      "body": {
+        "en": "<ul><li><b>CtrlJobID</b> uses OBJID, 1 to 80 characters, following the ObjID rules of E39.1.</li><li><b>Action</b> (SAVEJOBS or REMOVEJOBS) is a U1 value.</li><li><b>ACKcode</b> is a boolean: TRUE or FALSE.</li><li><b>ErrorInfo</b> is a two-item list: ErrorCode then ErrorText.</li><li><b>Status</b> is a two-item list: ACKcode then ErrorInfo.</li><li>Extra items not tied to a parameter: <b>CTLJOBCMD</b> identifies the command, and <b>DATAID</b> links a multi-block inquiry with its following multi-block message.</li></ul>",
+        "vi": "<ul><li><b>CtrlJobID</b> dùng OBJID, 1 đến 80 ký tự, theo quy tắc ObjID của E39.1.</li><li><b>Action</b> (SAVEJOBS hoặc REMOVEJOBS) là giá trị U1.</li><li><b>ACKcode</b> là boolean: TRUE hoặc FALSE.</li><li><b>ErrorInfo</b> là danh sách hai mục: ErrorCode rồi ErrorText.</li><li><b>Status</b> là danh sách hai mục: ACKcode rồi ErrorInfo.</li><li>Item thêm không gắn với tham số: <b>CTLJOBCMD</b> nhận diện lệnh, còn <b>DATAID</b> nối truy vấn nhiều block với message nhiều block theo sau.</li></ul>"
+      }
+    },
+    {
+      "id": "e941-vars",
+      "title": {
+        "en": "6.2.5. Variable formats",
+        "vi": "6.2.5. Định dạng biến"
+      },
+      "body": {
+        "en": "<p>CtrlJobID is a DVVAL with OBJID. QueueAvailableSpace is an SV holding an unsigned integer (U1, U2, U4 or U8). QueuedCJobs is an SV list whose length equals the number of queued control jobs. SetUpName is an ECV of text, and an empty string means 'unknown'.</p>",
+        "vi": "<p>CtrlJobID là DVVAL với OBJID. QueueAvailableSpace là SV giữ số nguyên không dấu (U1, U2, U4 hoặc U8). QueuedCJobs là danh sách SV có độ dài bằng số control job đang xếp hàng. SetUpName là ECV dạng văn bản, chuỗi rỗng nghĩa là 'unknown'.</p>"
+      }
+    },
+    {
+      "id": "e941-attrs",
+      "title": {
+        "en": "7. SECS-II attribute structures",
+        "vi": "7. Cấu trúc SECS-II của thuộc tính"
+      },
+      "body": {
+        "en": "<p>The ControlJob object's attributes map to fixed structures: ObjType is text 'ControlJob', ObjID is OBJID, and the lists CarrierInputSpec and CurrentPRJob are L,n lists. MtrlOutSpec is nested, with pairs of SourceMap and DestinationMap. An empty MtrlOutSpec means Slot Integrity Mode. ProcessOrderMgmt is U1 with 1 ARRIVAL, 2 OPTIMIZE and 3 LIST. State is U1 with 0 QUEUED, 1 SELECTED, 2 WAITINGFORSTART, 3 EXECUTING, 4 PAUSED and 5 COMPLETED.</p>",
+        "vi": "<p>Thuộc tính của đối tượng ControlJob ánh xạ sang cấu trúc cố định: ObjType là văn bản 'ControlJob', ObjID là OBJID, còn các danh sách CarrierInputSpec và CurrentPRJob là L,n. MtrlOutSpec lồng nhau, gồm các cặp SourceMap và DestinationMap. MtrlOutSpec rỗng nghĩa là Slot Integrity Mode. ProcessOrderMgmt là U1 với 1 ARRIVAL, 2 OPTIMIZE và 3 LIST. State là U1 với 0 QUEUED, 1 SELECTED, 2 WAITINGFORSTART, 3 EXECUTING, 4 PAUSED và 5 COMPLETED.</p>"
+      }
+    },
+    {
+      "id": "e941-check",
+      "title": {
+        "en": "Practical checks",
+        "vi": "Kiểm tra thực tế"
+      },
+      "body": {
+        "en": "<ul><li>Check the stream and function pair first: a command request is S16 F27, and its reply is S16 F28.</li><li>Keep the state enumeration in step with the E94 model. The SECS-II numbers start at 0 for QUEUED, and the state model in E94 has six states, not seven.</li><li>Check ProcessOrderMgmt numbering. In SECS-II, ARRIVAL is 1, OPTIMIZE is 2 and LIST is 3, which is not the order in which E94 lists them.</li></ul>",
+        "vi": "<ul><li>Kiểm tra cặp stream và function trước: yêu cầu lệnh là S16 F27, phản hồi là S16 F28.</li><li>Giữ enumeration trạng thái khớp với mô hình E94. Số SECS-II bắt đầu từ 0 cho QUEUED, và mô hình E94 có sáu trạng thái.</li><li>Kiểm tra số của ProcessOrderMgmt. Trong SECS-II, ARRIVAL là 1, OPTIMIZE là 2 và LIST là 3, khác thứ tự E94 liệt kê.</li></ul>"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "tab": "mapping",
+      "title": {
+        "en": "Service to SECS-II message (Table 1)",
+        "vi": "Dịch vụ sang message SECS-II (Bảng 1)"
+      },
+      "head": [
+        {
+          "en": "Service",
+          "vi": "Dịch vụ"
+        },
+        {
+          "en": "Stream, function",
+          "vi": "Stream, function"
+        },
+        {
+          "en": "SECS-II message",
+          "vi": "Message SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          "Create Object",
+          "S14, F9/10",
+          {
+            "en": "Create Object request / acknowledge (E39.1)",
+            "vi": "Create Object yêu cầu / xác nhận (E39.1)"
+          }
+        ],
+        [
+          "CJAbort",
+          "S16, F27/28",
+          {
+            "en": "Control Job Command request / acknowledge",
+            "vi": "Control Job Command yêu cầu / xác nhận"
+          }
+        ],
+        [
+          "CJCancel",
+          "S16, F27/28",
+          {
+            "en": "Control Job Command request / acknowledge",
+            "vi": "Control Job Command yêu cầu / xác nhận"
+          }
+        ],
+        [
+          "CJDeselect",
+          "S16, F27/28",
+          {
+            "en": "Control Job Command request / acknowledge",
+            "vi": "Control Job Command yêu cầu / xác nhận"
+          }
+        ],
+        [
+          "CJHOQ",
+          "S16, F27/28",
+          {
+            "en": "Control Job Command request / acknowledge",
+            "vi": "Control Job Command yêu cầu / xác nhận"
+          }
+        ],
+        [
+          "CJPause",
+          "S16, F27/28",
+          {
+            "en": "Control Job Command request / acknowledge",
+            "vi": "Control Job Command yêu cầu / xác nhận"
+          }
+        ],
+        [
+          "CJResume",
+          "S16, F27/28",
+          {
+            "en": "Control Job Command request / acknowledge",
+            "vi": "Control Job Command yêu cầu / xác nhận"
+          }
+        ],
+        [
+          "CJStart",
+          "S16, F27/28",
+          {
+            "en": "Control Job Command request / acknowledge",
+            "vi": "Control Job Command yêu cầu / xác nhận"
+          }
+        ],
+        [
+          "CJStop",
+          "S16, F27/28",
+          {
+            "en": "Control Job Command request / acknowledge",
+            "vi": "Control Job Command yêu cầu / xác nhận"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "mapping",
+      "title": {
+        "en": "Event to SECS-II message (Table 2)",
+        "vi": "Sự kiện sang message SECS-II (Bảng 2)"
+      },
+      "head": [
+        {
+          "en": "Event",
+          "vi": "Sự kiện"
+        },
+        {
+          "en": "Stream, function",
+          "vi": "Stream, function"
+        },
+        {
+          "en": "SECS-II message",
+          "vi": "Message SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "All state model transitions (E30 style)",
+            "vi": "Mọi chuyển trạng thái (kiểu E30)"
+          },
+          "S6, F11/12",
+          {
+            "en": "Event Report send / acknowledge",
+            "vi": "Event Report gửi / xác nhận"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "dataitems",
+      "title": {
+        "en": "Service parameter to SECS-II item (Table 3)",
+        "vi": "Tham số dịch vụ sang item SECS-II (Bảng 3)"
+      },
+      "head": [
+        {
+          "en": "Parameter",
+          "vi": "Tham số"
+        },
+        {
+          "en": "SECS-II item",
+          "vi": "Item SECS-II"
+        },
+        {
+          "en": "Range or rule",
+          "vi": "Phạm vi hoặc quy tắc"
+        }
+      ],
+      "rows": [
+        [
+          "ACKcode",
+          "ACKA",
+          {
+            "en": "TRUE or FALSE",
+            "vi": "TRUE hoặc FALSE"
+          }
+        ],
+        [
+          "Action",
+          "CPVAL (U1)",
+          {
+            "en": "0 = SAVEJOBS (keep process jobs), 1 = REMOVEJOBS (destroy them)",
+            "vi": "0 = SAVEJOBS (giữ process job), 1 = REMOVEJOBS (hủy)"
+          }
+        ],
+        [
+          "CtrlJobID",
+          "OBJID",
+          {
+            "en": "1–80 characters, conforms to ObjID (E39.1)",
+            "vi": "1–80 ký tự, theo ObjID (E39.1)"
+          }
+        ],
+        [
+          "ErrorCode",
+          "ERRCODE",
+          {
+            "en": "Enumerated",
+            "vi": "Liệt kê"
+          }
+        ],
+        [
+          "ErrorInfo",
+          {
+            "en": "L,2: ErrorCode, ErrorText",
+            "vi": "L,2: ErrorCode, ErrorText"
+          },
+          "—"
+        ],
+        [
+          "ErrorText",
+          "ERRTEXT",
+          {
+            "en": "1–80 characters",
+            "vi": "1–80 ký tự"
+          }
+        ],
+        [
+          "Status",
+          {
+            "en": "L,2: ACKcode, ErrorInfo",
+            "vi": "L,2: ACKcode, ErrorInfo"
+          },
+          {
+            "en": "Acknowledgement and error",
+            "vi": "Xác nhận và lỗi"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "dataitems",
+      "title": {
+        "en": "Items without a service parameter (Table 4)",
+        "vi": "Item không có tham số dịch vụ (Bảng 4)"
+      },
+      "head": [
+        {
+          "en": "Function",
+          "vi": "Chức năng"
+        },
+        {
+          "en": "SECS-II item",
+          "vi": "Item SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          {
+            "en": "Identify the control job command",
+            "vi": "Nhận diện lệnh control job"
+          },
+          "CTLJOBCMD"
+        ],
+        [
+          {
+            "en": "Link a multi-block inquiry to the following multi-block message",
+            "vi": "Nối truy vấn nhiều block với message nhiều block theo sau"
+          },
+          "DATAID"
+        ]
+      ]
+    },
+    {
+      "tab": "variables",
+      "title": {
+        "en": "Variable data items (Table 5)",
+        "vi": "Data item biến (Bảng 5)"
+      },
+      "head": [
+        {
+          "en": "Variable",
+          "vi": "Biến"
+        },
+        {
+          "en": "Class",
+          "vi": "Lớp"
+        },
+        {
+          "en": "Format",
+          "vi": "Định dạng"
+        }
+      ],
+      "rows": [
+        [
+          "CtrlJobID",
+          "DVVAL",
+          "<OBJID>"
+        ],
+        [
+          "QueueAvailableSpace",
+          "SV",
+          {
+            "en": "5() (U1, U2, U4, U8)",
+            "vi": "5() (U1, U2, U4, U8)"
+          }
+        ],
+        [
+          "QueuedCJobs",
+          "SV",
+          {
+            "en": "L,n, n = number of queued control jobs, each an OBJID",
+            "vi": "L,n, n = số control job đang xếp hàng, mỗi mục là OBJID"
+          }
+        ],
+        [
+          "SetUpName",
+          "ECV",
+          {
+            "en": "20 (A[1..80]); zero-length string means 'unknown'",
+            "vi": "20 (A[1..80]); chuỗi rỗng nghĩa là 'unknown'"
+          }
+        ]
+      ]
+    },
+    {
+      "tab": "attributes",
+      "title": {
+        "en": "ControlJob object SECS-II structures (Table 6, summary)",
+        "vi": "Cấu trúc SECS-II đối tượng ControlJob (Bảng 6, tóm tắt)"
+      },
+      "head": [
+        {
+          "en": "Attribute",
+          "vi": "Thuộc tính"
+        },
+        {
+          "en": "SECS-II form",
+          "vi": "Dạng SECS-II"
+        }
+      ],
+      "rows": [
+        [
+          "ObjType",
+          "20 (A) 'ControlJob'"
+        ],
+        [
+          "ObjID",
+          {
+            "en": "OBJID (conforms to E39.1 ObjID)",
+            "vi": "OBJID (theo ObjID E39.1)"
+          }
+        ],
+        [
+          "CarrierInputSpec",
+          {
+            "en": "L,n of CARRIERID",
+            "vi": "L,n gồm CARRIERID"
+          }
+        ],
+        [
+          "CurrentPRJob",
+          {
+            "en": "L,n of PRJOBID",
+            "vi": "L,n gồm PRJOBID"
+          }
+        ],
+        [
+          "DataCollectionPlan",
+          "20 (A)"
+        ],
+        [
+          "MtrlOutByStatus",
+          {
+            "en": "L,n of L,2 (MaterialStatus 51 U1, DestinationMap)",
+            "vi": "L,n gồm L,2 (MaterialStatus 51 U1, DestinationMap)"
+          }
+        ],
+        [
+          "MtrlOutSpec",
+          {
+            "en": "L,p of L,2 (SourceMap, DestinationMap); empty destination = L,0",
+            "vi": "L,p gồm L,2 (SourceMap, DestinationMap); đích rỗng = L,0"
+          }
+        ],
+        [
+          "PauseEvent",
+          {
+            "en": "L,n of CEID",
+            "vi": "L,n gồm CEID"
+          }
+        ],
+        [
+          "ProcessingCtrlSpec",
+          {
+            "en": "L,p of L,3 (PRJOBID, ControlRule, OutputRule)",
+            "vi": "L,p gồm L,3 (PRJOBID, ControlRule, OutputRule)"
+          }
+        ],
+        [
+          "ProcessOrderMgmt",
+          "51 (U1): 1 ARRIVAL, 2 OPTIMIZE, 3 LIST"
+        ],
+        [
+          "PRJobStatusList",
+          {
+            "en": "L,n of L,2 (PRJOBID, PRSTATE)",
+            "vi": "L,n gồm L,2 (PRJOBID, PRSTATE)"
+          }
+        ],
+        [
+          "StartMethod",
+          "11 (BOOLEAN): TRUE Auto, FALSE UserStart"
+        ],
+        [
+          "State",
+          "51 (U1): 0 QUEUED … 5 COMPLETED"
+        ]
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "q": {
+        "en": "Which SECS-II message carries all eight control job commands, such as CJStart and CJStop?",
+        "vi": "Message SECS-II nào mang cả tám lệnh control job như CJStart và CJStop?"
+      },
+      "options": {
+        "en": [
+          "S14, F9/F10",
+          "S16, F27/F28",
+          "S6, F11/F12",
+          "S14, F19/F20"
+        ],
+        "vi": [
+          "S14, F9/F10",
+          "S16, F27/F28",
+          "S6, F11/F12",
+          "S14, F19/F20"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "All control job commands use the Control Job Command message, S16 F27 and its reply F28. The command name goes in CTLJOBCMD.",
+        "vi": "Mọi lệnh control job dùng message Control Job Command, S16 F27 và phản hồi F28. Tên lệnh nằm trong CTLJOBCMD."
+      }
+    },
+    {
+      "q": {
+        "en": "Which SECS-II value means that the equipment will keep a substrate in its source slot after processing?",
+        "vi": "Giá trị SECS-II nào cho biết thiết bị sẽ giữ substrate ở slot nguồn sau xử lý?"
+      },
+      "options": {
+        "en": [
+          "MtrlOutSpec not empty",
+          "MtrlOutSpec empty",
+          "ProcessOrderMgmt 3",
+          "State 5"
+        ],
+        "vi": [
+          "MtrlOutSpec không rỗng",
+          "MtrlOutSpec rỗng",
+          "ProcessOrderMgmt 3",
+          "State 5"
+        ]
+      },
+      "answer": 1,
+      "exp": {
+        "en": "An empty MtrlOutSpec means Slot Integrity Mode, where material returns to its source location.",
+        "vi": "MtrlOutSpec rỗng nghĩa là Slot Integrity Mode, nơi vật liệu trở về vị trí nguồn."
+      }
+    },
+    {
+      "q": {
+        "en": "What is the SECS-II number for ProcessOrderMgmt value ARRIVAL?",
+        "vi": "Số SECS-II của giá trị ARRIVAL trong ProcessOrderMgmt là bao nhiêu?"
+      },
+      "options": {
+        "en": [
+          "1",
+          "2",
+          "3",
+          "0"
+        ],
+        "vi": [
+          "1",
+          "2",
+          "3",
+          "0"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "In the SECS-II mapping, ARRIVAL is 1, OPTIMIZE is 2 and LIST is 3.",
+        "vi": "Trong ánh xạ SECS-II, ARRIVAL là 1, OPTIMIZE là 2 và LIST là 3."
+      }
+    },
+    {
+      "q": {
+        "en": "Which item holds the text 'unknown' for SetUpName?",
+        "vi": "Item nào chứa chuỗi 'unknown' cho SetUpName?"
+      },
+      "options": {
+        "en": [
+          "A zero-length string",
+          "The number 0",
+          "A boolean FALSE",
+          "OBJID"
+        ],
+        "vi": [
+          "Chuỗi rỗng",
+          "Số 0",
+          "Boolean FALSE",
+          "OBJID"
+        ]
+      },
+      "answer": 0,
+      "exp": {
+        "en": "SetUpName is an ECV text value, and a zero-length string tells the host the setup is unknown.",
+        "vi": "SetUpName là giá trị văn bản ECV, chuỗi rỗng báo cho host biết set-up chưa rõ."
+      }
+    }
+  ],
+  "flashcards": [
+    {
+      "term": {
+        "en": "S16 F27/F28",
+        "vi": "S16 F27/F28"
+      },
+      "def": {
+        "en": "Control Job Command request and reply.",
+        "vi": "Yêu cầu và phản hồi lệnh control job."
+      }
+    },
+    {
+      "term": {
+        "en": "CTLJOBCMD",
+        "vi": "CTLJOBCMD"
+      },
+      "def": {
+        "en": "The item that names which control job command is sent.",
+        "vi": "Item nêu tên lệnh control job được gửi."
+      }
+    },
+    {
+      "term": {
+        "en": "ACKA / ACKcode",
+        "vi": "ACKA / ACKcode"
+      },
+      "def": {
+        "en": "Boolean result of a service call: TRUE or FALSE.",
+        "vi": "Kết quả boolean của lời gọi dịch vụ: TRUE hoặc FALSE."
+      }
+    },
+    {
+      "term": {
+        "en": "CPVAL (U1)",
+        "vi": "CPVAL (U1)"
+      },
+      "def": {
+        "en": "The item carrying the SAVEJOBS or REMOVEJOBS action value.",
+        "vi": "Item mang giá trị hành động SAVEJOBS hoặc REMOVEJOBS."
+      }
+    },
+    {
+      "term": {
+        "en": "DATAID",
+        "vi": "DATAID"
+      },
+      "def": {
+        "en": "Links a multi-block inquiry to the message that follows it.",
+        "vi": "Nối truy vấn nhiều block với message theo sau."
+      }
+    },
+    {
+      "term": {
+        "en": "ECV",
+        "vi": "ECV"
+      },
+      "def": {
+        "en": "The SECS-II class of a variable that equipment can change, such as SetUpName.",
+        "vi": "Lớp SECS-II của biến mà thiết bị có thể đổi, như SetUpName."
+      }
+    }
+  ],
+  "related": [
+    {
+      "id": "related-e941-e94",
+      "name": {
+        "en": "SEMI E94 (Control Job Management)",
+        "vi": "SEMI E94 (Quản lý Control Job)"
+      },
+      "desc": {
+        "en": "The services, states and data this standard maps.",
+        "vi": "Dịch vụ, trạng thái và dữ liệu mà chuẩn này ánh xạ."
+      }
+    },
+    {
+      "id": "related-e941-e5",
+      "name": {
+        "en": "SEMI E5 (SECS-II)",
+        "vi": "SEMI E5 (SECS-II)"
+      },
+      "desc": {
+        "en": "The message format used for every item in this mapping.",
+        "vi": "Định dạng message dùng cho mọi item trong ánh xạ này."
+      }
+    },
+    {
+      "id": "related-e941-e39-1",
+      "name": {
+        "en": "SEMI E39.1 (OSS over SECS-II)",
+        "vi": "SEMI E39.1 (OSS qua SECS-II)"
+      },
+      "desc": {
+        "en": "Create Object and the OBJID rules used here.",
+        "vi": "Create Object và quy tắc OBJID dùng ở đây."
+      }
+    }
+  ]
+}
